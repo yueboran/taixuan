@@ -8,14 +8,39 @@ pipeline {
 
     environment {
         CI = 'true'
-        TYPE_CHECK_EXIT = 'not-run'
-        TEST_EXIT = 'not-run'
     }
 
     stages {
         stage('安装前端依赖') {
             steps {
                 sh 'rm -f frontend/regression-vitest.json frontend/regression-types.txt'
+                sh '''
+                    set -eu
+                    version=v22.22.0
+                    case "$(uname -m)" in
+                        x86_64) arch=x64; checksum=9aa8e9d2298ab68c600bd6fb86a6c13bce11a4eca1ba9b39d79fa021755d7c37 ;;
+                        aarch64|arm64) arch=arm64; checksum=1bf1eb9ee63ffc4e5d324c0b9b62cf4a289f44332dfef9607cea1a0d9596ba6f ;;
+                        *) echo '不支持此 Jenkins 节点的架构'; exit 1 ;;
+                    esac
+                    test "$(uname -s)" = Linux
+                    if [ ! -x .jenkins-node/bin/node ] || [ "$(.jenkins-node/bin/node --version)" != "$version" ]; then
+                        archive="node-$version-linux-$arch.tar.xz"
+                        download_dir="$(mktemp -d)"
+                        trap 'rm -f "$download_dir/$archive"; rmdir "$download_dir"' EXIT
+                        verify() {
+                            echo "$checksum  $download_dir/$archive" | sha256sum --check --status
+                        }
+                        if ! curl -fsSL --connect-timeout 12 --max-time 120 "https://nodejs.org/dist/$version/$archive" -o "$download_dir/$archive" || ! verify; then
+                            curl -fsSL --connect-timeout 12 --max-time 120 "https://npmmirror.com/mirrors/node/$version/$archive" -o "$download_dir/$archive"
+                            verify
+                        fi
+                        mkdir -p .jenkins-node
+                        tar -xJf "$download_dir/$archive" -C .jenkins-node --strip-components=1
+                    fi
+                '''
+                script {
+                    env.PATH = "${pwd()}/.jenkins-node/bin:${env.PATH}"
+                }
                 sh 'node --version && npm --version'
                 dir('frontend') {
                     sh 'npm ci --no-audit --no-fund'

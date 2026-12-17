@@ -43,7 +43,7 @@ pipeline {
                 }
                 sh 'node --version && npm --version'
                 dir('frontend') {
-                    sh 'npm ci --no-audit --no-fund'
+                    sh 'npm ci --legacy-peer-deps --no-audit --no-fund'
                 }
             }
         }

@@ -50,6 +50,7 @@ const markdown = { title, text: lines.join('\n') };
 if (process.argv.includes('--preview')) {
   console.log(markdown.text);
 } else {
+  let diagnostic = '凭据格式无效，应为完整钉钉 Webhook 或包含 webhook 和 secret 的 JSON';
   try {
     const raw = input.DINGTALK_ROBOT?.trim() ?? '';
     const credential = raw.startsWith('{') ? JSON.parse(raw) : { webhook: raw };
@@ -65,6 +66,7 @@ if (process.argv.includes('--preview')) {
       url.searchParams.set('timestamp', timestamp);
       url.searchParams.set('sign', sign);
     }
+    diagnostic = '连接钉钉失败或请求超时';
     const response = await fetch(url, {
       method: 'POST',
       redirect: 'error',
@@ -72,12 +74,15 @@ if (process.argv.includes('--preview')) {
       body: JSON.stringify({ msgtype: 'markdown', markdown }),
       signal: AbortSignal.timeout(10000),
     });
-    if (!response.ok || Number((await response.json()).errcode) !== 0) {
+    diagnostic = `钉钉 HTTP 状态 ${response.status}，未返回有效的投递结果`;
+    const resultCode = (await response.json()).errcode;
+    if (Number.isInteger(resultCode)) diagnostic = `钉钉返回错误码 ${resultCode}（HTTP ${response.status}）`;
+    if (!response.ok || resultCode !== 0) {
       throw new Error('notification rejected');
     }
     console.log('钉钉回归通知已送达。');
   } catch {
-    console.error('钉钉回归通知失败。请核对机器人凭据、安全设置和网络连接。');
+    console.error(`钉钉回归通知失败：${diagnostic}。`);
     process.exitCode = 1;
   }
 }

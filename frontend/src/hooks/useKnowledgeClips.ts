@@ -214,7 +214,6 @@ export function useKnowledgeClips() {
               const initAtt = init?.attachments?.find((a) => a.id === att.id || a.name === att.name);
               const isImg =
                 att.type === 'image' ||
-                att.type === 'image/png' ||
                 (typeof att.type === 'string' && att.type.startsWith('image/')) ||
                 Boolean(att.name && /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(att.name));
 

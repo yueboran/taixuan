@@ -173,16 +173,13 @@ export const BiographyView: React.FC = () => {
             isSidebarOpen ? 'w-80 lg:w-[320px] xl:w-[340px]' : 'w-16'
           } shrink-0 h-full transition-all duration-300`}
         >
-          <UniversalTreeSidebar<BiographyProfile>
-            items={biographies}
+          <UniversalTreeSidebar<BiographyProfile & { title: string }>
+            items={biographies.map(bio => ({ ...bio, title: bio.name }))}
             folders={folders}
             activeId={activeBioId}
             isOpen={isSidebarOpen}
             onToggleOpen={() => setIsSidebarOpen((prev) => !prev)}
-            onSelectItem={(id) => {
-              setActiveBioId(id);
-              setViewMode('editor');
-            }}
+            onSelectItem={setActiveBioId}
             onCreateNewItem={(folderId) => handleDirectCreateBio(folderId)}
             onDeleteItem={(id) => deleteBiography(id)}
             onCreateFolder={(name, parentId) => {

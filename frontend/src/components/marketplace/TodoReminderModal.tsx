@@ -423,10 +423,14 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
         });
         showToast?.(`已成功推进事件《${action.targetEventTitle}》的下一步！`);
       } else if (action.type === 'close_event') {
-        closeEvent(action.targetEventId, action.details.closureSummary || '全流程闭环达成。');
+        closeEvent(action.targetEventId, { summary: action.details.closureSummary || '全流程闭环达成。' });
         showToast?.(`事件《${action.targetEventTitle}》已圆满闭环并归档至已完成库！`);
       } else if (action.type === 'create_branch') {
+        const event = events.find(item => item.id === action.targetEventId);
+        const sourceNode = event?.nodes.filter(node => !node.branchId).at(-1);
+        if (!sourceNode) throw new Error('该事件没有可发起分支的节点');
         createBranch(action.targetEventId, {
+          sourceNodeId: sourceNode.id,
           branchName: action.details.branchName || '并行探索分支',
           firstNodeName: action.details.nodeName || '分支启动节点',
           description: action.details.description || '',

@@ -3,14 +3,27 @@ pipeline {
 
     options {
         disableConcurrentBuilds()
+        skipDefaultCheckout()
         timeout(time: 30, unit: 'MINUTES')
     }
 
     environment {
         CI = 'true'
+        GIT_CONFIG_COUNT = '1'
+        GIT_CONFIG_KEY_0 = 'http.version'
+        GIT_CONFIG_VALUE_0 = 'HTTP/1.1'
     }
 
     stages {
+        stage('检出 PR 合并结果') {
+            steps {
+                retry(2) {
+                    checkout scm
+                }
+                sh 'git log -1 --format="%H %P"'
+            }
+        }
+
         stage('安装前端依赖') {
             steps {
                 sh 'rm -f frontend/regression-vitest.json frontend/regression-types.txt'
@@ -83,7 +96,11 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'frontend/regression-types.txt,frontend/regression-vitest.json', allowEmptyArchive: true
+            script {
+                if (fileExists('frontend')) {
+                    archiveArtifacts artifacts: 'frontend/regression-types.txt,frontend/regression-vitest.json', allowEmptyArchive: true
+                }
+            }
         }
     }
 }

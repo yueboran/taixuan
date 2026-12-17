@@ -84,21 +84,6 @@ pipeline {
     post {
         always {
             archiveArtifacts artifacts: 'frontend/regression-types.txt,frontend/regression-vitest.json', allowEmptyArchive: true
-            script {
-                env.REGRESSION_RESULT = currentBuild.currentResult
-                if (fileExists('scripts/jenkins-dingtalk.mjs')) {
-                    sh(returnStatus: true, script: 'node scripts/jenkins-dingtalk.mjs --preview')
-                    try {
-                        withCredentials([string(credentialsId: 'taixuan-dingtalk-regression', variable: 'DINGTALK_ROBOT')]) {
-                            sh 'node scripts/jenkins-dingtalk.mjs'
-                        }
-                    } catch (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException interrupted) {
-                        throw interrupted
-                    } catch (Exception ignored) {
-                        echo '钉钉通知未送达。请核对 taixuan-dingtalk-regression 凭据和 Jenkins 到钉钉的连接。'
-                    }
-                }
-            }
         }
     }
 }

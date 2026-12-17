@@ -365,11 +365,11 @@ ${completedNodes || '• 核心推进节点均已完成验收。'}
               showToast('已删除分组');
             }}
             onToggleFolderExpand={toggleFolderExpand}
-            onMoveItem={(eventId, folderId) => {
+            onMoveItemToFolder={(eventId, folderId) => {
               moveEventToFolder(eventId, folderId);
               showToast('已移动事件至目标分组');
             }}
-            renderItemExtra={(event) => (
+            renderItemMeta={(event) => (
               <span className="flex items-center gap-1.5 shrink-0">
                 <span
                   className={`w-2 h-2 rounded-full ${
@@ -552,7 +552,7 @@ ${completedNodes || '• 核心推进节点均已完成验收。'}
                         blocks: activeEvent.blocks,
                         extraMeta: {
                           '事件类别': activeEvent.category,
-                          '当前状态': activeEvent.status === 'resolved' ? '已达成闭环' : '持续推进中',
+                          '当前状态': activeEvent.status === 'completed' ? '已达成闭环' : '持续推进中',
                           '优先级': activeEvent.priority.toUpperCase(),
                         },
                         extraSections: [
@@ -561,12 +561,12 @@ ${completedNodes || '• 核心推进节点均已完成验收。'}
                             content: activeEvent.nodes
                               .map(
                                 (n, i) =>
-                                  `${i + 1}. [${n.status === 'completed' ? 'x' : ' '}] **${n.title}**（${n.status === 'completed' ? '已达成' : n.status === 'in_progress' ? '进行中' : '待处理'}）${n.description ? `：${n.description}` : ''}`
+                                  `${i + 1}. [${n.status === 'completed' ? 'x' : ' '}] **${n.name}**（${n.status === 'completed' ? '已达成' : n.status === 'in_progress' ? '进行中' : '待处理'}）${n.description ? `：${n.description}` : ''}`
                               )
                               .join('\n'),
                           },
-                          ...(activeEvent.finalReflection
-                            ? [{ title: '闭环复盘与经验沉淀', content: activeEvent.finalReflection }]
+                          ...(activeEvent.closureSummary
+                            ? [{ title: '闭环复盘与经验沉淀', content: activeEvent.closureSummary }]
                             : []),
                         ],
                       }}

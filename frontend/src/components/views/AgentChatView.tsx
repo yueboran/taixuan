@@ -216,7 +216,7 @@ export const AgentChatView: React.FC<AgentChatViewProps> = ({ onNavigate }) => {
   const displayModels = useMemo<ChatModelOption[]>(() => {
     let list = allAvailableModels;
     if (modelFilterTab === 'opencode') {
-      list = list.filter((m) => (m as any).isLocalOpenCode || m.provider === 'OpenCode' || m.id.includes('opencode') || m.id.includes('siliconflow'));
+      list = list.filter((m) => (m as any).isLocalOpenCode || m.id.includes('opencode') || m.id.includes('siliconflow'));
     }
     if (modelSearchQuery.trim()) {
       const q = modelSearchQuery.toLowerCase();

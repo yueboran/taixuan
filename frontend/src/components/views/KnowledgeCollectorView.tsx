@@ -264,10 +264,10 @@ export const KnowledgeCollectorView: React.FC = () => {
                   const newAtt: KnowledgeAttachment = {
                     id: `att-${Date.now()}`,
                     name: file.name,
-                    type: isImg ? 'image' : 'file',
-                    size: `${(file.size / 1024).toFixed(1)} KB`,
+                    type: isImg ? 'image' : 'document',
+                    size: file.size,
                     url: base64,
-                    uploadedAt: Date.now(),
+                    createdAt: Date.now(),
                   };
                   addAttachmentToClip(activeClip.id, newAtt);
                   showToast(`已追加附件【${file.name}】`);

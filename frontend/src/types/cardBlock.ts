@@ -75,6 +75,7 @@ export const HEADING_FONT_SIZE_CONFIG: Record<
 
 /** 通用卡片与研报实体接口（统一抽象工作日记、知识收集、商业研报与个人传记） */
 export interface GenericCardEntity {
+  summary?: string;
   id: string;
   title: string;
   titleFontSize?: TitleFontSizeLevel; // 主标题字号等级 ('18' | '24' | '30')

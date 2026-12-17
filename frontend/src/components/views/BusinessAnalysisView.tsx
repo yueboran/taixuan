@@ -182,6 +182,10 @@ export const BusinessAnalysisView: React.FC = () => {
       ratingBadge: '核心追踪',
       executiveSummary: '',
       folderId: folderId || null,
+      keyMetrics: [],
+      moatAnalysis: { networkEffect: 0, switchingCost: 0, costAdvantage: 0, intangibleAssets: 0, summary: '' },
+      risksAndHeadwinds: [],
+      actionableAdvice: [],
       sections: [],
       coreInsights: [],
       tags: [],
@@ -321,14 +325,14 @@ export const BusinessAnalysisView: React.FC = () => {
                   const existing = activeReport.attachments || [];
                   updateReport(activeReport.id, {
                     attachments: [...existing, newAtt],
-                  } as any);
+                  });
                   showToast(`已追加附件《${file.name}》`);
                 };
                 reader.readAsDataURL(file);
               }}
               onDeleteAttachment={(attId) => {
-                const remaining = (activeReport.attachments || []).filter((a: any) => a.id !== attId);
-                updateReport(activeReport.id, { attachments: remaining } as any);
+                const remaining = (activeReport.attachments || []).filter(a => a.id !== attId);
+                updateReport(activeReport.id, { attachments: remaining });
                 showToast('已移除附件');
               }}
               exportOptions={{
@@ -339,9 +343,9 @@ export const BusinessAnalysisView: React.FC = () => {
                 content: activeReport.executiveSummary,
                 blocks: activeReport.blocks,
                 extraMeta: {
-                  '研报类型': activeReport.type,
+                  '研报类型': TYPE_MAP[activeReport.reportType],
                   '发布机构': activeReport.sourceOrg,
-                  '商业实体': activeReport.targetName,
+                  ...(activeReport.targetName ? { '商业实体': activeReport.targetName } : {}),
                 },
                 extraSections: [
                   { title: '核心商业结论', content: activeReport.executiveSummary },

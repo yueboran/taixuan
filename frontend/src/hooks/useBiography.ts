@@ -263,7 +263,7 @@ export function useBiography() {
           b.id === bioId
             ? {
                 ...b,
-                externalSources: [...b.externalSources, source],
+                externalSources: [...(b.externalSources ?? []), source],
                 updatedAt: Date.now(),
               }
             : b

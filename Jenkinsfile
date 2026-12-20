@@ -9,9 +9,13 @@ pipeline {
 
     environment {
         CI = 'true'
-        GIT_CONFIG_COUNT = '1'
+        GIT_CONFIG_COUNT = '3'
         GIT_CONFIG_KEY_0 = 'http.version'
-        GIT_CONFIG_VALUE_0 = 'HTTP/1.1'
+        GIT_CONFIG_VALUE_0 = 'HTTP/2'
+        GIT_CONFIG_KEY_1 = 'http.lowSpeedLimit'
+        GIT_CONFIG_VALUE_1 = '1'
+        GIT_CONFIG_KEY_2 = 'http.lowSpeedTime'
+        GIT_CONFIG_VALUE_2 = '90'
     }
 
     stages {

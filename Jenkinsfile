@@ -17,6 +17,7 @@ pipeline {
     stages {
         stage('检出 PR 合并结果') {
             steps {
+                script { env.PR_STAGE = '检出 PR 合并结果' }
                 retry(2) {
                     checkout scm
                 }
@@ -26,6 +27,7 @@ pipeline {
 
         stage('安装前端依赖') {
             steps {
+                script { env.PR_STAGE = '安装前端依赖' }
                 sh 'rm -f frontend/regression-vitest.json frontend/regression-types.txt'
                 sh '''
                     set -eu
@@ -63,6 +65,7 @@ pipeline {
 
         stage('TypeScript 类型检查') {
             steps {
+                script { env.PR_STAGE = 'TypeScript 类型检查' }
                 dir('frontend') {
                     script {
                         env.TYPE_CHECK_EXIT = sh(returnStatus: true, script: '''
@@ -79,6 +82,7 @@ pipeline {
 
         stage('Vitest 回归测试') {
             steps {
+                script { env.PR_STAGE = 'Vitest 回归测试' }
                 dir('frontend') {
                     script {
                         env.TEST_EXIT = sh(
@@ -97,6 +101,16 @@ pipeline {
     post {
         always {
             script {
+                if (env.CHANGE_ID) {
+                    catchError(buildResult: 'SUCCESS', catchInterruptions: false, message: '无法排队钉钉通知，请查看通知任务。') {
+                        build job: '/taixuan-pr-dingtalk', wait: false, parameters: [
+                            string(name: 'PR_NUMBER', value: env.CHANGE_ID),
+                            string(name: 'PR_BUILD', value: env.BUILD_NUMBER),
+                            string(name: 'PR_RESULT', value: currentBuild.currentResult),
+                            string(name: 'PR_STAGE', value: env.PR_STAGE ?: '检出 PR 合并结果')
+                        ]
+                    }
+                }
                 if (fileExists('frontend')) {
                     archiveArtifacts artifacts: 'frontend/regression-types.txt,frontend/regression-vitest.json', allowEmptyArchive: true
                 }

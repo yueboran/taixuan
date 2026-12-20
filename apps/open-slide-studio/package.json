@@ -1,0 +1,1 @@
+{"name":"stars-open-slide-studio","private":true,"version":"1.0.0","type":"module","scripts":{"dev":"node save-safety.cjs && open-slide dev --host 127.0.0.1 --port 5181 --no-skills-check","build":"open-slide build"},"dependencies":{"@open-slide/core":"2.2.0","react":"19.3.0","react-dom":"19.3.0"},"devDependencies":{"@types/react":"19.2.18","@types/react-dom":"19.2.5"}}

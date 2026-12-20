@@ -4,7 +4,7 @@ const {createReadStream}=require('node:fs');const {spawn}=require('node:child_pr
 const {CaptureEngine}=require('./lib/capture.cjs');
 const root=process.env.BOOK_DATA_DIR?path.resolve(process.env.BOOK_DATA_DIR):path.join(__dirname,'数据'),engine=new CaptureEngine(root),token=crypto.randomBytes(32).toString('hex');
 const publicDir=path.join(__dirname,'public');
-const summary=j=>j?{id:j.id,kind:j.kind,format:j.format,url:j.url,title:j.title,start:j.start,end:j.end,status:j.status,message:j.message,error:j.error?String(j.error).split(/Call log:|\n/)[0].replace(/https?:\/\/\S+/g,'[资源地址已隐藏]'):null,progress:j.progress,createdAt:j.createdAt,artifacts:j.artifacts,chapters:j.chapters.map(c=>({number:c.number,title:c.title,encrypted:c.encrypted,imageCount:c.images.length}))}:null;
+const summary=j=>j?{id:j.id,reused:Boolean(j.reused),kind:j.kind,format:j.format,url:j.url,title:j.title,start:j.start,end:j.end,status:j.status,message:j.message,error:j.error?String(j.error).split(/Call log:|\n/)[0].replace(/https?:\/\/\S+/g,'[资源地址已隐藏]'):null,progress:j.progress,createdAt:j.createdAt,artifacts:j.artifacts,chapters:j.chapters.map(c=>({number:c.number,title:c.title,encrypted:c.encrypted,imageCount:c.images.length}))}:null;
 async function body(req,limit=65536){const chunks=[];let size=0;for await(const b of req){size+=b.length;if(size>limit)throw new Error('文件过大。HTML 导入上限为 100 MB，请使用较小的已修复版本。');chunks.push(b);}return Buffer.concat(chunks);}
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 function allowed(req){const host=req.headers.host;return !!host&&/^127\.0\.0\.1:\d+$/.test(host)&&(!req.headers.origin||req.headers.origin===`http://${host}`);}

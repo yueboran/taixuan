@@ -40,11 +40,11 @@ const CATEGORIES: TodoCategory[] = [
 ];
 
 const CATEGORY_COLORS: Record<TodoCategory, { bg: string; text: string; border: string }> = {
-  待办事项: { bg: '#eff6ff', text: '#1d4ed8', border: '#bfdbfe' },
-  想做的事: { bg: '#f5f3ff', text: '#6d28d9', border: '#ddd6fe' },
-  业务攻坚: { bg: '#fef2f2', text: '#b91c1c', border: '#fecaca' },
-  学习沉淀: { bg: '#f0fdf4', text: '#15803d', border: '#bbf7d0' },
-  生活日常: { bg: '#fffbeb', text: '#b45309', border: '#fde68a' },
+  待办事项: { bg: '#E8EFFF', text: '#0131CD', border: '#C9C5FF' },
+  想做的事: { bg: '#C9C5FF', text: '#0131CD', border: '#C9C5FF' },
+  业务攻坚: { bg: '#E8EFFF', text: '#080F35', border: '#080F35' },
+  学习沉淀: { bg: '#B9FC01', text: '#080F35', border: '#B9FC01' },
+  生活日常: { bg: '#C9C5FF', text: '#080F35', border: '#C9C5FF' },
 };
 
 export const TodoView: React.FC = () => {
@@ -222,7 +222,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
       <div className="page-header-block flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="page-main-title">
-            <ListTodo size={22} className="text-[#2b5aed]" /> 待办与心愿中枢
+            <ListTodo size={22} className="text-[#0131CD]" /> 待办与心愿中枢
           </h1>
           <p className="page-sub-title mt-1">
             顺序即重要程度 · 支持快捷记录、拖拽重排优先级、单项 AI 开展建议与全局工作简报
@@ -242,7 +242,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
       </div>
 
       {/* 2. 快捷记录卡片 (Quick Capture Card) */}
-      <Card className="p-5 border-[#cbd5e1] shadow-sm">
+      <Card className="p-5 border-[#C9C5FF] shadow-sm">
         <form onSubmit={handleQuickAdd} className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
@@ -251,7 +251,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
                 placeholder="快捷记录待办事项或想做的事情（按 Enter 快速保存并置顶）..."
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                className="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-4 py-2.5 text-sm text-[#0f172a] placeholder-[#94a3b8] focus:outline-none focus:border-[#2b5aed] focus:bg-white transition-all"
+                className="w-full bg-[#E8EFFF] border border-[#C9C5FF] rounded-xl px-4 py-2.5 text-sm text-[#080F35] placeholder-[#080F35] focus:outline-none focus:border-[#0131CD] focus:bg-white transition-all"
               />
             </div>
             <Button
@@ -268,7 +268,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
           {/* 分类胶囊选择与展开更多选项 */}
           <div className="flex items-center justify-between flex-wrap gap-2 pt-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs text-[#64748b] font-medium mr-1">分类：</span>
+              <span className="text-xs text-[#080F35]/58 font-medium mr-1">分类：</span>
               {CATEGORIES.map((cat) => {
                 const isSelected = newCategory === cat;
                 return (
@@ -278,8 +278,8 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
                     onClick={() => setNewCategory(cat)}
                     className={`text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#2b5aed] text-white border-[#2b5aed] font-medium shadow-xs'
-                        : 'bg-white text-[#475569] border-[#e2e8f0] hover:bg-[#f1f5f9]'
+                        ? 'bg-[#0131CD] text-white border-[#0131CD] font-medium shadow-xs'
+                        : 'bg-white text-[#080F35]/72 border-[#C9C5FF] hover:bg-[#E8EFFF]'
                     }`}
                   >
                     {cat}
@@ -291,7 +291,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
             <button
               type="button"
               onClick={() => setIsExpandQuickAdd(!isExpandQuickAdd)}
-              className="text-xs text-[#2b5aed] hover:underline flex items-center gap-1 cursor-pointer font-medium"
+              className="text-xs text-[#0131CD] hover:underline flex items-center gap-1 cursor-pointer font-medium"
             >
               {isExpandQuickAdd ? (
                 <>收起备注 <ChevronUp size={13} /></>
@@ -303,14 +303,14 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
 
           {/* 展开的备注与日期输入 */}
           {isExpandQuickAdd && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-[#f1f5f9] animate-in fade-in duration-150">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-[#E8EFFF] animate-in fade-in duration-150">
               <div className="md:col-span-2">
                 <input
                   type="text"
                   placeholder="补充背景描述、预期目标或关键备忘（可选）..."
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
-                  className="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-3 py-1.5 text-xs text-[#0f172a] placeholder-[#94a3b8] focus:outline-none focus:border-[#2b5aed]"
+                  className="w-full bg-[#E8EFFF] border border-[#C9C5FF] rounded-lg px-3 py-1.5 text-xs text-[#080F35] placeholder-[#080F35] focus:outline-none focus:border-[#0131CD]"
                 />
               </div>
               <div>
@@ -318,7 +318,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
                   type="date"
                   value={newDueDate}
                   onChange={(e) => setNewDueDate(e.target.value)}
-                  className="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-3 py-1.5 text-xs text-[#475569] focus:outline-none focus:border-[#2b5aed]"
+                  className="w-full bg-[#E8EFFF] border border-[#C9C5FF] rounded-lg px-3 py-1.5 text-xs text-[#080F35]/72 focus:outline-none focus:border-[#0131CD]"
                 />
               </div>
             </div>
@@ -330,9 +330,9 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <Tabs
           items={[
-            { key: 'pending', label: '待办推进中', badge: <span className="bg-[#eff6ff] text-[#2b5aed] text-[10px] font-bold px-1.5 py-0.2 rounded-full">{pendingCount}</span> },
-            { key: 'completed', label: '已完成留档', badge: <span className="bg-[#f0fdf4] text-[#16a34a] text-[10px] font-bold px-1.5 py-0.2 rounded-full">{completedCount}</span> },
-            { key: 'all', label: '全部总览', badge: <span className="bg-[#f1f5f9] text-[#64748b] text-[10px] font-bold px-1.5 py-0.2 rounded-full">{todos.length}</span> },
+            { key: 'pending', label: '待办推进中', badge: <span className="bg-[#E8EFFF] text-[#0131CD] text-[10px] font-bold px-1.5 py-0.2 rounded-full">{pendingCount}</span> },
+            { key: 'completed', label: '已完成留档', badge: <span className="bg-[#B9FC01] text-[#080F35] text-[10px] font-bold px-1.5 py-0.2 rounded-full">{completedCount}</span> },
+            { key: 'all', label: '全部总览', badge: <span className="bg-[#E8EFFF] text-[#080F35]/58 text-[10px] font-bold px-1.5 py-0.2 rounded-full">{todos.length}</span> },
           ]}
           activeKey={activeTab}
           onChange={(key) => setActiveTab(key as any)}
@@ -345,16 +345,16 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
               onClick={() => setCategoryFilter(cat)}
               className={`text-xs px-2.5 py-1.5 rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                 categoryFilter === cat
-                  ? 'bg-[#1e293b] text-white font-medium shadow-xs'
-                  : 'bg-white text-[#64748b] border border-[#e2e8f0] hover:bg-[#f1f5f9]'
+                  ? 'bg-[#080F35] text-white font-medium shadow-xs'
+                  : 'bg-white text-[#080F35]/58 border border-[#C9C5FF] hover:bg-[#E8EFFF]'
               }`}
             >
               {cat === '全部' && <LayoutGrid size={12} className="shrink-0" strokeWidth={1.75} />}
               {cat === '待办事项' && <ListTodo size={12} className="shrink-0" strokeWidth={1.75} />}
               {cat === '想做的事' && <Sparkles size={12} className="shrink-0" strokeWidth={1.75} />}
-              {cat === '业务攻坚' && <Flame size={12} className="shrink-0 text-rose-500" strokeWidth={1.75} />}
-              {cat === '学习沉淀' && <BookOpen size={12} className="shrink-0 text-emerald-500" strokeWidth={1.75} />}
-              {cat === '生活日常' && <Coffee size={12} className="shrink-0 text-amber-500" strokeWidth={1.75} />}
+              {cat === '业务攻坚' && <Flame size={12} className="shrink-0 text-[#080F35]" strokeWidth={1.75} />}
+              {cat === '学习沉淀' && <BookOpen size={12} className="shrink-0 text-[#080F35]" strokeWidth={1.75} />}
+              {cat === '生活日常' && <Coffee size={12} className="shrink-0 text-[#080F35]" strokeWidth={1.75} />}
               <span>{cat}</span>
             </button>
           ))}
@@ -367,7 +367,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
           const isCompleted = todo.status === 'completed';
           const isDragging = draggedIndex === index;
           const isDragOver = dragOverIndex === index;
-          const catColor = CATEGORY_COLORS[todo.category] || { bg: '#f8fafc', text: '#475569', border: '#e2e8f0' };
+          const catColor = CATEGORY_COLORS[todo.category] || { bg: '#E8EFFF', text: 'rgba(8, 15, 53, 0.72)', border: '#C9C5FF' };
 
           return (
             <div
@@ -378,17 +378,17 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
               onDrop={() => handleDrop(index)}
               className={`bg-white rounded-xl border transition-all duration-200 p-3.5 px-4 flex items-center justify-between gap-3 select-none ${
                 isCompleted
-                  ? 'opacity-65 bg-[#f8fafc] border-[#e2e8f0]'
-                  : 'border-[#e2e8f0] hover:border-[#cbd5e1] hover:shadow-xs'
-              } ${isDragging ? 'opacity-30 border-dashed border-[#2b5aed]' : ''} ${
-                isDragOver ? 'border-t-2 border-t-[#2b5aed] bg-[#eff6ff]/30' : ''
+                  ? 'opacity-65 bg-[#E8EFFF] border-[#C9C5FF]'
+                  : 'border-[#C9C5FF] hover:border-[#C9C5FF] hover:shadow-xs'
+              } ${isDragging ? 'opacity-30 border-dashed border-[#0131CD]' : ''} ${
+                isDragOver ? 'border-t-2 border-t-[#0131CD] bg-[#E8EFFF]/30' : ''
               }`}
             >
               {/* 左侧：拖拽手柄与优先级标识 */}
               <div className="flex items-center gap-2.5 shrink-0">
                 {!isCompleted ? (
                   <div
-                    className="text-[#94a3b8] hover:text-[#0f172a] cursor-grab active:cursor-grabbing p-1 -ml-1 transition-colors"
+                    className="text-[#080F35]/45 hover:text-[#080F35] cursor-grab active:cursor-grabbing p-1 -ml-1 transition-colors"
                     title="按住拖拽上下调整重要程度"
                   >
                     <GripVertical size={16} />
@@ -402,12 +402,12 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
                   <span
                     className={`text-[11px] font-bold px-1.5 py-0.5 rounded font-mono ${
                       index === 0
-                        ? 'bg-[#fef2f2] text-[#dc2626] border border-[#fecaca]'
+                        ? 'bg-[#E8EFFF] text-[#080F35] border border-[#080F35]'
                         : index === 1
-                        ? 'bg-[#fffbeb] text-[#d97706] border border-[#fde68a]'
+                        ? 'bg-[#C9C5FF] text-[#080F35] border border-[#C9C5FF]'
                         : index === 2
-                        ? 'bg-[#eff6ff] text-[#2563eb] border border-[#bfdbfe]'
-                        : 'bg-[#f1f5f9] text-[#64748b]'
+                        ? 'bg-[#E8EFFF] text-[#0131CD] border border-[#C9C5FF]'
+                        : 'bg-[#E8EFFF] text-[#080F35]/58'
                     }`}
                     title={`优先级权重 #${index + 1}`}
                   >
@@ -419,11 +419,11 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
                 <button
                   type="button"
                   onClick={() => toggleComplete(todo.id)}
-                  className="cursor-pointer text-[#94a3b8] hover:text-[#16a34a] transition-colors p-0.5"
+                  className="cursor-pointer text-[#080F35]/45 hover:text-[#080F35] transition-colors p-0.5"
                   title={isCompleted ? '标记为未完成' : '标记为已完成'}
                 >
                   {isCompleted ? (
-                    <CheckCircle2 size={18} className="text-[#16a34a]" />
+                    <CheckCircle2 size={18} className="text-[#080F35]" />
                   ) : (
                     <Circle size={18} />
                   )}
@@ -435,7 +435,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
                     className={`text-sm font-semibold tracking-tight ${
-                      isCompleted ? 'line-through text-[#94a3b8]' : 'text-[#0f172a]'
+                      isCompleted ? 'line-through text-[#080F35]/45' : 'text-[#080F35]'
                     }`}
                   >
                     {todo.title}
@@ -453,22 +453,22 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
                   </span>
 
                   {todo.aiAdvice && (
-                    <span className="text-[10.5px] px-2 py-0.5 rounded-md font-medium bg-[#f5f3ff] text-[#7c3aed] border border-[#ddd6fe] flex items-center gap-1">
+                    <span className="text-[10.5px] px-2 py-0.5 rounded-md font-medium bg-[#C9C5FF] text-[#0131CD] border border-[#C9C5FF] flex items-center gap-1">
                       <Sparkles size={11} /> 已有 AI 建议
                     </span>
                   )}
                 </div>
 
                 {todo.description && (
-                  <p className="text-xs text-[#64748b] line-clamp-1 leading-relaxed">
+                  <p className="text-xs text-[#080F35]/58 line-clamp-1 leading-relaxed">
                     {todo.description}
                   </p>
                 )}
 
                 {/* 底部元数据 */}
-                <div className="flex items-center gap-3 text-[11px] text-[#94a3b8] mt-0.5">
+                <div className="flex items-center gap-3 text-[11px] text-[#080F35]/45 mt-0.5">
                   {todo.dueDate && (
-                    <span className="flex items-center gap-1 text-[#ea580c] font-medium">
+                    <span className="flex items-center gap-1 text-[#0131CD] font-medium">
                       <Calendar size={11} /> 截止 {todo.dueDate}
                     </span>
                   )}
@@ -483,7 +483,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
                 <Button
                   variant="secondary"
                   size="sm"
-                  leftIcon={<Wand2 size={13} className="text-[#6345ed]" />}
+                  leftIcon={<Wand2 size={13} className="text-[#0131CD]" />}
                   onClick={() => handleGenerateAiAdvice(todo)}
                   className="text-xs"
                 >
@@ -493,7 +493,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
                 <button
                   type="button"
                   onClick={() => deleteTodo(todo.id)}
-                  className="p-1.5 text-[#94a3b8] hover:text-[#ef4444] rounded-lg hover:bg-[#fef2f2] transition-colors cursor-pointer"
+                  className="p-1.5 text-[#080F35]/45 hover:text-[#080F35] rounded-lg hover:bg-[#E8EFFF] transition-colors cursor-pointer"
                   title="删除事项"
                 >
                   <Trash2 size={14} />
@@ -504,10 +504,10 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
         })}
 
         {filteredTodos.length === 0 && (
-          <div className="bg-white border border-dashed border-[#cbd5e1] rounded-2xl p-12 text-center flex flex-col items-center justify-center gap-3">
-            <ListTodo size={36} className="text-[#94a3b8]" />
-            <h3 className="text-sm font-bold text-[#0f172a]">暂无待办事项</h3>
-            <p className="text-xs text-[#64748b] max-w-sm">
+          <div className="bg-white border border-dashed border-[#C9C5FF] rounded-2xl p-12 text-center flex flex-col items-center justify-center gap-3">
+            <ListTodo size={36} className="text-[#080F35]/45" />
+            <h3 className="text-sm font-bold text-[#080F35]">暂无待办事项</h3>
+            <p className="text-xs text-[#080F35]/58 max-w-sm">
               在上方快速记录框输入待办或心愿，按 Enter 即可快速建立事项并由 AI 智能规划。
             </p>
           </div>
@@ -520,7 +520,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
         onClose={() => setActiveAiTodo(null)}
         title={
           <div className="flex items-center gap-2">
-            <Sparkles size={18} className="text-[#6345ed]" />
+            <Sparkles size={18} className="text-[#0131CD]" />
             <span>AI 智能开展路线图</span>
           </div>
         }
@@ -529,13 +529,13 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
       >
         <div className="flex flex-col gap-4">
           {aiLoading ? (
-            <div className="p-8 flex flex-col items-center justify-center gap-3 text-xs text-[#64748b]">
-              <Loader2 size={24} className="animate-spin text-[#2b5aed]" />
+            <div className="p-8 flex flex-col items-center justify-center gap-3 text-xs text-[#080F35]/58">
+              <Loader2 size={24} className="animate-spin text-[#0131CD]" />
               <span>大模型正在为您拆解关键实施路径与资源清单...</span>
             </div>
           ) : (
-            <div className="bg-[#f8fafc] border border-[#e2e8f0] rounded-xl p-4.5">
-              <pre className="text-xs text-[#1e293b] font-sans whitespace-pre-wrap leading-relaxed">
+            <div className="bg-[#E8EFFF] border border-[#C9C5FF] rounded-xl p-4.5">
+              <pre className="text-xs text-[#080F35] font-sans whitespace-pre-wrap leading-relaxed">
                 {aiResult}
               </pre>
             </div>
@@ -549,7 +549,7 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
         onClose={() => setIsGlobalSummaryOpen(false)}
         title={
           <div className="flex items-center gap-2">
-            <Sparkles size={18} className="text-[#2b5aed]" />
+            <Sparkles size={18} className="text-[#0131CD]" />
             <span>AI 全局事项总结与工作简报</span>
           </div>
         }
@@ -558,13 +558,13 @@ ${completedItems.map((t) => `✓ [${t.category}] ${t.title}`).join('\n')}
       >
         <div className="flex flex-col gap-4">
           {summaryLoading ? (
-            <div className="p-8 flex flex-col items-center justify-center gap-3 text-xs text-[#64748b]">
-              <Loader2 size={24} className="animate-spin text-[#2b5aed]" />
+            <div className="p-8 flex flex-col items-center justify-center gap-3 text-xs text-[#080F35]/58">
+              <Loader2 size={24} className="animate-spin text-[#0131CD]" />
               <span>正在对所有待办事项与进度进行全局智能研判...</span>
             </div>
           ) : (
-            <div className="bg-[#f8fafc] border border-[#e2e8f0] rounded-xl p-4.5">
-              <pre className="text-xs text-[#1e293b] font-sans whitespace-pre-wrap leading-relaxed">
+            <div className="bg-[#E8EFFF] border border-[#C9C5FF] rounded-xl p-4.5">
+              <pre className="text-xs text-[#080F35] font-sans whitespace-pre-wrap leading-relaxed">
                 {summaryResult}
               </pre>
             </div>

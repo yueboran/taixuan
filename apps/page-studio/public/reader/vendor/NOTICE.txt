@@ -1,0 +1,9 @@
+Epub.js 0.3.93 (BSD-2-Clause)
+https://github.com/futurepress/epub.js
+epub.min.js from https://registry.npmjs.org/epubjs/-/epubjs-0.3.93.tgz
+See epubjs-LICENSE.txt.
+
+JSZip 3.10.2 (MIT or GPL-3.0-or-later)
+https://github.com/Stuk/jszip
+jszip.min.js from https://registry.npmjs.org/jszip/-/jszip-3.10.2.tgz
+See jszip-LICENSE.txt.

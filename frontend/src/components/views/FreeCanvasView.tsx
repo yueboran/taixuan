@@ -27,7 +27,7 @@ import {
   Clock,
   Calendar,
 } from 'lucide-react';
-import { FreeformCanvas } from '../canvas/FreeformCanvas';
+import { ReusableCanvas } from '../canvas';
 import type { CanvasDocument, CanvasState } from '../../types/canvas';
 import type { JournalEntry } from '../../types/journal';
 
@@ -52,11 +52,11 @@ const INITIAL_CANVASES: CanvasDocument[] = [
           height: 80,
           zIndex: 1,
           data: {
-            text: '璀璨星图 · EdgelessEditor 自由画布\n文字 · 图片 · 便签 · 自由拖拽 · 缩放 · 关系连线',
+            text: '太玄 · EdgelessEditor 自由画布\n文字 · 图片 · 便签 · 自由拖拽 · 缩放 · 关系连线',
             fontSize: 14,
             isBold: true,
             bgColor: '#ffffff',
-            fontColor: '#1e293b',
+            fontColor: '#080F35',
           },
         },
         {
@@ -68,7 +68,7 @@ const INITIAL_CANVASES: CanvasDocument[] = [
           height: 190,
           zIndex: 2,
           data: {
-            noteColor: '#fef08a',
+            noteColor: '#C9C5FF',
             noteText: '架构思考备忘：\n- 规范现代浅色科技白蓝渐变\n- 反 AI 模板化\n- 沉淀自定义组件库\n- 衔接知识库实时图谱',
           },
         },
@@ -118,7 +118,7 @@ const INITIAL_CANVASES: CanvasDocument[] = [
           height: 220,
           zIndex: 1,
           data: {
-            noteColor: '#bbf7d0',
+            noteColor: '#B9FC01',
             noteText: '工资 14500 税后测算看板：\n- 社保五险个人扣缴：约 1,522.5 元\n- 公积金个人扣缴 (12%)：1,740 元\n- 专项附加扣除：3,000 元\n- 应纳税所得额：3,237.5 元\n- 预扣个税：约 97.1 元\n- 实际到手金额：约 11,140 元',
           },
         },
@@ -148,7 +148,7 @@ const INITIAL_CANVASES: CanvasDocument[] = [
           height: 220,
           zIndex: 1,
           data: {
-            noteColor: '#bae6fd',
+            noteColor: '#C9C5FF',
             noteText: '近期学习攻坚进度：\n- React 19 核心并发与 Compiler [已完成]\n- Clean Architecture 领域模型落地 [已完成]\n- Dify 工作流编排与外部工具 [进行中]\n- WebGL 拓扑图形性能调优 [进行中]',
           },
         },
@@ -210,7 +210,7 @@ const INITIAL_CANVASES: CanvasDocument[] = [
           height: 180,
           zIndex: 1,
           data: {
-            noteColor: '#fbcfe8',
+            noteColor: '#E8EFFF',
             noteText: '产品融合核心话术：\n将非结构化灵感通过智能路由无缝提炼，在无限画布中自由编织，形成闭环的个人知识操作系统。',
           },
         },
@@ -560,46 +560,48 @@ export const FreeCanvasView: React.FC<FreeCanvasViewProps> = ({
           : c
       )
     );
-    showToast('🟢 画布数据已持久化保存');
+    showToast('画布数据已持久化保存');
   }, []);
 
   return (
-    <div className="w-full h-[calc(100vh-65px)] flex overflow-hidden bg-[#f6f8fc] relative">
+    <div className="w-full h-full flex flex-col overflow-hidden bg-[#E8EFFF] p-3.5 sm:p-4 relative">
       {/* Toast 提示 */}
       {toastMessage && (
-        <div className="fixed top-20 right-8 z-50 px-4 py-2 rounded-xl bg-slate-900/90 text-white text-xs font-medium shadow-xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
-          <CheckCircle2 size={14} className="text-emerald-400" />
+        <div className="fixed top-20 right-8 z-50 px-4 py-2 rounded-xl bg-[#080F35] text-white text-xs font-medium shadow-xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
+          <CheckCircle2 size={14} className="text-[#B9FC01]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
+      {/* 一体化工作台大框架：1:1 对齐太玄手记圆角大框架 + 左右分割线 */}
+      <div className="flex-1 min-h-0 flex overflow-hidden rounded-2xl border border-[#C9C5FF] bg-[#E8EFFF] shadow-[0_4px_18px_rgba(8,15,53,0.035)]">
       {/* ====================================================================
-          1. 左侧：可折叠画布管理侧栏 (复刻图 2 时间分组与圆角极简风格)
+          1. 左侧：可折叠画布管理侧栏（1:1 统一对齐太玄手记左侧字体、按钮尺寸与线边框）
           ==================================================================== */}
       <div
-        className={`transition-all duration-300 ease-in-out shrink-0 bg-white/90 backdrop-blur-md border-r border-slate-200/80 flex flex-col z-20 ${
-          isSidebarOpen ? 'w-64 sm:w-72' : 'w-14'
+        className={`transition-all duration-300 ease-in-out shrink-0 bg-white border-r border-[#E8EFFF] flex flex-col z-20 overflow-hidden ${
+          isSidebarOpen ? 'w-64 sm:w-[288px]' : 'w-14'
         }`}
       >
-        {/* 侧栏顶部操作栏 */}
-        <div className="p-3 border-b border-slate-100 flex items-center gap-2 bg-slate-50/50">
+        {/* 侧栏顶部操作栏（对齐太玄手记：bg-[#E8EFFF]、p-3、36px 高 9px 圆角新建按钮 + 轻边框收起按钮） */}
+        <div className="p-3 border-b border-[#E8EFFF] flex items-center gap-2 bg-[#E8EFFF]">
           {isSidebarOpen ? (
             <>
               <button
                 type="button"
                 onClick={handleCreateCanvas}
-                className="flex-1 py-2 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                className="flex-1 h-9 min-h-[36px] px-3.5 rounded-[9px] bg-gradient-to-br from-[#0131CD] to-[#080F35] hover:from-[#0131CD] hover:to-[#0131CD] active:scale-[0.98] text-white text-[14px] font-semibold flex items-center justify-center gap-1.5 shadow-[0_4px_12px_rgba(8,15,53,0.22)] transition-all duration-150 ease-out cursor-pointer"
               >
-                <Plus size={15} />
+                <Plus size={15} className="text-[#B9FC01]" strokeWidth={2.5} />
                 <span>新建画布</span>
               </button>
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(false)}
                 title="收起画布侧栏"
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 transition-colors cursor-pointer"
+                className="p-2 rounded-xl border border-[#E8EFFF] bg-white hover:bg-[#E8EFFF] hover:border-[#C9C5FF] text-[#080F35]/65 hover:text-[#0131CD] shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0"
               >
-                <PanelLeftClose size={16} />
+                <PanelLeftClose size={15} />
               </button>
             </>
           ) : (
@@ -608,66 +610,66 @@ export const FreeCanvasView: React.FC<FreeCanvasViewProps> = ({
                 type="button"
                 onClick={handleCreateCanvas}
                 title="新建画布"
-                className="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-sm cursor-pointer"
+                className="w-9 h-9 rounded-[9px] bg-gradient-to-br from-[#0131CD] to-[#080F35] hover:from-[#0131CD] hover:to-[#0131CD] text-[#B9FC01] flex items-center justify-center shadow-[0_4px_12px_rgba(8,15,53,0.22)] cursor-pointer"
               >
-                <Plus size={18} />
+                <Plus size={16} strokeWidth={2.5} />
               </button>
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(true)}
                 title="展开画布侧栏"
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 transition-colors cursor-pointer"
+                className="p-2 rounded-xl border border-[#E8EFFF] bg-white hover:bg-[#E8EFFF] hover:border-[#C9C5FF] text-[#080F35]/65 hover:text-[#0131CD] shadow-2xs flex items-center justify-center transition-all cursor-pointer"
               >
-                <PanelLeft size={16} />
+                <PanelLeft size={15} />
               </button>
             </div>
           )}
         </div>
 
-        {/* 展开态下的搜索过滤 */}
+        {/* 展开态下的搜索过滤（36px 高、9px 圆角、14px 正文、白底+淡紫边框） */}
         {isSidebarOpen && (
           <div className="px-3 pt-2.5 pb-1">
             <div className="relative">
               <Search
-                size={13}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#080F35]/48"
               />
               <input
                 type="text"
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
-                placeholder="搜索画布..."
-                className="w-full pl-7 pr-3 py-1.5 rounded-xl bg-slate-100/70 border border-transparent focus:border-indigo-300 focus:bg-white text-xs text-slate-800 placeholder:text-slate-400 outline-hidden transition-all"
+                placeholder="搜索演阵画布..."
+                className="w-full h-9 min-h-[36px] pl-8 pr-8 rounded-[9px] bg-white border border-[#C9C5FF] focus:bg-white focus:border-2 focus:border-[#0131CD] text-[14px] text-[#080F35] placeholder:text-[13px] placeholder:text-[#080F35]/48 outline-hidden transition-all"
               />
               {searchKeyword && (
                 <button
                   onClick={() => setSearchKeyword('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#080F35]/58 hover:text-[#080F35] cursor-pointer"
                 >
-                  <X size={12} />
+                  <X size={13} />
                 </button>
               )}
             </div>
           </div>
         )}
 
-        {/* 画布列表区（复刻图 2 时间分组：今天、7天内、30天内） */}
-        <div className="flex-1 overflow-y-auto p-2.5 space-y-4 scrollbar-thin">
+        {/* 画布列表区（14px/600 分组标题、13.5px 条目与左 3px 亮宝蓝竖线选中态） */}
+        <div className="flex-1 overflow-y-auto p-2.5 space-y-3 scrollbar-thin">
           {groupedCanvases.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400">
+            <div className="py-8 text-center text-[13px] text-[#080F35]/48">
               {searchKeyword ? '未找到匹配的画布' : '暂无画布'}
             </div>
           ) : (
             groupedCanvases.map((group) => (
               <div key={group.key} className="space-y-1">
                 {isSidebarOpen && (
-                  <div className="px-2 py-1 flex items-center justify-between text-[11px] font-semibold text-slate-400 tracking-wide select-none">
+                  <div className="px-2 py-1.5 flex items-center justify-between text-[14px] font-semibold leading-[1.45] text-[#080F35] select-none">
                     <span>{group.label}</span>
-                    <SlidersHorizontal size={11} className="text-slate-300" />
+                    <span className="text-[12px] font-medium text-[#080F35]/58">{group.list.length}</span>
                   </div>
                 )}
 
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   {group.list.map((canvas) => {
                     const isActive = canvas.id === activeCanvasId;
                     const isRenaming = renamingCanvasId === canvas.id;
@@ -678,10 +680,10 @@ export const FreeCanvasView: React.FC<FreeCanvasViewProps> = ({
                           key={canvas.id}
                           onClick={() => setActiveCanvasId(canvas.id)}
                           title={canvas.title}
-                          className={`w-full h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer relative ${
+                          className={`w-full h-9 rounded-[7px] flex items-center justify-center transition-all cursor-pointer relative ${
                             isActive
-                              ? 'bg-indigo-50 text-indigo-700 font-bold border border-indigo-200'
-                              : 'text-slate-600 hover:bg-slate-100'
+                              ? 'bg-[#E8EFFF] text-[#0131CD] font-semibold shadow-[inset_3px_0_0_#0131CD]'
+                              : 'text-[#080F35]/58 hover:text-[#0131CD] hover:bg-[#E8EFFF]'
                           }`}
                         >
                           <Layout size={16} />
@@ -692,10 +694,10 @@ export const FreeCanvasView: React.FC<FreeCanvasViewProps> = ({
                     return (
                       <div
                         key={canvas.id}
-                        className={`group relative rounded-2xl transition-all ${
+                        className={`group relative rounded-[7px] transition-all border border-transparent ${
                           isActive
-                            ? 'bg-slate-100 text-slate-900 font-medium shadow-2xs'
-                            : 'text-slate-700 hover:bg-slate-50'
+                            ? 'bg-[#E8EFFF] text-[#0131CD] font-semibold shadow-[inset_3px_0_0_#0131CD]'
+                            : 'text-[#080F35] hover:bg-[#E8EFFF]'
                         }`}
                       >
                         {isRenaming ? (
@@ -709,19 +711,19 @@ export const FreeCanvasView: React.FC<FreeCanvasViewProps> = ({
                                 if (e.key === 'Enter') saveRenaming(canvas.id);
                                 if (e.key === 'Escape') setRenamingCanvasId(null);
                               }}
-                              className="flex-1 text-xs px-2 py-1 rounded-lg bg-white border border-indigo-400 outline-hidden font-normal text-slate-900"
+                              className="flex-1 text-[13.5px] px-2.5 py-1 rounded-[7px] bg-white border-2 border-[#0131CD] outline-hidden font-normal text-[#080F35]"
                             />
                             <button
                               type="button"
                               onClick={() => saveRenaming(canvas.id)}
-                              className="p-1 text-emerald-600 hover:bg-emerald-50 rounded-md cursor-pointer"
+                              className="p-1 text-[#080F35] bg-[#B9FC01] hover:bg-[#E8EFFF] rounded-md cursor-pointer"
                             >
                               <Check size={14} />
                             </button>
                             <button
                               type="button"
                               onClick={() => setRenamingCanvasId(null)}
-                              className="p-1 text-slate-400 hover:bg-slate-200/50 rounded-md cursor-pointer"
+                              className="p-1 text-[#080F35]/58 hover:bg-[#E8EFFF] rounded-md cursor-pointer"
                             >
                               <X size={14} />
                             </button>
@@ -729,17 +731,17 @@ export const FreeCanvasView: React.FC<FreeCanvasViewProps> = ({
                         ) : (
                           <div
                             onClick={() => setActiveCanvasId(canvas.id)}
-                            className="flex items-center justify-between px-3 py-2 cursor-pointer select-none"
+                            className="flex items-center justify-between min-h-[38px] px-2.5 py-1.5 cursor-pointer select-none"
                           >
                             <span
-                              className={`text-xs truncate flex-1 pr-1 ${
-                                isActive ? 'text-slate-900 font-semibold' : 'text-slate-700'
+                              className={`text-[13.5px] leading-[1.38] truncate flex-1 pr-1 ${
+                                isActive ? 'text-[#0131CD] font-semibold' : 'text-[#080F35] font-medium'
                               }`}
                             >
                               {canvas.title}
                             </span>
 
-                            {/* 右侧三点菜单 ⋮ (贴合图 2) */}
+                            {/* 右侧三点菜单 ⋮ */}
                             <button
                               type="button"
                               onClick={(e) => {
@@ -749,7 +751,7 @@ export const FreeCanvasView: React.FC<FreeCanvasViewProps> = ({
                                 );
                               }}
                               title="画布操作选项"
-                              className={`p-1 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-200/70 transition-all cursor-pointer ${
+                              className={`p-1 rounded-lg text-[#080F35]/58 hover:text-[#0131CD] hover:bg-[#C9C5FF]/50 transition-all cursor-pointer ${
                                 isActive || activeMenuCanvasId === canvas.id
                                   ? 'opacity-100'
                                   : 'opacity-0 group-hover:opacity-100'
@@ -764,33 +766,33 @@ export const FreeCanvasView: React.FC<FreeCanvasViewProps> = ({
                         {activeMenuCanvasId === canvas.id && (
                           <div
                             ref={menuRef}
-                            className="absolute right-2 top-8 z-40 w-36 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-xl py-1.5 text-xs text-slate-700 animate-in fade-in zoom-in-95"
+                            className="absolute right-2 top-8 z-40 w-36 bg-white rounded-xl border border-[#C9C5FF] shadow-xl py-1.5 text-xs text-[#080F35] animate-in fade-in zoom-in-95"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <button
                               type="button"
                               onClick={() => startRenaming(canvas)}
-                              className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-slate-100 text-left transition-colors cursor-pointer"
+                              className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-[#E8EFFF] hover:text-[#0131CD] text-left transition-colors cursor-pointer"
                             >
-                              <Edit2 size={13} className="text-slate-500" />
+                              <Edit2 size={13} className="text-[#080F35]/58" />
                               <span>重命名</span>
                             </button>
 
                             <button
                               type="button"
                               onClick={() => handleDuplicateCanvas(canvas)}
-                              className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-slate-100 text-left transition-colors cursor-pointer"
+                              className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-[#E8EFFF] hover:text-[#0131CD] text-left transition-colors cursor-pointer"
                             >
-                              <Copy size={13} className="text-slate-500" />
+                              <Copy size={13} className="text-[#080F35]/58" />
                               <span>复制副本</span>
                             </button>
 
-                            <div className="my-1 border-t border-slate-100" />
+                            <div className="my-1 border-t border-[#E8EFFF]" />
 
                             <button
                               type="button"
                               onClick={() => handleDeleteCanvas(canvas.id)}
-                              className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-rose-50 text-rose-600 text-left transition-colors cursor-pointer"
+                              className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-[#080F35] hover:text-white text-[#080F35] text-left transition-colors cursor-pointer"
                             >
                               <Trash2 size={13} />
                               <span>删除画布</span>
@@ -808,10 +810,10 @@ export const FreeCanvasView: React.FC<FreeCanvasViewProps> = ({
 
         {/* 侧栏底部小统计 */}
         {isSidebarOpen && (
-          <div className="p-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between text-[11px] text-slate-400">
-            <span>共 {canvases.length} 个自由画布</span>
-            <span className="flex items-center gap-1 text-slate-500">
-              <Clock size={11} />
+          <div className="px-3 py-2.5 border-t border-[#E8EFFF] bg-white flex items-center justify-between text-[12px] text-[#080F35]/58">
+            <span>共 {canvases.length} 个太玄演阵</span>
+            <span className="flex items-center gap-1.5 text-[#080F35]/58">
+              <Clock size={12} className="text-[#0131CD]" />
               实时持久化
             </span>
           </div>
@@ -819,24 +821,25 @@ export const FreeCanvasView: React.FC<FreeCanvasViewProps> = ({
       </div>
 
       {/* ====================================================================
-          2. 右侧主体：自由画布核心区 (直接占据全部页面)
+          2. 右侧主体：自由画布核心区 (一体式嵌套，无多余外边框)
           ==================================================================== */}
-      <div className="flex-1 h-full min-w-0 relative overflow-hidden">
+      <div className="flex-1 h-full min-w-0 bg-white overflow-hidden relative">
         {currentCanvas ? (
-          <FreeformCanvas
+          <ReusableCanvas
             key={currentCanvas.id}
+            mode="fullscreen"
             canvasId={currentCanvas.id}
             initialState={currentCanvas.state}
-            onSaveCanvasState={handleSaveCanvasState}
+            onSave={(st) => handleSaveCanvasState(currentCanvas.id, st)}
             journalEntries={journalEntries}
-            isFullScreenMode={true}
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
-            <Layout size={32} className="mb-2 text-slate-300" />
-            <p className="text-sm">暂无选中的画布</p>
+          <div className="w-full h-full flex flex-col items-center justify-center text-[#080F35]/58">
+            <Layout size={36} className="mb-2 text-[#080F35]/45" />
+            <p className="text-sm font-medium">暂无选中的演阵画布</p>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

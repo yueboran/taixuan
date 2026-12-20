@@ -1,0 +1,471 @@
+/* =========================================================================
+   太玄手记 (PersonalKnowledgeBaseView) 专业知识工作台布局规范
+   设计哲学：Linear 克制感 + Notion 沉浸式内容编辑体验
+   ========================================================================= */
+
+.taixuan-notebook {
+  --notebook-ui-size: var(--font-size-base, 14px);
+  --notebook-meta-size: var(--font-size-xs, 12px);
+  --notebook-control-height: 34px;
+
+  /* 全局字体优先族 */
+  font-family: var(--font-family, Inter, "PingFang SC", "Microsoft YaHei", sans-serif);
+  letter-spacing: -0.006em;
+}
+
+/* 顶部全局导航栏：56px 高度紧凑型单行设计 */
+.taixuan-notebook .taixuan-primary-tab-bar {
+  height: 56px;
+  min-height: 56px;
+  max-height: 56px;
+  padding: 0 16px;
+  border-radius: var(--radius-lg, 15px);
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, #E8EFFF);
+  box-shadow: 0 4px 18px rgba(8, 15, 53, 0.035);
+}
+
+.taixuan-notebook .taixuan-primary-tab-item {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s ease-out;
+}
+
+.taixuan-notebook .taixuan-primary-tab-item.is-active {
+  background: #0131CD;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.taixuan-notebook .taixuan-primary-tab-expand {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 8px;
+  color: var(--text-secondary, rgba(8, 15, 53, 0.72));
+  border: 1px dashed #C9C5FF;
+  background: #FFFFFF;
+  transition: all 0.15s ease-out;
+}
+
+.taixuan-notebook .taixuan-primary-tab-expand:hover {
+  background: var(--accent-soft, #E8EFFF);
+  border-color: var(--accent, #0131CD);
+  color: var(--accent, #0131CD);
+}
+
+/* 工作台大框架：双栏网格与清晰表面 */
+.taixuan-notebook .notebook-workbench {
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, #E8EFFF);
+  border-radius: var(--radius-lg, 15px);
+  box-shadow: 0 4px 18px rgba(8, 15, 53, 0.035);
+  overflow: hidden;
+}
+
+/* 左侧目录树：克制、精致、高密度知识索引 */
+.taixuan-notebook .notebook-tree-pane {
+  background: var(--surface, #FFFFFF);
+  border-right: 1px solid var(--border, #E8EFFF);
+}
+
+/* 新建笔记/新建事件按钮：亮宝蓝 #0131CD -> 午夜蓝 #080F35 质感，+ 图标配酸橙绿 #B9FC01 点缀（太玄手记与太玄演阵统一） */
+.taixuan-notebook .universal-tree-sidebar button:has(> .lucide-plus),
+.taixuan-notebook .universal-tree-sidebar button.bg-slate-900,
+.taixuan-yanzhen .universal-tree-sidebar button:has(> .lucide-plus),
+.taixuan-yanzhen .universal-tree-sidebar button.bg-slate-900 {
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 9px !important;
+  background: linear-gradient(135deg, #0131CD 0%, #080F35 100%) !important;
+  color: #FFFFFF !important;
+  font-weight: var(--font-weight-semibold, 600) !important;
+  font-size: var(--font-size-base, 14px) !important;
+  box-shadow: 0 4px 12px rgba(8, 15, 53, 0.22) !important;
+  transition: all 0.15s ease-out !important;
+}
+
+.taixuan-notebook .universal-tree-sidebar button:has(> .lucide-plus) svg,
+.taixuan-notebook .universal-tree-sidebar button.bg-slate-900 svg,
+.taixuan-yanzhen .universal-tree-sidebar button:has(> .lucide-plus) svg,
+.taixuan-yanzhen .universal-tree-sidebar button.bg-slate-900 svg {
+  color: #B9FC01 !important;
+  stroke: #B9FC01 !important;
+}
+
+.taixuan-notebook .universal-tree-sidebar button.bg-slate-900:hover,
+.taixuan-notebook .universal-tree-sidebar button:has(> .lucide-plus):hover,
+.taixuan-yanzhen .universal-tree-sidebar button.bg-slate-900:hover,
+.taixuan-yanzhen .universal-tree-sidebar button:has(> .lucide-plus):hover {
+  background: #0131CD !important;
+}
+
+/* 搜索框：严格遵循 3.5 表单规范 (默认白底+淡紫边框#C9C5FF，聚焦宝蓝#0131CD，禁用浅蓝#E8EFFF) */
+.taixuan-notebook .universal-tree-sidebar input[type='text'],
+.taixuan-yanzhen .universal-tree-sidebar input[type='text'] {
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 9px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #C9C5FF !important;
+  font-size: var(--font-size-base, 14px) !important;
+  font-weight: var(--font-weight-normal, 400) !important;
+  color: #080F35 !important;
+  padding-left: 32px !important;
+  transition: all 0.15s ease-out !important;
+}
+
+.taixuan-notebook .universal-tree-sidebar input[type='text']::placeholder,
+.taixuan-yanzhen .universal-tree-sidebar input[type='text']::placeholder {
+  font-size: var(--font-size-sm, 13px) !important;
+  font-weight: var(--font-weight-normal, 400) !important;
+  color: rgba(8, 15, 53, 0.48) !important;
+}
+
+.taixuan-notebook .universal-tree-sidebar input[type='text']:focus,
+.taixuan-yanzhen .universal-tree-sidebar input[type='text']:focus {
+  background: #FFFFFF !important;
+  border: 2px solid #0131CD !important;
+  box-shadow: none !important;
+}
+
+.taixuan-notebook .universal-tree-sidebar input[type='text']:disabled,
+.taixuan-yanzhen .universal-tree-sidebar input[type='text']:disabled {
+  background: #E8EFFF !important;
+  border-color: #C9C5FF !important;
+  color: rgba(8, 15, 53, 0.55) !important;
+}
+
+/* 文件夹行：36px 高度，字号 14px，字重 600，行高 1.5，午夜蓝 #080F35 */
+.taixuan-notebook .tree-folder-row,
+.taixuan-yanzhen .tree-folder-row {
+  min-height: 36px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #080F35;
+}
+
+.taixuan-notebook .tree-folder-name,
+.taixuan-yanzhen .tree-folder-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #080F35;
+}
+
+.taixuan-notebook .tree-folder-count,
+.taixuan-yanzhen .tree-folder-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(8, 15, 53, 0.58);
+}
+
+/* 轻量分组卡片与树状连接线 */
+.universal-tree-sidebar .tree-group-card {
+  border-radius: 9px;
+  border: 1px solid #E8EFFF;
+  background: #FFFFFF;
+  overflow: visible;
+}
+
+.universal-tree-sidebar .tree-group-header {
+  background: #E8EFFF;
+  transition: background-color 0.15s ease-out;
+}
+
+.universal-tree-sidebar .tree-group-header:hover {
+  background: rgba(201, 197, 255, 0.35);
+}
+
+.universal-tree-sidebar .tree-inbox-card {
+  border-radius: 9px;
+  border: 1px solid rgba(201, 197, 255, 0.55);
+  background: #FFFFFF;
+}
+
+.universal-tree-sidebar .tree-inbox-header {
+  background: rgba(201, 197, 255, 0.22);
+  transition: background-color 0.15s ease-out;
+}
+
+.universal-tree-sidebar .tree-inbox-header:hover {
+  background: rgba(201, 197, 255, 0.38);
+}
+
+/* 展开目录后的父子树状细线连接 */
+.universal-tree-sidebar .tree-branch-list {
+  position: relative;
+  padding: 4px 6px 6px 20px;
+}
+
+.universal-tree-sidebar .tree-branch-list::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 4px;
+  bottom: 10px;
+  width: 1px;
+  background: #C9C5FF;
+}
+
+.universal-tree-sidebar .tree-branch-node {
+  position: relative;
+}
+
+.universal-tree-sidebar .tree-branch-node::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 18px;
+  width: 9px;
+  height: 1px;
+  background: #C9C5FF;
+}
+
+/* 细线滚动条：避免抢占视觉注意力 */
+.universal-tree-sidebar .notebook-thin-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.universal-tree-sidebar .notebook-thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.universal-tree-sidebar .notebook-thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(8, 15, 53, 0.35);
+  border-radius: 999px;
+}
+
+.universal-tree-sidebar .notebook-thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(8, 15, 53, 0.55);
+}
+
+/* 条目：36-44px 紧凑高度，允许最多两行完整展示，浅蓝选中底色 + 左侧 3px 品牌色竖线 */
+.taixuan-notebook .universal-tree-sidebar [data-tree-item-active],
+.taixuan-yanzhen .universal-tree-sidebar [data-tree-item-active] {
+  min-height: 38px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.taixuan-notebook .universal-tree-sidebar [data-tree-item-active='true'],
+.taixuan-yanzhen .universal-tree-sidebar [data-tree-item-active='true'] {
+  background: #E8EFFF !important;
+  box-shadow: inset 3px 0 0 #0131CD !important;
+  border-radius: 7px !important;
+}
+
+.taixuan-notebook .universal-tree-sidebar [data-tree-item-active='true'] .tree-item-title,
+.taixuan-yanzhen .universal-tree-sidebar [data-tree-item-active='true'] .tree-item-title {
+  color: #0131CD !important;
+  font-weight: 600 !important;
+}
+
+.taixuan-notebook .universal-tree-sidebar [data-tree-item-active='true'] .tree-item-icon-wrap,
+.taixuan-yanzhen .universal-tree-sidebar [data-tree-item-active='true'] .tree-item-icon-wrap {
+  color: #0131CD !important;
+}
+
+.taixuan-notebook .universal-tree-sidebar [data-tree-item-active='false']:hover,
+.taixuan-yanzhen .universal-tree-sidebar [data-tree-item-active='false']:hover {
+  background: #E8EFFF !important;
+}
+
+.taixuan-notebook .tree-item-title,
+.taixuan-yanzhen .tree-item-title {
+  font-size: 13.5px;
+  line-height: 1.38;
+  font-weight: 500;
+  color: #080F35;
+}
+
+.taixuan-notebook .tree-item-meta,
+.taixuan-notebook .tree-item-meta > span,
+.taixuan-yanzhen .tree-item-meta,
+.taixuan-yanzhen .tree-item-meta > span {
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 400;
+  color: rgba(8, 15, 53, 0.58);
+}
+
+/* =========================================================================
+   右侧主编辑工作区：固定单行工具栏 + 独立连续白底正文画布
+   ========================================================================= */
+
+.taixuan-notebook .notebook-editor-pane {
+  background: var(--canvas, #E8EFFF);
+}
+
+/* 主操作工具栏：54px 高度，单行通栏，细分割线 */
+.taixuan-notebook .notebook-main-toolbar {
+  height: 54px;
+  min-height: 54px;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border, #E8EFFF);
+}
+
+.taixuan-notebook .notebook-main-toolbar button {
+  height: 34px;
+  min-height: 34px;
+  border-radius: 9px;
+  font-size: var(--font-size-sm, 13px);
+  font-weight: var(--font-weight-medium, 500);
+  transition: all 0.15s ease-out;
+}
+
+/* 顶部工具栏主功能文字强调 */
+.taixuan-notebook .notebook-main-toolbar .toolbar-main-action {
+  font-size: var(--font-size-base, 14px) !important;
+  font-weight: var(--font-weight-semibold, 600) !important;
+}
+
+/* 顶部状态提示文字规范 */
+.taixuan-notebook .notebook-main-toolbar .toolbar-status-text {
+  font-size: var(--font-size-sm, 13px) !important;
+  font-weight: var(--font-weight-medium, 500) !important;
+}
+
+/* 快捷键提示 */
+.taixuan-notebook .notebook-main-toolbar kbd {
+  font-size: 11px !important;
+  font-weight: var(--font-weight-normal, 400) !important;
+}
+
+/* 连续正文画布容器与卡片（宽屏自适应最大 1360px） */
+.taixuan-notebook .notebook-editor-scroll {
+  background: var(--canvas, #E8EFFF);
+}
+
+.taixuan-notebook .notebook-continuous-canvas {
+  max-width: var(--content-width, 1360px);
+  background: #FFFFFF;
+  border: 1px solid var(--border, #E8EFFF);
+  border-radius: var(--radius-lg, 15px);
+  box-shadow: 0 4px 18px rgba(8, 15, 53, 0.035);
+  box-sizing: border-box;
+}
+
+/* 文档主标题：17px，700 字重，主文字颜色，为第一视觉焦点 */
+.taixuan-notebook .notebook-continuous-canvas .notebook-doc-title,
+.taixuan-notebook .notebook-continuous-canvas .notebook-collapsed-title {
+  font-size: var(--font-size-xl, 17px) !important;
+  font-weight: var(--font-weight-bold, 700) !important;
+  line-height: var(--line-height-tight, 1.35) !important;
+  color: var(--text-primary, #080F35) !important;
+}
+
+/* 展开态文档大标题编辑输入框：与正文一级大标题 (H1) 严格保持一致 (26px, 700字重, 行高 1.35) */
+.taixuan-notebook .notebook-continuous-canvas input[type='text'].notebook-doc-title-input,
+.taixuan-notebook .notebook-continuous-canvas .notebook-title-input {
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.015em !important;
+  color: #080F35 !important;
+}
+
+/* 标签样式规范：胶囊高度 28px，字号 12px，500 字重，圆角 8px */
+.taixuan-notebook .notebook-continuous-canvas span[class*='h-7'],
+.taixuan-notebook .knowledge-card-tag {
+  border-radius: 8px;
+  font-size: var(--font-size-xs, 12px) !important;
+  font-weight: var(--font-weight-medium, 500) !important;
+  letter-spacing: normal;
+}
+
+/* 正文字体与排版层级：默认 16px，400 字重，行高 1.7~1.8，颜色 rgba(8, 15, 53, 0.86)，英文 Times New Roman + 中文 微软雅黑 */
+.taixuan-notebook .journal-rich-text,
+.taixuan-notebook [data-block-type='paragraph'],
+.taixuan-notebook .notebook-body-content,
+.taixuan-notebook .unified-doc-canvas,
+.taixuan-notebook .tiptap-wysiwyg-content {
+  font-size: var(--font-size-lg, 16px) !important;
+  font-weight: var(--font-weight-normal, 400) !important;
+  line-height: var(--line-height-relaxed, 1.75) !important;
+  color: #080F35 !important;
+  font-family: var(--editor-font-family, "Times New Roman", Times, "Microsoft YaHei", "微软雅黑", sans-serif) !important;
+}
+
+/* 空白编辑提示 */
+.taixuan-notebook .notebook-empty-prompt-primary {
+  font-size: var(--font-size-base, 14px) !important;
+  font-weight: var(--font-weight-normal, 400) !important;
+  color: var(--text-secondary, rgba(8, 15, 53, 0.58)) !important;
+  line-height: var(--line-height-normal, 1.5);
+}
+
+.taixuan-notebook .notebook-empty-prompt-secondary {
+  font-size: var(--font-size-sm, 13px) !important;
+  font-weight: var(--font-weight-normal, 400) !important;
+  color: var(--text-tertiary, rgba(8, 15, 53, 0.45)) !important;
+  line-height: var(--line-height-normal, 1.5);
+}
+
+/* 响应式适配 */
+@media (max-width: 1100px) {
+  .taixuan-notebook {
+    --sidebar-width: 260px;
+    --content-width: 100%;
+  }
+
+  .taixuan-notebook .notebook-continuous-canvas {
+    padding: 28px 32px;
+  }
+}
+
+@media (max-width: 720px) {
+  .taixuan-notebook {
+    padding: 10px;
+  }
+
+  .taixuan-notebook .notebook-continuous-canvas {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+}
+
+/* =========================================================================
+   智能超链接专属样式规范 (Smart Link Styling)
+   与普通正文文字形成明确层级区分：标志性科技蓝、专属精致下划线、微高亮底色与Hover动效
+   ========================================================================= */
+
+.taixuan-notebook .doc-smart-link,
+.taixuan-notebook .unified-doc-canvas a,
+.taixuan-notebook .tiptap-wysiwyg-content a {
+  color: #0131CD !important;
+  font-weight: 500 !important;
+  text-decoration: underline !important;
+  text-decoration-color: rgba(1, 49, 205, 0.45) !important;
+  text-underline-offset: 3.5px !important;
+  text-decoration-thickness: 1.5px !important;
+  padding: 1px 4px !important;
+  margin: 0 1px !important;
+  border-radius: 4px !important;
+  background-color: rgba(1, 49, 205, 0.06) !important;
+  border: 1px solid rgba(1, 49, 205, 0.16) !important;
+  word-break: break-all !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease-out !important;
+  display: inline !important;
+}
+
+.taixuan-notebook .doc-smart-link:hover,
+.taixuan-notebook .unified-doc-canvas a:hover,
+.taixuan-notebook .tiptap-wysiwyg-content a:hover {
+  color: #0131CD !important;
+  background-color: rgba(1, 49, 205, 0.14) !important;
+  border-color: rgba(1, 49, 205, 0.38) !important;
+  text-decoration-color: #0131CD !important;
+  box-shadow: 0 1px 3px rgba(1, 49, 205, 0.12) !important;
+}

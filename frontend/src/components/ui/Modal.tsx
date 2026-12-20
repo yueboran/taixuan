@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 
 export interface ModalProps {
@@ -7,6 +7,7 @@ export interface ModalProps {
   title?: React.ReactNode;
   description?: React.ReactNode;
   children: React.ReactNode;
+  className?: string;
   footer?: React.ReactNode;
   maxWidth?:
     | 'sm'
@@ -36,7 +37,10 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   footer,
   maxWidth = 'lg',
+  className = '',
 }) => {
+  const mouseDownOnBackdropRef = useRef(false);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,23 +69,31 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150"
-      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080F35]/55 backdrop-blur-xs animate-in fade-in duration-150"
+      onMouseDown={(e) => {
+        mouseDownOnBackdropRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (mouseDownOnBackdropRef.current && e.target === e.currentTarget) {
+          onClose();
+        }
+        mouseDownOnBackdropRef.current = false;
+      }}
     >
       <div
-        className={`w-full ${resolvedMaxWidth} bg-white rounded-2xl shadow-xl border border-[#e2e8f0] overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-150`}
+        className={`w-full ${resolvedMaxWidth} bg-white rounded-2xl shadow-[0_24px_60px_rgba(8,15,53,0.24)] border border-[#C9C5FF]/65 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-150 ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal 头部 */}
         {(title || description) && (
-          <div className="p-6 pb-4 border-b border-[#f1f5f9] flex items-start justify-between gap-4">
+          <div className="modal-header p-6 pb-4 border-b border-[#E8EFFF] bg-gradient-to-r from-[#E8EFFF]/45 to-white flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
-              {title && <h3 className="text-lg font-bold text-[#0f172a]">{title}</h3>}
-              {description && <p className="text-xs text-[#64748b] leading-relaxed">{description}</p>}
+              {title && <h3 className="text-lg font-bold text-[#080F35]">{title}</h3>}
+              {description && <p className="text-xs text-[#080F35]/70 leading-relaxed">{description}</p>}
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 text-[#94a3b8] hover:text-[#334155] hover:bg-[#f1f5f9] rounded-lg transition-colors cursor-pointer"
+              className="p-1.5 text-[#080F35]/50 hover:text-[#0131CD] hover:bg-[#E8EFFF] rounded-lg transition-colors cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -89,11 +101,11 @@ export const Modal: React.FC<ModalProps> = ({
         )}
 
         {/* Modal 主体 */}
-        <div className="p-6 overflow-y-auto flex-1">{children}</div>
+        <div className="modal-body p-6 overflow-y-auto flex-1">{children}</div>
 
         {/* Modal 底部 */}
         {footer && (
-          <div className="p-4 px-6 border-t border-[#f1f5f9] bg-[#f8fafc] flex items-center justify-end gap-3">
+          <div className="p-4 px-6 border-t border-[#E8EFFF] bg-[#E8EFFF] flex items-center justify-end gap-3">
             {footer}
           </div>
         )}

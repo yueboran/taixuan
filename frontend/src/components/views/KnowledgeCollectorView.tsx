@@ -42,6 +42,7 @@ import { CardBlockEditor } from '../journal/CardBlockEditor';
 import { UniversalTreeSidebar } from '../common/UniversalTreeSidebar';
 import { ExportActionButtons } from '../common/ExportActionButtons';
 import { KnowledgeCardWorkspace } from '../common/KnowledgeCardWorkspace';
+import { countWords } from '../../utils/textUtils';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { formatTime } from '../../utils';
@@ -172,7 +173,7 @@ export const KnowledgeCollectorView: React.FC = () => {
     : null;
 
   return (
-    <div className="h-full bg-[#F7F8FA] flex flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] shadow-xs relative animate-in fade-in duration-300">
+    <div className="h-full bg-[#E8EFFF] flex flex-col overflow-hidden rounded-2xl border border-[#E8EFFF] shadow-xs relative animate-in fade-in duration-300">
       {/* 全局轻量 Toast 提示 */}
       {toastMessage && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-slate-900/90 text-white text-xs font-medium rounded-full shadow-lg backdrop-blur-sm flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
@@ -221,7 +222,7 @@ export const KnowledgeCollectorView: React.FC = () => {
               titlePlaceholder="输入知识卡片标题..."
               date={new Date(activeClip.createdAt || Date.now()).toISOString().slice(0, 10)}
               updatedAt={activeClip.updatedAt || activeClip.createdAt}
-              wordCount={activeClip.content?.length || 0}
+              wordCount={countWords(activeClip.content)}
               genericCard={activeClipAsGenericCard}
               onUpdateCard={handleUpdateCard}
               tags={activeClip.tags || []}
@@ -246,12 +247,12 @@ export const KnowledgeCollectorView: React.FC = () => {
                     onClick={() => togglePin(activeClip.id)}
                     className={`p-1.5 rounded-lg border transition-colors shadow-2xs cursor-pointer ${
                       activeClip.isPinned
-                        ? 'border-amber-300 bg-amber-50 text-amber-700'
+                        ? 'border-[#C9C5FF] bg-[#C9C5FF] text-[#080F35]'
                         : 'border-stone-200 text-stone-600 hover:bg-stone-50'
                     }`}
                     title={activeClip.isPinned ? '取消置顶' : '设为置顶'}
                   >
-                    <Pin size={14} className={activeClip.isPinned ? 'fill-amber-500' : ''} />
+                    <Pin size={14} className={activeClip.isPinned ? 'fill-[#0131CD]' : ''} />
                   </button>
                 </>
               }

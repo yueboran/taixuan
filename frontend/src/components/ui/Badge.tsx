@@ -17,23 +17,23 @@ export const Badge: React.FC<BadgeProps> = ({
   const baseStyles = 'inline-flex items-center font-medium rounded-md whitespace-nowrap select-none';
 
   const variantStyles: Record<string, string> = {
-    brand: 'bg-[#eff6ff] text-[#1d4ed8] border border-[#bfdbfe]',
-    success: 'bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0]',
-    warning: 'bg-[#fffbeb] text-[#92400e] border border-[#fde68a]',
-    danger: 'bg-[#fef2f2] text-[#991b1b] border border-[#fecaca]',
-    purple: 'bg-[#f5f3ff] text-[#5b21b6] border border-[#ddd6fe]',
-    neutral: 'bg-[#f8fafc] text-[#475569] border border-[#e2e8f0]',
-    outline: 'bg-transparent text-[#64748b] border border-[#cbd5e1]',
+    brand: 'bg-[#E8EFFF] text-[#0131CD] border border-[#C9C5FF]',
+    success: 'bg-[#B9FC01] text-[#080F35] border border-[#080F35]/25',
+    warning: 'bg-[#C9C5FF] text-[#080F35] border border-[#C9C5FF]',
+    danger: 'bg-[#E8EFFF] text-[#080F35] border border-[#080F35]',
+    purple: 'bg-[#C9C5FF] text-[#0131CD] border border-[#C9C5FF]',
+    neutral: 'bg-[#E8EFFF] text-[#080F35]/72 border border-[#C9C5FF]',
+    outline: 'bg-transparent text-[#080F35]/58 border border-[#C9C5FF]',
   };
 
   const dotColorStyles: Record<string, string> = {
-    brand: 'bg-[#2b5aed]',
-    success: 'bg-[#16a34a]',
-    warning: 'bg-[#d97706]',
-    danger: 'bg-[#dc2626]',
-    purple: 'bg-[#7c3aed]',
-    neutral: 'bg-[#94a3b8]',
-    outline: 'bg-[#64748b]',
+    brand: 'bg-[#0131CD]',
+    success: 'bg-[#B9FC01]',
+    warning: 'bg-[#080F35]',
+    danger: 'bg-[#080F35]',
+    purple: 'bg-[#0131CD]',
+    neutral: 'bg-[#080F35]',
+    outline: 'bg-[#080F35]',
   };
 
   const sizeStyles: Record<string, string> = {

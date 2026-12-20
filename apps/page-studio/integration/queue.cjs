@@ -5,6 +5,8 @@ const {parseSource}=require('../lib/capture.cjs');
 const {newJob}=require('../lib/book.cjs');
 const {normalizeSource}=require('./source.cjs');
 const {parseBqgSource,runBqg}=require('./bqg.cjs');
+const {parseWereadSource,runWeread}=require('./weread.cjs');
+const {taskIdentity,readTasks}=require('./task-identity.cjs');
 
 class TaskQueue {
   constructor(engine){
@@ -36,7 +38,7 @@ class TaskQueue {
   }
   kick(){if(!this.closed)void this.pump().catch(error=>{this.paused=true;this.error=error.message;});}
   async enqueue(config){
-    const source=config.kind==='bqg'?parseBqgSource(config.url):parseSource(normalizeSource(config.url));
+    const source=config.kind==='bqg'?parseBqgSource(config.url):config.kind==='weread'?parseWereadSource(config.url):parseSource(normalizeSource(config.url));
     const start=Number(config.start??source.chapter),end=Number(config.end??start);
     if(!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end>10000||end-start>1999)throw new Error('章节范围无效；每次最多2000章。');
     if(source.kind==='article'&&start!==end)throw new Error('普通网址只保存单页，连续章节请使用 {n} 模板。');
@@ -45,6 +47,9 @@ class TaskQueue {
   async enqueueImport(filename,title){return this.add(newJob({kind:'import',url:'本地 HTML',title:title||'导入电子书',start:1,end:1,author:'',importFile:filename}));}
   async add(job){
     return this.transaction(async()=>{
+      const key=taskIdentity(job);
+      const existing=key&&(await readTasks(this.engine)).find(other=>taskIdentity(other)===key);
+      if(existing)return {...existing,reused:true};
       job.status='queued';job.message='已加入执行队列。';await this.engine.save(job);
       this.pending.push(job.id);await this.persist();this.kick();return job;
     });
@@ -90,7 +95,8 @@ class TaskQueue {
       if(!job)return;
       if(!['import','bqg'].includes(job.kind))await this.engine.open(job.url);
       this.engine.current=job;this.engine.stopRequested=false;
-      if(job.kind==='bqg')await runBqg(this.engine,job);
+      if(job.kind==='weread')await runWeread(this.engine,job);
+      else if(job.kind==='bqg')await runBqg(this.engine,job);
       else if(job.kind==='import')await this.engine.runImport(job,job.importFile);
       else await this.engine.run(job);
     }catch(error){

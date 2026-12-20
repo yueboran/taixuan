@@ -10,6 +10,7 @@
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Sparkles,
   Terminal,
@@ -42,6 +43,12 @@ import {
   Boxes,
   Code,
   Zap,
+  Bookmark,
+  Camera,
+  Share2,
+  ChevronRight,
+  MoreVertical,
+  FolderPlus,
 } from 'lucide-react';
 import {
   DEFAULT_PROMPTS,
@@ -54,6 +61,26 @@ import {
 
 const CUSTOM_PROMPTS_STORAGE_KEY = 'starmap_custom_prompts_v1';
 const CUSTOM_TOOLS_STORAGE_KEY = 'starmap_custom_tools_v1';
+
+const CUSTOM_PROMPT_IMAGES_KEY = 'starmap_custom_prompt_images_v1';
+const CUSTOM_CARD_BOOKMARKS_KEY = 'starmap_card_bookmarks_v1';
+const CUSTOM_CARD_COLLECTIONS_KEY = 'starmap_card_collections_v1';
+
+// 图3与图4：麦肯锡风格前沿科技与商业洞察封面高清图集
+const TECH_COVER_PRESETS = [
+  'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80', // 赛博流体核心
+  'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80', // 科技芯片集成电路
+  'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80', // 太空星轨与全球互联
+  'https://images.unsplash.com/photo-1507499739999-097706ad8914?auto=format&fit=crop&w=800&q=80', // 神经网络与深度学习
+  'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=800&q=80', // 现代晶体几何与极光
+  'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80', // 巍峨雪山与蔚蓝晴空
+  'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80', // 赛博网络安全与矩阵
+  'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=800&q=80', // 未来光感科技都市
+  'https://images.unsplash.com/photo-1532012164546-f432f2e3edd4?auto=format&fit=crop&w=800&q=80', // 智库图谱与智慧之光
+  'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80', // 现代代码与数据流
+  'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80', // 商业摩天大厦与产业创新
+  'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80', // 开发者敏捷工作台
+];
 
 interface PromptSkillsViewProps {
   onNavigateToChat?: (initialPrompt?: string) => void;
@@ -71,7 +98,15 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
   const [customPrompts, setCustomPrompts] = useState<PromptItem[]>(() => {
     try {
       const stored = localStorage.getItem(CUSTOM_PROMPTS_STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
+      if (stored) {
+        const parsed: PromptItem[] = JSON.parse(stored);
+        const mockPromptIds = new Set([
+          'prompt-01', 'prompt-02', 'prompt-03', 'prompt-04',
+          'prompt-05', 'prompt-06', 'prompt-07', 'prompt-08'
+        ]);
+        return parsed.filter((p) => !p.isBuiltIn && !mockPromptIds.has(p.id));
+      }
+      return [];
     } catch {
       return [];
     }
@@ -83,19 +118,15 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
       const stored = localStorage.getItem(CUSTOM_TOOLS_STORAGE_KEY);
       if (stored) {
         const savedTools: ToolItem[] = JSON.parse(stored);
-        // 合并：以 savedTools 为主，若有默认工具未在 savedTools 中则补充
-        const savedMap = new Map(savedTools.map((t) => [t.id, t]));
-        const merged = savedTools.slice();
-        DEFAULT_TOOLS.forEach((def) => {
-          if (!savedMap.has(def.id)) {
-            merged.push(def);
-          }
-        });
-        return merged;
+        const mockToolIds = new Set([
+          'tool-py-interpreter', 'tool-fetch-clean-web', 'tool-json-validator',
+          'tool-csv-to-markdown', 'tool-cron-evaluator'
+        ]);
+        return savedTools.filter((t) => t.isCustom || !mockToolIds.has(t.id));
       }
-      return DEFAULT_TOOLS;
+      return [];
     } catch {
-      return DEFAULT_TOOLS;
+      return [];
     }
   });
 
@@ -108,6 +139,148 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
 
   // 复制状态缓存
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // 书签收藏状态持久化
+  const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(() => {
+    try {
+      const stored = localStorage.getItem(CUSTOM_CARD_BOOKMARKS_KEY);
+      return stored ? new Set(JSON.parse(stored)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
+
+  // 合集状态持久化
+  const [collectionIds, setCollectionIds] = useState<Set<string>>(() => {
+    try {
+      const stored = localStorage.getItem(CUSTOM_CARD_COLLECTIONS_KEY);
+      return stored ? new Set(JSON.parse(stored)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
+
+  // 自定义卡牌封面图片持久化
+  const [promptImages, setPromptImages] = useState<Record<string, string>>(() => {
+    try {
+      const stored = localStorage.getItem(CUSTOM_PROMPT_IMAGES_KEY);
+      return stored ? JSON.parse(stored) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  // 更换封面弹窗状态
+  const [imageModalItem, setImageModalItem] = useState<{ id: string; title: string; customImage?: string } | null>(null);
+  const [currentImagePreview, setCurrentImagePreview] = useState<string>('');
+  const [imageInputUrl, setImageInputUrl] = useState<string>('');
+  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+
+  // 切换收藏状态
+  const handleToggleBookmark = (id: string, name: string) => {
+    setBookmarkedIds((prev) => {
+      const next = new Set(prev);
+      const isBookmarked = next.has(id);
+      if (isBookmarked) {
+        next.delete(id);
+        showToast(`已取消对《${name}》的书签标记`);
+      } else {
+        next.add(id);
+        showToast(`已将《${name}》添加至书签收藏！`);
+      }
+      try {
+        localStorage.setItem(CUSTOM_CARD_BOOKMARKS_KEY, JSON.stringify([...next]));
+      } catch {}
+      return next;
+    });
+    setActiveMenuId(null);
+  };
+
+  // 加入知识合集
+  const handleAddToCollection = (id: string, name: string) => {
+    setCollectionIds((prev) => {
+      const next = new Set(prev);
+      const inColl = next.has(id);
+      if (inColl) {
+        next.delete(id);
+        showToast(`已从合集中移除《${name}》`);
+      } else {
+        next.add(id);
+        showToast(`已将《${name}》添加至知识合集！`);
+      }
+      try {
+        localStorage.setItem(CUSTOM_CARD_COLLECTIONS_KEY, JSON.stringify([...next]));
+      } catch {}
+      return next;
+    });
+    setActiveMenuId(null);
+  };
+
+  // 打开卡牌换图弹窗
+  const handleOpenImageModal = (item: { id: string; title: string; customImage?: string }) => {
+    setImageModalItem(item);
+    const existing = promptImages[item.id] || item.customImage || '';
+    setCurrentImagePreview(existing);
+    setImageInputUrl(existing);
+  };
+
+  // 获取麦肯锡风格前沿科技卡片封面
+  const getCardCoverUrl = (id: string, index: number, customImg?: string) => {
+    if (promptImages[id]) return promptImages[id];
+    if (customImg) return customImg;
+    return TECH_COVER_PRESETS[index % TECH_COVER_PRESETS.length];
+  };
+
+  // 保存自定义封面
+  const handleSaveCustomImage = () => {
+    if (!imageModalItem) return;
+    const finalUrl = currentImagePreview.trim() || imageInputUrl.trim();
+    if (!finalUrl) {
+      showToast('请先选择或输入图片');
+      return;
+    }
+    setPromptImages((prev) => {
+      const next = { ...prev, [imageModalItem.id]: finalUrl };
+      try {
+        localStorage.setItem(CUSTOM_PROMPT_IMAGES_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    showToast(`已成功更换《${imageModalItem.title}》的封面！`);
+    setImageModalItem(null);
+  };
+
+  // 恢复默认图片
+  const handleResetDefaultImage = () => {
+    if (!imageModalItem) return;
+    setPromptImages((prev) => {
+      const next = { ...prev };
+      delete next[imageModalItem.id];
+      try {
+        localStorage.setItem(CUSTOM_PROMPT_IMAGES_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    showToast(`已恢复《${imageModalItem.title}》的默认立绘`);
+    setImageModalItem(null);
+  };
+
+  // 本地文件上传图片 (转换为 Base64)
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('请选择有效的图片文件 (PNG/JPG/WEBP)');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      setCurrentImagePreview(dataUrl);
+      setImageInputUrl('');
+    };
+    reader.readAsDataURL(file);
+  };
 
   // 查看 Skill 详细规格的弹窗
   const [activeSkillModal, setActiveSkillModal] = useState<SkillItem | null>(null);
@@ -465,20 +638,20 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
       case 'python':
         return {
           label: 'Python',
-          bg: 'bg-amber-50 text-amber-700 border-amber-200',
-          dot: 'bg-amber-500',
+          bg: 'bg-[#C9C5FF] text-[#080F35] border-[#C9C5FF]',
+          dot: 'bg-[#C9C5FF]',
         };
       case 'typescript':
         return {
           label: 'TypeScript',
-          bg: 'bg-blue-50 text-blue-700 border-blue-200',
-          dot: 'bg-blue-500',
+          bg: 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF]',
+          dot: 'bg-[#0131CD]',
         };
       case 'javascript':
         return {
           label: 'JavaScript',
-          bg: 'bg-yellow-50 text-yellow-700 border-yellow-200',
-          dot: 'bg-yellow-500',
+          bg: 'bg-[#C9C5FF] text-[#080F35] border-[#C9C5FF]',
+          dot: 'bg-[#C9C5FF]',
         };
       default:
         return {
@@ -489,509 +662,673 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
     }
   };
 
+  // 麦肯锡高端科技风格卡片渲染函数 (配色与系统浅色整体一致，悬停触发麦肯锡经典宝蓝下划线与浮起投影)
+  const renderMckinseyCard = (opts: {
+    id: string;
+    index: number;
+    badgeText: string;
+    subLabel: string;
+    category: string;
+    title: string;
+    description: string;
+    customImage?: string;
+    actionLabel: string;
+    actionIcon: React.ReactNode;
+    actionTitle: string;
+    onAction: () => void;
+    onCopy: () => void;
+    copyTip: string;
+    onCardClick: () => void;
+    metaInfo: string;
+    menuContent: React.ReactNode;
+  }) => {
+    const isBookmarked = bookmarkedIds.has(opts.id);
+    const coverUrl = getCardCoverUrl(opts.id, opts.index, opts.customImage);
+
+    // 瀑布流中提供不同卡片封面比例变化 (部分 16:9，部分 4:3 纵深大图，上下自适应咬合)
+    const isTallVariant = opts.index % 3 === 1;
+
+    return (
+      <div
+        key={opts.id}
+        onClick={opts.onCardClick}
+        className="group break-inside-avoid inline-block w-full mb-5 bg-white rounded-xl border border-slate-200/90 hover:border-[#0131CD]/50 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer select-none overflow-hidden"
+      >
+        {/* 1. 顶部科技摄影封面图 (纯粹无遮挡，1:1 图1瀑布流与图2/图3原版) */}
+        <div className={`relative w-full overflow-hidden bg-slate-100 shrink-0 ${
+          isTallVariant ? 'h-52' : 'h-40'
+        }`}>
+          <img
+            src={coverUrl}
+            alt={opts.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+          />
+
+          {/* 悬停微型三点菜单 */}
+          <div className="absolute top-2.5 left-2.5 z-20" data-kaggle-menu>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveMenuId(activeMenuId === opts.id ? null : opts.id);
+              }}
+              className="p-1 text-white/90 hover:text-white bg-black/50 hover:bg-black/80 backdrop-blur-md rounded-md opacity-0 group-hover:opacity-100 transition-all cursor-pointer shadow-xs"
+              title="更多操作"
+            >
+              <MoreVertical size={13} />
+            </button>
+            {activeMenuId === opts.id && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="absolute left-0 top-8 z-40 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 py-1.5 min-w-[175px] animate-in fade-in zoom-in-95 duration-100 text-xs"
+              >
+                {opts.menuContent}
+              </div>
+            )}
+          </div>
+
+          {/* 悬停更换封面相机按钮 */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleOpenImageModal({ id: opts.id, title: opts.title, customImage: opts.customImage });
+            }}
+            className="absolute bottom-2.5 right-2.5 z-20 px-2 py-1 rounded-md bg-black/60 hover:bg-black/85 text-white text-[10px] font-medium backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center gap-1 cursor-pointer shadow-md"
+            title="更换封面图片"
+          >
+            <Camera size={12} />
+            <span>换图</span>
+          </button>
+        </div>
+
+        {/* 2. 下半部麦肯锡经典卡片排版内容区 */}
+        <div className="p-4 sm:p-5 flex flex-col bg-white">
+          {/* 小分类标签 (Case Study 规范，悬停变蓝) */}
+          <div className="text-[11.5px] font-medium text-slate-400 group-hover:text-[#0131CD] transition-colors tracking-wide">
+            {opts.badgeText === 'PROMPT' ? 'Prompt Template' : opts.badgeText === 'SKILL' ? 'Agent Skill' : 'Tool Function'} · {opts.category}
+          </div>
+
+          {/* 核心粗体大标题 + 标志性向右粗箭头 › (悬停时标题变为经典麦肯锡宝蓝加下划线) */}
+          <h3
+            className="text-[16px] sm:text-[17px] font-bold text-slate-900 group-hover:text-[#080F35] group-hover:underline underline-offset-4 decoration-2 leading-snug tracking-tight transition-colors mt-2"
+            title={opts.title}
+          >
+            <span>{opts.title}</span>
+            <span className="inline-block ml-1.5 text-lg font-bold leading-none text-slate-300 group-hover:text-[#080F35] group-hover:translate-x-1 transition-all">
+              ›
+            </span>
+          </h3>
+
+          {/* 描述文本 (柔和深灰) */}
+          <p className="text-[12px] text-slate-600 leading-relaxed font-normal mt-2.5 transition-colors line-clamp-3">
+            {opts.description}
+          </p>
+
+          {/* 底部麦肯锡 1:1 原版 Save & Share 操作栏 */}
+          <div className="pt-3.5 mt-4 border-t border-slate-100 flex items-center justify-between text-xs transition-colors">
+            {/* 左侧 Save & Share 操作组 */}
+            <div className="flex items-center gap-4 text-[12px]">
+              {/* Save 收藏 (1:1 麦肯锡原版) */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleToggleBookmark(opts.id, opts.title);
+                }}
+                className={`flex items-center gap-1.5 font-medium transition-colors cursor-pointer ${
+                  isBookmarked
+                    ? 'text-[#080F35] font-semibold'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+                title="收藏本卡片 (Save)"
+              >
+                <Bookmark size={13} className={isBookmarked ? 'fill-[#0131CD] text-[#080F35]' : ''} />
+                <span>{isBookmarked ? 'Saved' : 'Save'}</span>
+              </button>
+
+              {/* Share / Run 运行或分享 */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  opts.onAction();
+                }}
+                className="flex items-center gap-1.5 font-medium text-slate-500 hover:text-[#0131CD] transition-colors cursor-pointer"
+                title={opts.actionTitle}
+              >
+                <Share2 size={13} />
+                <span>Share</span>
+              </button>
+
+              {/* 快捷复制 */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  opts.onCopy();
+                }}
+                className="p-1 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+                title={opts.copyTip}
+              >
+                {copiedId === opts.id ? <Check size={13} className="text-[#080F35]" /> : <Copy size={13} />}
+              </button>
+            </div>
+
+            {/* 右侧指标或时间戳 */}
+            <div className="text-[11px] text-slate-400 transition-colors">
+              {opts.metaInfo}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+
+  const [headerPortal, setHeaderPortal] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setHeaderPortal(document.getElementById('daozang-header-portal'));
+  }, []);
+
+  // 顶部蓝色标题栏融合视图：嵌入式 Tab 导航 + 右侧动态操作按钮
+  const portalHeaderBar = (
+    <>
+      <nav className="flex items-center gap-1.5 h-full" role="tablist" aria-label="太玄道藏导航">
+        {(
+          [
+            { key: 'prompts', label: '提示词库', count: allPrompts.length, icon: Wand2 },
+            { key: 'skills', label: '已装载技能', count: DEFAULT_SKILLS.length, icon: Cpu },
+            { key: 'tools', label: '工具集', count: toolsList.length, icon: Wrench },
+          ] as const
+        ).map((item) => {
+          const active = activeTab === item.key;
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(item.key)}
+              className={`relative h-[38px] px-3.5 rounded-lg text-[13.5px] transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                active
+                  ? 'bg-white/18 text-white font-bold shadow-2xs'
+                  : 'text-white/75 hover:text-white hover:bg-white/10 font-medium'
+              }`}
+            >
+              <Icon size={14} className={active ? 'text-[#B9FC01]' : ''} />
+              <span>{item.label}</span>
+              <span
+                className={`text-[10.5px] px-1.5 py-0.2 rounded-full font-bold tabular-nums ${
+                  active ? 'bg-white/25 text-white' : 'bg-white/12 text-white/80'
+                }`}
+              >
+                {item.count}
+              </span>
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-3 right-3 -bottom-[11px] h-[2.5px] rounded-full bg-gradient-to-r from-[#38BDF8] to-[#B9FC01]"
+                />
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* 右侧动态操作按钮 */}
+      <div className="flex items-center gap-2 shrink-0">
+        {activeTab === 'tools' ? (
+          <button
+            type="button"
+            onClick={() => handleOpenToolEditor()}
+            className="h-[34px] px-3.5 rounded-xl bg-white/18 hover:bg-white/28 border border-white/25 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus size={14} className="text-[#B9FC01]" />
+            <span>新建工具</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsCreatePromptModalOpen(true)}
+            className="h-[34px] px-3.5 rounded-xl bg-white/18 hover:bg-white/28 border border-white/25 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus size={14} className="text-[#B9FC01]" />
+            <span>新建提示词</span>
+          </button>
+        )}
+      </div>
+    </>
+  );
+
   return (
-    <div className="w-full h-full min-h-[calc(100vh-56px)] flex flex-col bg-[#F7F8FA] p-4 sm:p-5 space-y-3.5">
+    <div className="w-full h-full min-h-[calc(100vh-60px)] flex flex-col bg-[#E8EFFF] p-4 sm:p-5 space-y-4 text-slate-900">
       {/* Toast 提示浮窗 */}
       {toastMessage && (
         <div className="fixed top-5 right-8 z-50 px-4 py-2 rounded-xl bg-slate-900/95 text-white text-xs font-medium shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
-          <CheckCircle2 size={14} className="text-emerald-400" />
+          <CheckCircle2 size={14} className="text-[#080F35]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* 顶部单行 Tab 栏导航与操作区 (无冗余大标题，极致整洁) */}
-      <div className="bg-white rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        {/* 左侧资源分类 Tab 切换按钮（仅保留3个Tab：提示词库、已装载技能、工具集） */}
-        <div className="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl">
-          <button
-            type="button"
-            onClick={() => setActiveTab('prompts')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'prompts'
-                ? 'bg-white text-[#5146D8] shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Wand2 size={13} />
-            <span>提示词库 (Prompts)</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-indigo-50 text-[#5146D8] text-[10px] font-bold">
-              {allPrompts.length}
-            </span>
-          </button>
+      {/* 将 Tab 导航与新建操作直接融入顶部蓝色标题栏 */}
+      {headerPortal && createPortal(portalHeaderBar, headerPortal)}
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('skills')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'skills'
-                ? 'bg-white text-emerald-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Cpu size={13} className={activeTab === 'skills' ? 'text-emerald-600' : ''} />
-            <span>已装载技能 (Skills)</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-              {DEFAULT_SKILLS.length}
-            </span>
-          </button>
-
-          {/* 新增工具 Tab 按钮 */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('tools')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'tools'
-                ? 'bg-white text-indigo-700 shadow-xs ring-1 ring-indigo-200'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Wrench size={13} className={activeTab === 'tools' ? 'text-indigo-600' : ''} />
-            <span>工具集 (Tools · 二次开发)</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
-              {toolsList.length}
-            </span>
-          </button>
-        </div>
-
-        {/* 右侧快捷新建操作 */}
-        <div className="flex items-center gap-2">
-          {activeTab === 'tools' ? (
-            <button
-              type="button"
-              onClick={() => handleOpenToolEditor()}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-98"
-            >
-              <Plus size={13} strokeWidth={2.5} />
-              <span>+ 新建开发工具</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIsCreatePromptModalOpen(true)}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#5146D8] hover:bg-[#4338CA] text-white flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-98"
-            >
-              <Plus size={13} strokeWidth={2.5} />
-              <span>+ 新建自定义提示词</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* 搜索与多维分类筛选栏 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-3.5 py-2.5 rounded-xl border border-[#E5E7EB]">
-        <div className="flex items-center gap-2 flex-1 max-w-md bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 focus-within:border-[#5146D8] transition-colors">
-          <Search size={14} className="text-slate-400" />
-          <input
-            type="text"
-            value={searchKeyword}
-            onChange={(e) => setSearchKeyword(e.target.value)}
-            placeholder={
-              activeTab === 'tools'
-                ? '搜索工具名称、标识符 (@identifier)、代码或说明...'
-                : '搜索标题、角色、技能标识或内容...'
-            }
-            className="w-full text-xs bg-transparent outline-none placeholder:text-slate-400 text-slate-800"
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 text-xs flex-wrap">
-          <span className="text-slate-400 font-medium">分类过滤:</span>
+      {/* 顶部精简控制栏：统一全站白色圆角 Tab 栏尺寸、边框、配色与字体大小 */}
+      <div className="min-h-[54px] bg-white/96 rounded-2xl border border-[#C9C5FF] shadow-[0_4px_20px_-4px_rgba(8,15,53,0.05)] px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-[#080F35]/55 font-semibold mr-1 text-[13px]">频道:</span>
           {categoryOptions.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer text-xs ${
+              className={`h-[38px] px-3.5 rounded-xl text-[14px] transition-all cursor-pointer flex items-center whitespace-nowrap ${
                 selectedCategory === cat
-                  ? 'bg-[#5146D8] text-white font-medium'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'bg-[#0131CD] text-white border border-[#0131CD] font-bold shadow-[0_4px_12px_rgba(1,49,205,0.22)]'
+                  : 'text-[#080F35]/72 hover:text-[#0131CD] hover:bg-[#E8EFFF] border border-transparent hover:border-[#C9C5FF] font-semibold'
               }`}
             >
               {cat}
             </button>
           ))}
         </div>
+
+        {/* 搜索框 */}
+        <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 w-full sm:w-64 focus-within:bg-white focus-within:border-[#0131CD] focus-within:ring-2 focus-within:ring-[#C9C5FF] transition-all">
+          <Search size={14} className="text-slate-400 shrink-0" />
+          <input
+            type="text"
+            value={searchKeyword}
+            onChange={(e) => setSearchKeyword(e.target.value)}
+            placeholder="搜索资产、技能、工具..."
+            className="w-full text-xs bg-transparent outline-none placeholder:text-slate-400 text-slate-800"
+          />
+          {searchKeyword && (
+            <button onClick={() => setSearchKeyword('')} className="text-slate-400 hover:text-slate-600">
+              <X size={12} />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* 主体卡片栅格展示区 */}
+      {/* 主体卡片瀑布流展示区 (1:1 图 1 瀑布流布局: columns-1 sm:columns-2 lg:columns-3 xl:columns-4) */}
       <div className="space-y-6">
         {/* ========================================================= */}
-        {/* 1. 工具集 (Tools · 支持二次开发) 卡片区块 (activeTab 为 tools) */}
+        {/* 1. 工具集 (Tools · 支持二次开发) 瀑布流 (activeTab 为 tools) */}
         {/* ========================================================= */}
         {activeTab === 'tools' && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <Wrench size={14} className="text-indigo-600" />
+          <div className="space-y-4">
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                <Wrench size={14} className="text-[#0131CD]" />
                 <span>可被大模型调用并支持二次开发的工具库 (Tools · {filteredTools.length})</span>
               </span>
-              <span className="text-[11px] text-slate-500">
-                可复制标准 Function Calling Schema 注入对话，或在线编辑源码调试
-              </span>
+              <span>可复制标准 Function Calling Schema 注入对话，或在线编辑源码调试</span>
             </div>
 
             {filteredTools.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-8 text-center text-slate-400 text-xs">
-                未找到匹配的工具
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredTools.map((tool) => {
-                  const langBadge = getLanguageBadge(tool.language);
-                  const isModified = tool.isCustom && DEFAULT_TOOLS.some((d) => d.id === tool.id);
-
-                  return (
-                    <div
-                      key={tool.id}
-                      className="bg-white p-4.5 rounded-2xl border border-[#E5E7EB] hover:border-indigo-300 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between space-y-3"
-                    >
-                      <div>
-                        {/* 顶部标题与语言/分类徽章 */}
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <h3 className="text-sm font-bold text-slate-900 truncate">
-                                {tool.name}
-                              </h3>
-                              {isModified && (
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
-                                  已修改
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[11px] font-mono text-indigo-600 font-semibold block mt-0.5">
-                              @{tool.identifier}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span
-                              className={`text-[10px] px-2 py-0.5 rounded-full border font-medium flex items-center gap-1 ${langBadge.bg}`}
-                            >
-                              <span className={`w-1.5 h-1.5 rounded-full ${langBadge.dot}`} />
-                              <span>{langBadge.label}</span>
-                            </span>
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
-                              {tool.category}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* 工具 Docstring 提示词说明 */}
-                        <p className="text-xs text-slate-600 mt-2.5 leading-relaxed line-clamp-2">
-                          {tool.description}
-                        </p>
-
-                        {/* 入参 Schema 预览框 */}
-                        <div className="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                          <div className="flex items-center justify-between text-[10px] text-slate-400">
-                            <span className="flex items-center gap-1">
-                              <FileJson size={11} className="text-indigo-500" />
-                              <span>参数规范 (Schema 摘要)</span>
-                            </span>
-                            <span className="font-mono">{tool.version}</span>
-                          </div>
-                          <div className="font-mono text-[11px] text-slate-700 line-clamp-2 bg-white/70 p-1.5 rounded border border-slate-100">
-                            {tool.parametersSchema}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* 底部功能栏 */}
-                      <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5">
-                          {tool.isCustom && !DEFAULT_TOOLS.some((d) => d.id === tool.id) && (
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteTool(tool.id, tool.name)}
-                              className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
-                              title="删除自定义工具"
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          )}
-                          <span className="text-[10px] text-slate-400">
-                            {tool.author} · {tool.updatedAt || '预置'}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
-                          {/* 复制标准 Function Schema */}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopyText(
-                                JSON.stringify(
-                                  {
-                                    name: tool.identifier,
-                                    description: tool.description,
-                                    parameters: JSON.parse(tool.parametersSchema || '{}'),
-                                  },
-                                  null,
-                                  2
-                                ),
-                                tool.id,
-                                `已复制工具《${tool.name}》的 Function Calling Schema！`
-                              )
-                            }
-                            className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-1 cursor-pointer transition-colors text-[11px]"
-                            title="复制供大模型使用的 OpenAI / Claude 兼容工具定义"
-                          >
-                            {copiedId === tool.id ? (
-                              <>
-                                <Check size={11} className="text-emerald-600" />
-                                <span className="text-emerald-600">已复制</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy size={11} />
-                                <span>复制 Schema</span>
-                              </>
-                            )}
-                          </button>
-
-                          {/* 核心按钮：二次开发 / 调试 */}
-                          <button
-                            type="button"
-                            onClick={() => handleOpenToolEditor(tool)}
-                            className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#5146D8] font-semibold flex items-center gap-1 cursor-pointer transition-colors text-[11px] border border-indigo-200 shadow-2xs"
-                          >
-                            <Code2 size={12} />
-                            <span>二次开发 / 调试</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ========================================================= */}
-        {/* 2. Skill 技能卡片区块 (activeTab 为 skills) */}
-        {/* ========================================================= */}
-        {activeTab === 'skills' && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <Cpu size={14} className="text-emerald-600" />
-                <span>当前环境已加载的核心技能 (Skills · {filteredSkills.length})</span>
-              </span>
-              <span className="text-[11px] text-slate-400">大模型可通过自然语言或 @skill 自动调度</span>
-            </div>
-
-            {filteredSkills.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-8 text-center text-slate-400 text-xs">
-                未找到匹配的 Skill 技能
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredSkills.map((skill) => (
-                  <div
-                    key={skill.id}
-                    className="bg-white p-4.5 rounded-2xl border border-[#E5E7EB] hover:border-emerald-300 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between space-y-3"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="text-sm font-bold text-slate-900">{skill.name}</h3>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">
-                              {skill.version}
-                            </span>
-                          </div>
-                          <span className="text-[10px] font-mono text-slate-400 mt-0.5 block">
-                            @{skill.identifier}
-                          </span>
-                        </div>
-
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
-                          {skill.category}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-slate-600 mt-2.5 leading-relaxed line-clamp-2">
-                        {skill.description}
-                      </p>
-
-                      <div className="mt-3 p-2 rounded-lg bg-slate-50 border border-slate-100 text-[11px] text-slate-500 space-y-1">
-                        <div className="flex items-center gap-1 text-[10px] text-slate-400">
-                          <Terminal size={11} className="text-emerald-600" />
-                          <span>触发时机：</span>
-                        </div>
-                        <p className="line-clamp-2 leading-snug">{skill.triggerCondition}</p>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <button
-                        type="button"
-                        onClick={() => setActiveSkillModal(skill)}
-                        className="text-slate-500 hover:text-emerald-700 font-medium flex items-center gap-1 cursor-pointer"
-                      >
-                        <ExternalLink size={12} />
-                        <span>查看规范详情</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleCopyText(
-                            skill.exampleInstruction,
-                            skill.id,
-                            `已复制技能《${skill.name}》的触发指令！`
-                          )
-                        }
-                        className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-medium flex items-center gap-1 cursor-pointer transition-colors text-[11px]"
-                      >
-                        {copiedId === skill.id ? (
-                          <>
-                            <Check size={12} className="text-emerald-600" />
-                            <span>已复制</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy size={12} />
-                            <span>复制指令</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
+              toolsList.length === 0 ? (
+                <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-12 text-center flex flex-col items-center justify-center space-y-4">
+                  <div className="w-14 h-14 rounded-2xl bg-[#C9C5FF] text-[#080F35] flex items-center justify-center shadow-xs">
+                    <Wrench size={26} />
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ========================================================= */}
-        {/* 3. Prompts 提示词卡片区块 (activeTab 为 prompts) */}
-        {/* ========================================================= */}
-        {activeTab === 'prompts' && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <Wand2 size={14} className="text-[#5146D8]" />
-                <span>高品质业务提示词资产库 (Prompts · {filteredPrompts.length})</span>
-              </span>
-              <span className="text-[11px] text-slate-400">支持一键复制或直接在智能体中运行体验</span>
-            </div>
-
-            {filteredPrompts.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-8 text-center text-slate-400 text-xs">
-                未找到匹配的提示词模版
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredPrompts.map((prompt) => (
-                  <div
-                    key={prompt.id}
-                    className="bg-white p-4.5 rounded-2xl border border-[#E5E7EB] hover:border-indigo-300 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between space-y-3"
+                  <div className="space-y-1">
+                    <h3 className="text-base font-bold text-slate-800">暂无二次开发工具</h3>
+                    <p className="text-xs text-slate-500 max-w-md mx-auto">
+                      已清空初始 mock 工具。您可以点击下方按钮在线编写支持大模型调用的自研工具，支持多语言与沙箱模拟调试。
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenToolEditor()}
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                   >
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-slate-900 truncate">
-                            {prompt.title}
-                          </h3>
-                          <span className="text-[11px] text-[#5146D8] font-medium block mt-0.5">
-                            角色：{prompt.role}
-                          </span>
-                        </div>
-
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0 font-medium">
-                          {prompt.category}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-2">
-                        {prompt.description}
-                      </p>
-
-                      {/* Prompt 模版预览框 */}
-                      <div className="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 font-mono text-[11px] text-slate-700 line-clamp-4 whitespace-pre-wrap leading-relaxed select-all">
-                        {prompt.promptTemplate}
-                      </div>
-
-                      {/* 标签 */}
-                      <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
-                        {prompt.tags.map((t) => (
-                          <span
-                            key={t}
-                            className="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-medium"
-                          >
-                            #{t}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-1.5">
-                        {!prompt.isBuiltIn && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteCustomPrompt(prompt.id, prompt.title)}
-                            className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
-                            title="删除自定义提示词"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        )}
-                        <span className="text-[10px] text-slate-400">
-                          引用 {prompt.usageCount || 100}+ 次
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleCopyText(
-                              prompt.promptTemplate,
-                              prompt.id,
-                              `已复制提示词《${prompt.title}》！`
-                            )
-                          }
-                          className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-1 cursor-pointer transition-colors text-[11px]"
-                        >
-                          {copiedId === prompt.id ? (
-                            <>
-                              <Check size={12} className="text-emerald-600" />
-                              <span className="text-emerald-600">已复制</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy size={12} />
-                              <span>复制</span>
-                            </>
-                          )}
-                        </button>
-
+                    <Plus size={14} />
+                    <span>新建自研工具</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-12 text-center text-slate-400 text-xs">
+                  未找到匹配的工具
+                </div>
+              )
+            ) : (
+              <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 2xl:columns-4 gap-5">
+                {filteredTools.map((tool, index) =>
+                  renderMckinseyCard({
+                    id: tool.id,
+                    index,
+                    badgeText: 'TOOL',
+                    subLabel: tool.author || '系统内置',
+                    category: tool.category,
+                    title: tool.name,
+                    description: tool.description,
+                    actionLabel: '二次开发',
+                    actionIcon: <Code2 size={13} />,
+                    actionTitle: '打开工具二次开发工作台',
+                    onAction: () => handleOpenToolEditor(tool),
+                    onCopy: () =>
+                      handleCopyText(
+                        JSON.stringify(
+                          {
+                            name: tool.identifier,
+                            description: tool.description,
+                            parameters: JSON.parse(tool.parametersSchema || '{}'),
+                          },
+                          null,
+                          2
+                        ),
+                        tool.id,
+                        `已复制工具《${tool.name}》的 Function Calling Schema！`
+                      ),
+                    copyTip: '复制 Function Schema',
+                    onCardClick: () => handleOpenToolEditor(tool),
+                    metaInfo: tool.updatedAt || '最新',
+                    menuContent: (
+                      <>
                         <button
                           type="button"
                           onClick={() => {
+                            setActiveMenuId(null);
+                            handleOpenImageModal({ id: tool.id, title: tool.name });
+                          }}
+                          className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer font-medium"
+                        >
+                          <Camera size={14} className="text-[#0131CD]" />
+                          <span>更换卡牌封面图片</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAddToCollection(tool.id, tool.name)}
+                          className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                        >
+                          <FolderPlus size={14} className="text-slate-500" />
+                          <span>{collectionIds.has(tool.id) ? '从合集中移除' : '加入知识合集'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleBookmark(tool.id, tool.name)}
+                          className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                        >
+                          <Bookmark size={14} className={bookmarkedIds.has(tool.id) ? 'text-[#080F35] fill-[#0131CD]' : 'text-slate-500'} />
+                          <span>{bookmarkedIds.has(tool.id) ? '已收藏 (Bookmarked)' : '收藏工具'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveMenuId(null);
+                            handleOpenToolEditor(tool);
+                          }}
+                          className="w-full px-3 py-2 text-left text-[#0131CD] font-semibold hover:bg-[#E8EFFF] flex items-center gap-2 cursor-pointer"
+                        >
+                          <Code2 size={14} />
+                          <span>二次开发 / 调试工作台</span>
+                        </button>
+                        {tool.isCustom && !DEFAULT_TOOLS.some((d) => d.id === tool.id) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveMenuId(null);
+                              handleDeleteTool(tool.id, tool.name);
+                            }}
+                            className="w-full px-3 py-2 text-left text-[#080F35] hover:bg-[#E8EFFF] flex items-center gap-2 cursor-pointer"
+                          >
+                            <Trash2 size={14} />
+                            <span>删除自定义工具</span>
+                          </button>
+                        )}
+                      </>
+                    ),
+                  })
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* 2. Skill 技能卡片区块 瀑布流 (activeTab 为 skills) */}
+        {/* ========================================================= */}
+        {activeTab === 'skills' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                <Cpu size={14} className="text-[#0131CD]" />
+                <span>当前环境已加载的核心技能 (Skills · {filteredSkills.length})</span>
+              </span>
+              <span>大模型可通过自然语言或 @skill 自动调度</span>
+            </div>
+
+            {filteredSkills.length === 0 ? (
+              DEFAULT_SKILLS.length === 0 ? (
+                <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-12 text-center flex flex-col items-center justify-center space-y-4">
+                  <div className="w-14 h-14 rounded-2xl bg-[#E8EFFF] text-[#0131CD] flex items-center justify-center shadow-xs">
+                    <Cpu size={26} />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base font-bold text-slate-800">暂无装载的 Agent 技能</h3>
+                    <p className="text-xs text-slate-500 max-w-md mx-auto">
+                      当前环境暂未装载外部 Skill 扩展规范。系统支持后续动态接入技能规范与智能体工作流。
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-12 text-center text-slate-400 text-xs">
+                  未找到匹配的 Skill 技能
+                </div>
+              )
+            ) : (
+              <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 2xl:columns-4 gap-5">
+                {filteredSkills.map((skill, index) =>
+                  renderMckinseyCard({
+                    id: skill.id,
+                    index,
+                    badgeText: 'SKILL',
+                    subLabel: skill.source || '核心技能',
+                    category: skill.category,
+                    title: skill.name,
+                    description: skill.description,
+                    actionLabel: '规范详情',
+                    actionIcon: <ExternalLink size={13} />,
+                    actionTitle: '查看完整规范与触发时机',
+                    onAction: () => setActiveSkillModal(skill),
+                    onCopy: () =>
+                      handleCopyText(
+                        skill.exampleInstruction,
+                        skill.id,
+                        `已复制技能《${skill.name}》的触发指令！`
+                      ),
+                    copyTip: '复制触发指令',
+                    onCardClick: () => setActiveSkillModal(skill),
+                    metaInfo: skill.version,
+                    menuContent: (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveMenuId(null);
+                            handleOpenImageModal({ id: skill.id, title: skill.name });
+                          }}
+                          className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer font-medium"
+                        >
+                          <Camera size={14} className="text-[#0131CD]" />
+                          <span>更换卡牌封面图片</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAddToCollection(skill.id, skill.name)}
+                          className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                        >
+                          <FolderPlus size={14} className="text-slate-500" />
+                          <span>{collectionIds.has(skill.id) ? '从合集中移除' : '加入知识合集'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleBookmark(skill.id, skill.name)}
+                          className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                        >
+                          <Bookmark size={14} className={bookmarkedIds.has(skill.id) ? 'text-[#080F35] fill-[#0131CD]' : 'text-slate-500'} />
+                          <span>{bookmarkedIds.has(skill.id) ? '已收藏 (Bookmarked)' : '收藏技能'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveMenuId(null);
+                            setActiveSkillModal(skill);
+                          }}
+                          className="w-full px-3 py-2 text-left text-[#0131CD] font-semibold hover:bg-[#E8EFFF] flex items-center gap-2 cursor-pointer"
+                        >
+                          <ExternalLink size={14} />
+                          <span>查看完整规范详情</span>
+                        </button>
+                      </>
+                    ),
+                  })
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* 3. Prompts 提示词卡片区块 瀑布流 (activeTab 为 prompts) */}
+        {/* ========================================================= */}
+        {activeTab === 'prompts' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                <Wand2 size={14} className="text-[#0131CD]" />
+                <span>高品质业务提示词资产库 (Prompts · {filteredPrompts.length})</span>
+              </span>
+              <span>支持一键复制或直接在智能体中运行体验</span>
+            </div>
+
+            {filteredPrompts.length === 0 ? (
+              allPrompts.length === 0 ? (
+                <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-12 text-center flex flex-col items-center justify-center space-y-4">
+                  <div className="w-14 h-14 rounded-2xl bg-[#E8EFFF] text-[#0131CD] flex items-center justify-center shadow-xs">
+                    <Wand2 size={26} />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base font-bold text-slate-800">暂无提示词资产</h3>
+                    <p className="text-xs text-slate-500 max-w-md mx-auto">
+                      已清空所有初始 mock 假数据。您可以点击下方按钮创建您专属的业务提示词与思考模版，支持在智能体中一键运行。
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsCreatePromptModalOpen(true)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0131CD] hover:bg-[#0131CD] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                  >
+                    <Plus size={14} />
+                    <span>新建第一个提示词</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-12 text-center text-slate-400 text-xs">
+                  未找到匹配的提示词模版
+                </div>
+              )
+            ) : (
+              <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 2xl:columns-4 gap-5">
+                {filteredPrompts.map((prompt, index) =>
+                  renderMckinseyCard({
+                    id: prompt.id,
+                    index,
+                    badgeText: 'PROMPT',
+                    subLabel: prompt.role || '提示词专家',
+                    category: prompt.category,
+                    title: prompt.title,
+                    description: prompt.description,
+                    customImage: prompt.customImage,
+                    actionLabel: '运行体验',
+                    actionIcon: <Play size={13} fill="currentColor" />,
+                    actionTitle: '在智能体对话框中直接运行',
+                    onAction: () => {
+                      if (onNavigateToChat) {
+                        onNavigateToChat(prompt.promptTemplate);
+                      } else {
+                        handleCopyText(prompt.promptTemplate, prompt.id, '已复制提示词！');
+                      }
+                    },
+                    onCopy: () =>
+                      handleCopyText(
+                        prompt.promptTemplate,
+                        prompt.id,
+                        `已复制提示词《${prompt.title}》！`
+                      ),
+                    copyTip: '复制 Prompt 模版',
+                    onCardClick: () => {
+                      if (onNavigateToChat) {
+                        onNavigateToChat(prompt.promptTemplate);
+                      } else {
+                        handleCopyText(prompt.promptTemplate, prompt.id, `已复制提示词《${prompt.title}》！`);
+                      }
+                    },
+                    metaInfo: prompt.usageCount ? `${prompt.usageCount} 次使用` : '自定义资产',
+                    menuContent: (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveMenuId(null);
+                            handleOpenImageModal({ id: prompt.id, title: prompt.title, customImage: prompt.customImage });
+                          }}
+                          className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer font-medium"
+                        >
+                          <Camera size={14} className="text-[#0131CD]" />
+                          <span>更换卡牌封面图片</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAddToCollection(prompt.id, prompt.title)}
+                          className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                        >
+                          <FolderPlus size={14} className="text-slate-500" />
+                          <span>{collectionIds.has(prompt.id) ? '从合集中移除' : '加入知识合集'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleBookmark(prompt.id, prompt.title)}
+                          className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                        >
+                          <Bookmark size={14} className={bookmarkedIds.has(prompt.id) ? 'text-[#080F35] fill-[#0131CD]' : 'text-slate-500'} />
+                          <span>{bookmarkedIds.has(prompt.id) ? '已收藏 (Bookmarked)' : '收藏提示词'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveMenuId(null);
                             if (onNavigateToChat) {
                               onNavigateToChat(prompt.promptTemplate);
                             } else {
-                              handleCopyText(
-                                prompt.promptTemplate,
-                                prompt.id,
-                                '已复制！请前往对话智能体粘贴体验。'
-                              );
+                              handleCopyText(prompt.promptTemplate, prompt.id, '已复制提示词！');
                             }
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-[#5146D8] hover:bg-[#4338CA] text-white font-medium flex items-center gap-1 cursor-pointer transition-colors text-[11px] shadow-2xs"
+                          className="w-full px-3 py-2 text-left text-[#0131CD] font-semibold hover:bg-[#E8EFFF] flex items-center gap-2 cursor-pointer"
                         >
-                          <Play size={11} fill="currentColor" />
-                          <span>在对话中运行</span>
+                          <Play size={13} fill="currentColor" />
+                          <span>在智能体对话中运行</span>
                         </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                        {!prompt.isBuiltIn && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveMenuId(null);
+                              handleDeleteCustomPrompt(prompt.id, prompt.title);
+                            }}
+                            className="w-full px-3 py-2 text-left text-[#080F35] hover:bg-[#E8EFFF] flex items-center gap-2 cursor-pointer"
+                          >
+                            <Trash2 size={14} />
+                            <span>删除此提示词</span>
+                          </button>
+                        )}
+                      </>
+                    ),
+                  })
+                )}
               </div>
             )}
           </div>
@@ -1007,7 +1344,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
             {/* 弹窗头部 */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-[#E8EFFF] text-[#0131CD] flex items-center justify-center font-bold">
                   <Code2 size={16} />
                 </div>
                 <div>
@@ -1034,28 +1371,28 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">
-                    工具名称 <span className="text-rose-500">*</span>
+                    工具名称 <span className="text-[#080F35]">*</span>
                   </label>
                   <input
                     type="text"
                     value={formToolName}
                     onChange={(e) => setFormToolName(e.target.value)}
                     placeholder="如：Python 沙箱代码执行器"
-                    className="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 text-xs"
+                    className="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-slate-800 text-xs"
                     required
                   />
                 </div>
 
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">
-                    函数标识符 (Function Calling ID) <span className="text-rose-500">*</span>
+                    函数标识符 (Function Calling ID) <span className="text-[#080F35]">*</span>
                   </label>
                   <input
                     type="text"
                     value={formToolIdentifier}
                     onChange={(e) => setFormToolIdentifier(e.target.value)}
                     placeholder="如：run_python_interpreter"
-                    className="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-indigo-700 text-xs font-semibold"
+                    className="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-[#0131CD] text-xs font-semibold"
                     required
                   />
                 </div>
@@ -1066,7 +1403,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                     <select
                       value={formToolLanguage}
                       onChange={(e) => setFormToolLanguage(e.target.value as any)}
-                      className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 text-xs"
+                      className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-slate-800 text-xs"
                     >
                       <option value="python">Python 3</option>
                       <option value="typescript">TypeScript</option>
@@ -1079,7 +1416,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                     <select
                       value={formToolCategory}
                       onChange={(e) => setFormToolCategory(e.target.value as any)}
-                      className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 text-xs"
+                      className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-slate-800 text-xs"
                     >
                       <option value="脚本运算">脚本运算</option>
                       <option value="网络检索">网络检索</option>
@@ -1102,7 +1439,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                   onChange={(e) => setFormToolDescription(e.target.value)}
                   placeholder="详细说明该工具的适用范围、入参含义与注意事项..."
                   rows={2}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 text-xs resize-none leading-relaxed"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-slate-800 text-xs resize-none leading-relaxed"
                   required
                 />
               </div>
@@ -1116,7 +1453,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                       onClick={() => setToolModalSubTab('code')}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         toolModalSubTab === 'code'
-                          ? 'bg-white text-indigo-700 shadow-2xs'
+                          ? 'bg-white text-[#0131CD] shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -1129,7 +1466,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                       onClick={() => setToolModalSubTab('schema')}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         toolModalSubTab === 'schema'
-                          ? 'bg-white text-indigo-700 shadow-2xs'
+                          ? 'bg-white text-[#0131CD] shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -1142,11 +1479,11 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                       onClick={() => setToolModalSubTab('sandbox')}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         toolModalSubTab === 'sandbox'
-                          ? 'bg-white text-emerald-700 shadow-2xs'
+                          ? 'bg-white text-[#080F35] shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      <PlayCircle size={13} className="text-emerald-600" />
+                      <PlayCircle size={13} className="text-[#080F35]" />
                       <span>在线调试与模拟 (Sandbox)</span>
                     </button>
                   </div>
@@ -1174,7 +1511,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                           onChange={(e) => setFormToolSourceCode(e.target.value)}
                           rows={13}
                           spellCheck={false}
-                          className="w-full p-3 font-mono text-xs bg-transparent text-emerald-400 focus:outline-none resize-none leading-relaxed selection:bg-indigo-700"
+                          className="w-full p-3 font-mono text-xs bg-transparent text-[#080F35] focus:outline-none resize-none leading-relaxed selection:bg-[#0131CD]"
                         />
                       </div>
                     </div>
@@ -1196,7 +1533,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                               alert('JSON 格式错误: ' + e.message);
                             }
                           }}
-                          className="text-[11px] text-indigo-600 hover:text-indigo-800 font-medium cursor-pointer"
+                          className="text-[11px] text-[#0131CD] hover:text-[#0131CD] font-medium cursor-pointer"
                         >
                           格式化 JSON
                         </button>
@@ -1207,7 +1544,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                           onChange={(e) => setFormToolSchema(e.target.value)}
                           rows={13}
                           spellCheck={false}
-                          className="w-full p-3 font-mono text-xs bg-transparent text-amber-300 focus:outline-none resize-none leading-relaxed selection:bg-indigo-700"
+                          className="w-full p-3 font-mono text-xs bg-transparent text-[#E8EFFF] focus:outline-none resize-none leading-relaxed selection:bg-[#0131CD]"
                         />
                       </div>
                     </div>
@@ -1226,17 +1563,17 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                             onChange={(e) => setSandboxInputArgs(e.target.value)}
                             rows={8}
                             spellCheck={false}
-                            className="w-full p-2.5 font-mono text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 resize-none leading-relaxed"
+                            className="w-full p-2.5 font-mono text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-slate-800 resize-none leading-relaxed"
                           />
                           <button
                             type="button"
                             onClick={handleRunSandboxTest}
                             disabled={sandboxRunning}
-                            className="w-full py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            className="w-full py-2 bg-gradient-to-r from-[#0131CD] to-[#0131CD] hover:from-[#0131CD] hover:to-[#0131CD] text-white font-semibold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                           >
                             {sandboxRunning ? (
                               <>
-                                <Zap size={13} className="animate-spin text-amber-300" />
+                                <Zap size={13} className="animate-spin text-[#E8EFFF]" />
                                 <span>沙箱执行中...</span>
                               </>
                             ) : (
@@ -1252,12 +1589,12 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                           <div className="flex items-center justify-between text-[11px] text-slate-600 font-semibold">
                             <span>沙箱执行结果反馈与日志：</span>
                             {sandboxOutput && (
-                              <span className="text-[10px] text-emerald-600 font-mono">
+                              <span className="text-[10px] text-[#080F35] font-mono">
                                 耗时: {sandboxOutput.execution_time_ms}ms
                               </span>
                             )}
                           </div>
-                          <div className="h-[210px] p-2.5 font-mono text-xs border border-slate-800 rounded-xl bg-slate-950 text-emerald-400 overflow-y-auto leading-relaxed select-all">
+                          <div className="h-[210px] p-2.5 font-mono text-xs border border-slate-800 rounded-xl bg-slate-950 text-[#080F35] overflow-y-auto leading-relaxed select-all">
                             {sandboxOutput ? (
                               <pre className="whitespace-pre-wrap">{JSON.stringify(sandboxOutput, null, 2)}</pre>
                             ) : (
@@ -1281,7 +1618,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                     <button
                       type="button"
                       onClick={() => handleResetTool(editingTool.id)}
-                      className="px-3 py-1.5 text-xs text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg flex items-center gap-1 transition-colors cursor-pointer"
+                      className="px-3 py-1.5 text-xs text-slate-500 hover:text-[#080F35] hover:bg-[#E8EFFF] rounded-lg flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <RotateCcw size={12} />
                       <span>还原为预置初始代码</span>
@@ -1299,7 +1636,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-gradient-to-r from-[#5146D8] to-indigo-600 hover:from-[#4338CA] hover:to-indigo-700 text-white rounded-xl font-semibold text-xs transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
+                    className="px-4 py-2 bg-gradient-to-r from-[#0131CD] to-[#0131CD] hover:from-[#0131CD] hover:to-[#0131CD] text-white rounded-xl font-semibold text-xs transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
                   >
                     <Check size={13} />
                     <span>保存更新并应用</span>
@@ -1319,7 +1656,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 w-full max-w-lg space-y-4 animate-in zoom-in-95 duration-150 text-left">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-[#B9FC01] text-[#080F35] flex items-center justify-center font-bold">
                   <Cpu size={16} />
                 </div>
                 <div>
@@ -1357,7 +1694,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                   {activeSkillModal.tools.map((t) => (
                     <span
                       key={t}
-                      className="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 font-mono text-[11px] border border-emerald-200"
+                      className="px-2 py-0.5 rounded-lg bg-[#B9FC01] text-[#080F35] font-mono text-[11px] border border-[#080F35]/25"
                     >
                       {t}
                     </span>
@@ -1367,7 +1704,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
 
               <div>
                 <span className="font-semibold text-slate-800">示例唤起指令：</span>
-                <div className="mt-1 p-2.5 rounded-xl bg-slate-900 text-emerald-400 font-mono text-[11px] leading-relaxed">
+                <div className="mt-1 p-2.5 rounded-xl bg-slate-900 text-[#080F35] font-mono text-[11px] leading-relaxed">
                   {activeSkillModal.exampleInstruction}
                 </div>
               </div>
@@ -1391,7 +1728,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                   );
                   setActiveSkillModal(null);
                 }}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-xs transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#B9FC01] hover:bg-[#B9FC01] text-[#080F35] rounded-xl font-semibold text-xs transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
               >
                 <Copy size={13} />
                 <span>复制触发指令</span>
@@ -1409,7 +1746,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 w-full max-w-lg space-y-4 animate-in zoom-in-95 duration-150 text-left">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Plus size={16} className="text-[#5146D8]" />
+                <Plus size={16} className="text-[#0131CD]" />
                 <span>新建自定义业务提示词</span>
               </span>
               <button
@@ -1424,14 +1761,14 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
             <form onSubmit={handleSaveCustomPrompt} className="space-y-3.5 text-xs">
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  提示词标题 <span className="text-rose-500">*</span>
+                  提示词标题 <span className="text-[#080F35]">*</span>
                 </label>
                 <input
                   type="text"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="例如：市场竞品功能对比分析模版"
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 text-xs"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-slate-800 text-xs"
                   required
                 />
               </div>
@@ -1442,7 +1779,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value as any)}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 text-xs"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-slate-800 text-xs"
                   >
                     <option value="工作复盘">工作复盘</option>
                     <option value="事件推进">事件推进</option>
@@ -1460,7 +1797,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value)}
                     placeholder="例如：资深竞品调研专家"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 text-xs"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-slate-800 text-xs"
                   />
                 </div>
               </div>
@@ -1472,20 +1809,20 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="用一句话说明该提示词的核心应用场景"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 text-xs"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-slate-800 text-xs"
                 />
               </div>
 
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  Prompt 核心模版内容 <span className="text-rose-500">*</span>
+                  Prompt 核心模版内容 <span className="text-[#080F35]">*</span>
                 </label>
                 <textarea
                   value={newContent}
                   onChange={(e) => setNewContent(e.target.value)}
                   placeholder="输入详细的系统级提示词，支持使用 {variable} 占位符..."
                   rows={6}
-                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 text-xs font-mono resize-none leading-relaxed"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 text-slate-800 text-xs font-mono resize-none leading-relaxed"
                   required
                 />
               </div>
@@ -1500,7 +1837,7 @@ export const PromptSkillsView: React.FC<PromptSkillsViewProps> = ({ onNavigateTo
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#5146D8] hover:bg-[#4338CA] text-white rounded-xl font-semibold text-xs transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#0131CD] hover:bg-[#0131CD] text-white rounded-xl font-semibold text-xs transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
                 >
                   <Check size={13} />
                   <span>保存并沉淀到提示词库</span>

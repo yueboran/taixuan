@@ -1,12 +1,12 @@
 import type { KnowledgeItem } from '../knowledgeTypes';
 
 export const graphCategoryColors: Record<string, string> = {
-  'AI 产品': '#55d8c6',
-  '提示工程': '#f2b45f',
-  '模型与技术': '#8aa7ff',
-  '内容与创作': '#d39cff',
-  '研究与趋势': '#ef8f9c',
-  '待整理': '#8490a8',
+  'AI 产品': '#0131CD',
+  '提示工程': '#C9C5FF',
+  '模型与技术': '#C9C5FF',
+  '内容与创作': '#C9C5FF',
+  '研究与趋势': '#080F35',
+  '待整理': 'rgba(8, 15, 53, 0.45)',
 };
 
 export type SemanticNode = {

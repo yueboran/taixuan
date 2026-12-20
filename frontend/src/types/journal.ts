@@ -31,11 +31,11 @@ export interface JournalCategoryConfig {
 }
 
 export const MOOD_CONFIGS: MoodConfig[] = [
-  { id: 'excited', label: '充满干劲', emoji: '🚀', color: '#2563eb' },
-  { id: 'happy', label: '心情愉悦', emoji: '😊', color: '#16a34a' },
-  { id: 'peaceful', label: '宁静专注', emoji: '🌿', color: '#059669' },
-  { id: 'tired', label: '略感疲惫', emoji: '☕', color: '#d97706' },
-  { id: 'stressed', label: '高压攻坚', emoji: '🔥', color: '#dc2626' },
+  { id: 'excited', label: '充满干劲', emoji: '🚀', color: '#0131CD' },
+  { id: 'happy', label: '心情愉悦', emoji: '😊', color: '#B9FC01' },
+  { id: 'peaceful', label: '宁静专注', emoji: '🌿', color: '#080F35' },
+  { id: 'tired', label: '略感疲惫', emoji: '☕', color: '#080F35' },
+  { id: 'stressed', label: '高压攻坚', emoji: '🔥', color: '#080F35' },
 ];
 
 export const WEATHER_CONFIGS: WeatherConfig[] = [
@@ -47,11 +47,11 @@ export const WEATHER_CONFIGS: WeatherConfig[] = [
 ];
 
 export const JOURNAL_CATEGORIES: JournalCategoryConfig[] = [
-  { id: 'work', label: '工作复盘', color: '#2563eb', badgeClass: 'bg-[#eff6ff] text-[#2563eb] border-[#bfdbfe]' },
-  { id: 'reflection', label: '深度复盘', color: '#7c3aed', badgeClass: 'bg-[#f5f3ff] text-[#7c3aed] border-[#ddd6fe]' },
-  { id: 'idea', label: '灵感火花', color: '#db2777', badgeClass: 'bg-[#fdf2f8] text-[#db2777] border-[#fbcfe8]' },
-  { id: 'milestone', label: '里程碑', color: '#059669', badgeClass: 'bg-[#ecfdf5] text-[#059669] border-[#a7f3d0]' },
-  { id: 'life', label: '生活日常', color: '#d97706', badgeClass: 'bg-[#fffbeb] text-[#d97706] border-[#fde68a]' },
+  { id: 'work', label: '工作复盘', color: '#0131CD', badgeClass: 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF]' },
+  { id: 'reflection', label: '深度复盘', color: '#0131CD', badgeClass: 'bg-[#C9C5FF] text-[#0131CD] border-[#C9C5FF]' },
+  { id: 'idea', label: '灵感火花', color: '#080F35', badgeClass: 'bg-[#E8EFFF] text-[#080F35] border-[#E8EFFF]' },
+  { id: 'milestone', label: '里程碑', color: '#080F35', badgeClass: 'bg-[#B9FC01] text-[#080F35] border-[#B9FC01]' },
+  { id: 'life', label: '生活日常', color: '#080F35', badgeClass: 'bg-[#C9C5FF] text-[#080F35] border-[#C9C5FF]' },
 ];
 
 export interface JournalFolder {

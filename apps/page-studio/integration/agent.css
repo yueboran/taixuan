@@ -1,25 +1,48 @@
-/* AI代理搜索表单项样式：与QQ阅读网址完全统一，按钮位于输入框右侧 */
+/* 拾卷：AI代理搜索与操作实况（六色极简设计系统） */
 .agent-search{margin-bottom:20px}
-.agent-search label{display:block;font-size:12px;font-weight:600;margin-bottom:8px}
+.agent-search label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#080F35}
 .agent-query-row{display:flex;gap:10px;align-items:center}
-.agent-query-row input{flex:1;min-width:0;border:1px solid #d8e2e9;background:#f8fafc;padding:10px 12px;border-radius:8px;color:var(--ink);font-size:12px;min-height:38px;box-sizing:border-box}
-.agent-query-row button{flex-shrink:0;white-space:nowrap;min-height:38px;padding:0 14px}
-.agent-query-row input:focus-visible,#activity-tabs button:focus-visible{outline:3px solid #60a7c6;outline-offset:3px}
-.agent-search .hint{color:var(--muted);font-size:11px;line-height:1.8;margin:8px 0 0}
+.agent-query-row input{flex:1;min-width:0;border:1px solid #C9C5FF;background:#FFFFFF;padding:10px 14px;border-radius:10px;color:#080F35;font-size:14px;min-height:42px;box-sizing:border-box;transition:all .2s}
+.agent-query-row button{
+  flex-shrink:0;
+  white-space:nowrap;
+  min-height:42px;
+  padding:0 20px;
+  border-radius:10px;
+  background:#0131CD;
+  border:1px solid #0131CD;
+  color:#FFFFFF;
+  font-size:14px;
+  font-weight:600;
+  box-shadow:0 2px 6px rgba(1, 49, 205, 0.18);
+  cursor:pointer;
+  transition:all .2s cubic-bezier(.2,.7,.2,1);
+}
+.agent-query-row button:hover:not(:disabled){
+  background:#080F35;
+  border-color:#080F35;
+  box-shadow:0 4px 12px rgba(8, 15, 53, 0.24);
+  transform:translateY(-1px);
+}
+.agent-query-row input:focus-visible,#activity-tabs button:focus-visible{outline:0;border-width:2px;border-color:#0131CD;box-shadow:0 0 0 3px rgba(201, 197, 255, 0.45)}
+.agent-search .hint{color:rgba(8, 15, 53, 0.58);font-size:13px;line-height:1.65;margin:8px 0 0}
 
 /* 浏览器操作实况与运行步骤样式 */
 #activity-tabs{flex-wrap:wrap}
-.agent-steps{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px}
-.agent-step{border-left:3px solid #9caeb9;padding:12px;background:#f6f9fc;border-radius:6px}
-.agent-step.complete{border-color:#059669}
-.agent-step.running{border-color:#315bff}
-.agent-step.failed{border-color:#d04d4d}
+.agent-steps{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.agent-step{border:1px solid #C9C5FF;border-left:3.5px solid #C9C5FF;padding:12px 14px;background:#E8EFFF;color:#080F35;border-radius:10px}
+.agent-step.complete{border-color:#080F35;border-left:4px solid #080F35;background:#B9FC01;color:#080F35}
+.agent-step.complete .agent-target{color:rgba(8, 15, 53, 0.72)}
+.agent-step.running{border-color:#0131CD;border-left:4px solid #0131CD;background:#0131CD;color:#FFFFFF}
+.agent-step.running .agent-target{color:rgba(255, 255, 255, 0.8)}
+.agent-step.failed{border-color:#080F35;border-left:4px solid #080F35;background:#080F35;color:#FFFFFF}
+.agent-step.failed .agent-target{color:rgba(255, 255, 255, 0.8)}
 .agent-step>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
-.agent-step p{font-size:13px;margin:7px 0;overflow-wrap:anywhere}
-.agent-step span{font-size:13px}
+.agent-step p{font-size:14px;line-height:1.55;margin:6px 0;overflow-wrap:anywhere}
+.agent-step span{font-size:13.5px}
 .agent-step meter{width:160px;max-width:100%}
-.agent-target{color:#526780}
-#agent-panel{min-width:0}
+.agent-target{color:rgba(8, 15, 53, 0.58)}
+.agent-panel{min-width:0}
 #agent-feedback{overflow-wrap:anywhere}
 .activity.panel{min-width:0}
 @media(min-width:1001px){#agent-panel:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;contain:size;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}}

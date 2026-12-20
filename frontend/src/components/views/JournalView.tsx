@@ -218,23 +218,45 @@ export const JournalView: React.FC = () => {
     showToast('已复制日记全文到剪贴板');
   };
 
-  // 一键直接新建日记（无需复杂属性弹窗，直接创建并激活就地编辑）
-  const handleDirectCreateEntry = useCallback(
-    (folderId: string | null = null) => {
-      const today = new Date().toISOString().slice(0, 10);
-      const created = addEntry({
-        title: `${today} 工作日记`,
-        content: '',
-        date: today,
-        folderId: folderId || null,
-        tags: [],
-      });
-      setIsReviewingDraft(false);
-      setActiveEntryId(created.id);
-      showToast('已创建新日记，点击标题即可直接编辑');
-    },
-    [addEntry, setActiveEntryId, showToast]
+  const [createEntryModal, setCreateEntryModal] = useState<{ folderId: string | null } | null>(null);
+  const [newEntryTitleInput, setNewEntryTitleInput] = useState('');
+
+  // 触发新建日记（弹窗手动输入唯一标题，不自动命名）
+  const handleDirectCreateEntry = useCallback((folderId: string | null = null) => {
+    setNewEntryTitleInput('');
+    setCreateEntryModal({ folderId: folderId || null });
+  }, []);
+
+  const newEntryTitleTrimmed = newEntryTitleInput.trim();
+  const isNewEntryTitleDuplicate = useMemo(
+    () => Boolean(newEntryTitleTrimmed && entries.some((e) => e.title.trim() === newEntryTitleTrimmed)),
+    [entries, newEntryTitleTrimmed]
   );
+
+  const handleConfirmCreateEntry = useCallback(() => {
+    if (!createEntryModal) return;
+    if (!newEntryTitleTrimmed) {
+      showToast('请输入文档标题');
+      return;
+    }
+    if (isNewEntryTitleDuplicate) {
+      showToast(`已存在名为《${newEntryTitleTrimmed}》的文档，名称不能重复`);
+      return;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const created = addEntry({
+      title: newEntryTitleTrimmed,
+      content: '',
+      date: today,
+      folderId: createEntryModal.folderId,
+      tags: [],
+    });
+    setCreateEntryModal(null);
+    setNewEntryTitleInput('');
+    setIsReviewingDraft(false);
+    setActiveEntryId(created.id);
+    showToast(`已创建新文档《${newEntryTitleTrimmed}》`);
+  }, [addEntry, createEntryModal, isNewEntryTitleDuplicate, newEntryTitleTrimmed, setActiveEntryId, showToast]);
 
   // 附件上传处理
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -271,7 +293,7 @@ export const JournalView: React.FC = () => {
     : null;
 
   return (
-    <div className="h-full bg-[#F7F8FA] flex flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] shadow-xs relative animate-in fade-in duration-300">
+    <div className="h-full bg-[#E8EFFF] flex flex-col overflow-hidden rounded-2xl border border-[#E8EFFF] shadow-xs relative animate-in fade-in duration-300">
       {/* 全局轻量 Toast 提示 */}
       {toastMessage && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-slate-900/90 text-white text-xs font-medium rounded-full shadow-lg backdrop-blur-sm flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
@@ -289,21 +311,21 @@ export const JournalView: React.FC = () => {
         >
           {/* AI 待审阅草稿浮层提示卡片 */}
           {isSidebarOpen && pendingDraft && pendingDraft.taskType === 'journal' && (
-            <div className="p-3 border-b border-indigo-100 bg-linear-to-r from-indigo-50/90 to-purple-50/60">
+            <div className="p-3 border-b border-[#C9C5FF] bg-linear-to-r from-[#E8EFFF]/90 to-[#C9C5FF]/60">
               <div
                 onClick={() => setIsReviewingDraft(true)}
                 className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
                   isReviewingDraft
-                    ? 'bg-white border-[#5146D8] shadow-xs ring-2 ring-[#5146D8]/15'
-                    : 'bg-white/80 border-indigo-200/60 hover:bg-white hover:border-[#5146D8]/50'
+                    ? 'bg-white border-[#0131CD] shadow-xs ring-2 ring-[#0131CD]/15'
+                    : 'bg-white/80 border-[#C9C5FF]/60 hover:bg-white hover:border-[#0131CD]/50'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 mb-1">
-                  <span className="text-[11px] font-semibold text-[#5146D8] flex items-center gap-1">
+                  <span className="text-[11px] font-semibold text-[#0131CD] flex items-center gap-1">
                     <Sparkles size={12} className="animate-pulse" />
                     <span>AI 待审阅草稿</span>
                   </span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-rose-50 text-rose-600 font-medium border border-rose-200 animate-pulse">
+                  <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-[#E8EFFF] text-[#080F35] font-medium border border-[#080F35] animate-pulse">
                     待确认
                   </span>
                 </div>
@@ -342,7 +364,7 @@ export const JournalView: React.FC = () => {
               itemNoun="篇日记"
               searchPlaceholder="搜索日记主题、正文或标签..."
               renderItemIcon={() => (
-                <div className="w-6 h-6 rounded-lg bg-indigo-50/70 border border-indigo-100 text-[#5146D8] flex items-center justify-center shrink-0">
+                <div className="w-6 h-6 rounded-lg bg-[#E8EFFF]/70 border border-[#C9C5FF] text-[#0131CD] flex items-center justify-center shrink-0">
                   <BookOpen size={13} />
                 </div>
               )}
@@ -355,12 +377,12 @@ export const JournalView: React.FC = () => {
         </div>
 
         {/* 右侧：深度查看与 CardBlockEditor 块编辑工作台 */}
-        <div className="flex-1 min-w-0 h-full overflow-y-auto p-4 md:p-6 scrollbar-refined">
+        <div className="flex-1 min-w-0 h-full overflow-y-auto p-1.5 md:p-3 scrollbar-refined">
           {/* A. 优先呈现：AI 生成草稿 · 待人工确认工作台 */}
           {isReviewingDraft && pendingDraft ? (
-            <div className="bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden divide-y divide-indigo-100 animate-in fade-in duration-200">
+            <div className="bg-white rounded-2xl border border-[#C9C5FF] shadow-sm overflow-hidden divide-y divide-[#C9C5FF] animate-in fade-in duration-200">
               {/* 顶部专属审阅横幅 */}
-              <div className="p-5 md:p-6 bg-gradient-to-r from-[#5146D8] via-indigo-700 to-[#4338CA] text-white">
+              <div className="p-5 md:p-6 bg-gradient-to-r from-[#0131CD] via-[#0131CD] to-[#0131CD] text-white">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
@@ -368,11 +390,11 @@ export const JournalView: React.FC = () => {
                         <Sparkles size={12} className="animate-spin" />
                         AI 智能生成草稿 · 待人工确认
                       </span>
-                      <span className="text-xs text-indigo-100">
+                      <span className="text-xs text-[#E8EFFF]">
                         匹配置信度: {pendingDraft.confidence}%
                       </span>
                     </div>
-                    <p className="text-xs text-indigo-100/90 max-w-2xl leading-relaxed">
+                    <p className="text-xs text-[#E8EFFF]/90 max-w-2xl leading-relaxed">
                       💡 AI 已根据您的自然语言输入自动构建了日记主题、核心复盘与排版格式。您可在下方直接微调正文与组件，确认无误后点击「确认入库」正式沉淀入库。
                     </p>
                   </div>
@@ -382,7 +404,7 @@ export const JournalView: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleConfirmDraftToLibrary}
-                      className="px-4 py-2 rounded-xl bg-white text-[#5146D8] hover:bg-indigo-50 font-semibold text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer hover:scale-102 active:scale-98"
+                      className="px-4 py-2 rounded-xl bg-white text-[#0131CD] hover:bg-[#E8EFFF] font-semibold text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer hover:scale-102 active:scale-98"
                     >
                       <Check size={14} strokeWidth={2.5} />
                       <span>✨ 确认入库（正式保存）</span>
@@ -403,7 +425,7 @@ export const JournalView: React.FC = () => {
               <div className="px-6 md:px-8 pt-5 md:pt-6 pb-2.5 space-y-3 bg-gradient-to-b from-slate-50/50 to-white">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs px-2.5 py-0.5 rounded-full border border-indigo-200 bg-indigo-50 text-[#5146D8] font-medium">
+                    <span className="text-xs px-2.5 py-0.5 rounded-full border border-[#C9C5FF] bg-[#E8EFFF] text-[#0131CD] font-medium">
                       {JOURNAL_CATEGORIES.find((c) => c.id === draftCategory)?.label || '工作复盘'}
                     </span>
                     <span className="text-xs text-slate-400">
@@ -426,7 +448,7 @@ export const JournalView: React.FC = () => {
                     value={draftTitle}
                     onChange={(e) => setDraftTitle(e.target.value)}
                     placeholder="日记标题..."
-                    className="w-full text-xl md:text-2xl font-bold text-stone-900 tracking-tight leading-snug bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#5146D8] outline-hidden px-1 py-0.5 transition-colors"
+                    className="w-full text-xl md:text-2xl font-bold text-stone-900 tracking-tight leading-snug bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#0131CD] outline-hidden px-1 py-0.5 transition-colors"
                   />
                 </div>
               </div>
@@ -445,7 +467,18 @@ export const JournalView: React.FC = () => {
           ) : activeEntry ? (
             <KnowledgeCardWorkspace
               title={activeEntry.title}
-              onUpdateTitle={(title) => updateEntry(activeEntry.id, { title, updatedAt: Date.now() })}
+              onUpdateTitle={(title) => {
+                const trimmed = title.trim();
+                if (!trimmed) return;
+                if (entries.some((e) => e.id !== activeEntry.id && e.title.trim() === trimmed)) {
+                  showToast(`已存在名为《${trimmed}》的文档，名称不能重复`);
+                  return;
+                }
+                updateEntry(activeEntry.id, { title, updatedAt: Date.now() });
+              }}
+              checkTitleDuplicate={(candidate) =>
+                entries.some((e) => e.id !== activeEntry.id && e.title.trim() === candidate.trim())
+              }
               titlePlaceholder="输入日记标题..."
               date={activeEntry.date}
               updatedAt={activeEntry.updatedAt || activeEntry.createdAt}
@@ -471,12 +504,12 @@ export const JournalView: React.FC = () => {
                     onClick={() => togglePin(activeEntry.id)}
                     className={`p-1.5 rounded-lg border transition-colors shadow-2xs cursor-pointer ${
                       activeEntry.isPinned
-                        ? 'border-amber-300 bg-amber-50 text-amber-700'
+                        ? 'border-[#C9C5FF] bg-[#C9C5FF] text-[#080F35]'
                         : 'border-stone-200 text-stone-600 hover:bg-stone-50'
                     }`}
                     title={activeEntry.isPinned ? '取消置顶' : '设为置顶'}
                   >
-                    <Pin size={14} className={activeEntry.isPinned ? 'fill-amber-500' : ''} />
+                    <Pin size={14} className={activeEntry.isPinned ? 'fill-[#0131CD]' : ''} />
                   </button>
                 </>
               }
@@ -536,6 +569,65 @@ export const JournalView: React.FC = () => {
         >
           <div className="p-2 flex items-center justify-center bg-black/5 rounded-xl">
             <img src={previewImage.url} alt={previewImage.title} className="max-h-[70vh] rounded-lg object-contain" />
+          </div>
+        </Modal>
+      )}
+
+      {/* 新建日记/文档：手动输入唯一标题弹窗 */}
+      {createEntryModal && (
+        <Modal
+          isOpen={true}
+          onClose={() => setCreateEntryModal(null)}
+          title="新建文档"
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                文档标题 <span className="text-[#080F35]">*</span>
+              </label>
+              <input
+                type="text"
+                value={newEntryTitleInput}
+                onChange={(e) => setNewEntryTitleInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    handleConfirmCreateEntry();
+                  }
+                }}
+                placeholder="请输入新文档标题（所有文档名称不可重复）..."
+                autoFocus
+                className={`w-full px-3 py-2 rounded-xl border text-sm text-slate-900 outline-none transition-all ${
+                  isNewEntryTitleDuplicate
+                    ? 'border-[#080F35] bg-[#E8EFFF]/40 focus:ring-2 focus:ring-[#080F35]'
+                    : 'border-slate-200 focus:border-[#0131CD] focus:ring-2 focus:ring-[#C9C5FF]'
+                }`}
+              />
+              {isNewEntryTitleDuplicate && (
+                <p className="mt-1.5 text-xs text-[#080F35] font-medium">
+                  ⚠️ 已存在名为《{newEntryTitleTrimmed}》的文档，请更换其他名称
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setCreateEntryModal(null)}
+                className="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmCreateEntry}
+                disabled={!newEntryTitleTrimmed || isNewEntryTitleDuplicate}
+                className="px-4 py-1.5 rounded-xl bg-[#080F35] hover:bg-[#080F35] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-xs cursor-pointer transition-all"
+              >
+                确认创建
+              </button>
+            </div>
           </div>
         </Modal>
       )}

@@ -72,7 +72,7 @@ render=function(){
   upstreamRender();
   const jobError=document.querySelector('#job-error');
   if(/Target (?:page|browser|context).*closed|has been closed/.test(jobError.textContent)){
-    jobError.textContent='上次抓取时阅读浏览器或页面已关闭，任务已停止。这是该任务的历史错误；请重新打开阅读浏览器后继续任务。';
+    jobError.textContent='上次抓取时浏览器或页面已关闭，任务已停止。这是该任务的历史错误；请点击授权登录后继续任务。';
   }
   deleteCurrent.disabled=!!current;
   deleteCurrent.title=current?'请先暂停，等待保存完成后删除':'';
@@ -99,9 +99,29 @@ qqUrlInput.value='https://book.qq.com/';
 qqUrlInput.defaultValue='https://book.qq.com/';
 qqUrlInput.placeholder='QQ阅读首页、书籍详情页、目录页或阅读页网址';
 document.querySelector('label[for="url"]').textContent='QQ阅读网址';
-qqUrlInput.nextElementSibling.textContent='可先打开QQ阅读首页选书，再粘贴具体书籍的详情页、目录页或阅读页网址，读取目录后加入队列。';
-document.querySelector('#selector').placeholder='默认自动识别QQ阅读正文，通常无需填写';
-document.querySelector('#selector').nextElementSibling.textContent='仅在QQ阅读正文识别异常时指定正文区域。';
+const qqUrlHint=qqUrlInput.nextElementSibling;
+if(qqUrlHint)qqUrlHint.textContent='可先打开QQ阅读首页选书，再粘贴具体书籍的详情页、目录页或阅读页网址，读取目录后加入队列。';
+
+// 缩短QQ阅读地址输入框，并在其后添加“打开浏览器”按钮
+const qqUrlRow=document.createElement('div');
+qqUrlRow.className='qq-url-row';
+qqUrlInput.before(qqUrlRow);
+const openBrowserBtn=document.createElement('button');
+openBrowserBtn.id='open-browser-btn';
+openBrowserBtn.type='button';
+openBrowserBtn.className='qq-open-browser-btn';
+openBrowserBtn.innerHTML='<span>打开浏览器</span> <span aria-hidden="true">↗</span>';
+openBrowserBtn.title='在阅读浏览器中打开当前网址';
+openBrowserBtn.onclick=()=>{
+  const btn=document.querySelector('#open-reader');
+  if(btn)btn.click();
+};
+qqUrlRow.append(qqUrlInput,openBrowserBtn);
+const selectorEl = document.querySelector('#selector');
+if (selectorEl && selectorEl.type !== 'hidden') {
+  selectorEl.placeholder = '默认自动识别QQ阅读正文，通常无需填写';
+  if (selectorEl.nextElementSibling) selectorEl.nextElementSibling.textContent = '仅在QQ阅读正文识别异常时指定正文区域。';
+}
 qqUrlInput.addEventListener('input',()=>qqUrlInput.setCustomValidity(''));
 function validateQqInput(event,requireBook){
   qqUrlInput.setCustomValidity('');
@@ -116,38 +136,177 @@ document.querySelector('#open-reader').addEventListener('click',event=>validateQ
 document.querySelector('#catalog').addEventListener('click',event=>validateQqInput(event,true),true);
 document.querySelector('#capture-form').addEventListener('submit',event=>validateQqInput(event,true),true);
 
-// Keep login feedback alongside both reader controls, independent of task notices.
-const authStatus=document.createElement('span');
-authStatus.id='reader-auth-status';authStatus.className='reader-auth-status';
-authStatus.setAttribute('role','status');authStatus.setAttribute('aria-live','polite');
-authStatus.textContent='授权状态：正在检测…';
-authStatus.title='仅检测 QQ 阅读登录态；具体章节的订阅与阅读权限以网站实际提示为准。';
-const readerControls=document.querySelector('#open-reader').parentElement;
-readerControls.classList.add('reader-controls');
-readerControls.append(authStatus);
+// 构建与万象归枢（图1）一致的高质感授权控制区
+const openReaderBtn = document.querySelector('#open-reader');
+const readerControls = openReaderBtn.parentElement;
+readerControls.className = 'reader-controls xhs-workspace-auth';
+
+// 1. 左侧细竖线
+const divider = document.createElement('div');
+divider.className = 'xhs-auth-divider';
+divider.setAttribute('aria-hidden', 'true');
+
+// 2. 授权状态文本标签容器
+const authStatus = document.createElement('span');
+authStatus.id = 'reader-auth-status';
+authStatus.className = 'reader-auth-status xhs-auth-label';
+authStatus.setAttribute('role', 'status');
+authStatus.setAttribute('aria-live', 'polite');
+authStatus.innerHTML = '授权状态：<strong class="auth-status-tag" id="reader-auth-tag">正在检测…</strong>';
+authStatus.title = '检测 QQ 阅读登录态；具体章节的订阅与阅读权限以网站实际提示为准。';
+
+// 3. 授权登录胶囊按钮 (对齐图1淡蓝紫背景高光胶囊)
+openReaderBtn.className = 'xhs-auth-login-pill';
+openReaderBtn.innerHTML = '<span>授权登录</span> <span class="pill-arrow">↗</span>';
+
+// 4. 重新检测按钮 (对齐图1白底圆角边框胶囊)
+const refreshBtn = document.createElement('button');
+refreshBtn.id = 'refresh-auth-btn';
+refreshBtn.type = 'button';
+refreshBtn.className = 'xhs-auth-refresh-pill';
+refreshBtn.innerHTML = `
+  <svg class="refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+    <path d="M3 3v5h5"/>
+    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+    <path d="M16 21h5v-5"/>
+  </svg>
+  <span>重新检测</span>
+`;
+
+// 重新组织 readerControls 内部顺序：[细竖线] [授权状态：状态标签] [授权登录 ↗] [重新检测]
+readerControls.replaceChildren(divider, authStatus, openReaderBtn, refreshBtn);
 document.querySelector('label[for="url"]').before(readerControls);
-const bookFields=document.querySelector('#capture-form .fields');
+
+// 优化左侧“添加书籍”工作台：修改标题、移除无意义的“来源”标签、将大段说明文字改为提示图标
+const sourcePanel = document.querySelector('.source.panel');
+if (sourcePanel) {
+  const sourceTitle = sourcePanel.querySelector('.panel-heading h2');
+  if (sourceTitle) sourceTitle.textContent = '添加书籍';
+  const sourceTag = sourcePanel.querySelector('.panel-heading > span');
+  if (sourceTag) sourceTag.hidden = true;
+
+  // 将平台选择与登录授权放入同一紧凑区域
+  const platformTabs = sourcePanel.querySelector('.tabs');
+  const onlinePanel = sourcePanel.querySelector('#online-panel');
+  if (platformTabs && onlinePanel) {
+    const platformAuthBox = document.createElement('div');
+    platformAuthBox.className = 'ps-platform-auth';
+    platformTabs.before(platformAuthBox);
+    platformAuthBox.append(platformTabs, readerControls);
+  }
+}
+
+// 将表单大段说明文字转为提示图标（ⓘ）
+const qqHint = document.querySelector('#capture-form > p.hint');
+const urlLabel = document.querySelector('label[for="url"]');
+if (qqHint && urlLabel) {
+  const tipBtn = document.createElement('button');
+  tipBtn.type = 'button';
+  tipBtn.className = 'ps-info-tip';
+  tipBtn.textContent = 'ⓘ';
+  tipBtn.title = qqHint.textContent.trim();
+  tipBtn.setAttribute('aria-label', '网址格式说明');
+  urlLabel.append(' ', tipBtn);
+  qqHint.hidden = true;
+}
+
+// 将右侧校验大段说明转为提示图标（ⓘ）
+const validationNote = document.querySelector('.validation-note');
+const activityHeading = document.querySelector('.activity.panel .panel-heading h2');
+if (validationNote && activityHeading) {
+  const valTip = document.createElement('button');
+  valTip.type = 'button';
+  valTip.className = 'ps-info-tip';
+  valTip.textContent = 'ⓘ';
+  valTip.title = validationNote.textContent.replace(/\s+/g, ' ').trim();
+  valTip.setAttribute('aria-label', '保存与校验说明');
+  activityHeading.append(' ', valTip);
+  validationNote.hidden = true;
+}
+
+// 为底部任务记录面板添加收起与展开控制
+const historyPanel = document.querySelector('.history.panel');
+const historyHeading = historyPanel?.querySelector('.panel-heading');
+const historyListEl = historyPanel?.querySelector('#history-list');
+if (historyPanel && historyHeading && historyListEl) {
+  const toggleBtn = document.createElement('button');
+  toggleBtn.type = 'button';
+  toggleBtn.id = 'history-toggle';
+  toggleBtn.className = 'button subtle ps-history-toggle';
+  toggleBtn.setAttribute('aria-expanded', 'true');
+  toggleBtn.textContent = '收起记录';
+  toggleBtn.onclick = () => {
+    const collapsed = !historyListEl.hidden;
+    historyListEl.hidden = collapsed;
+    toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+    toggleBtn.textContent = collapsed ? '展开记录' : '收起记录';
+    historyPanel.classList.toggle('is-collapsed', collapsed);
+  };
+  historyHeading.append(toggleBtn);
+}
+
+const bookFields = document.querySelector('#capture-form .fields');
 bookFields.classList.add('book-fields');
 bookFields.append(catalog);
-document.querySelector('#browser-status').hidden=true;
-let authPending=false;
-async function refreshReaderAuth(){
-  if(authPending||document.hidden)return;
-  authPending=true;
-  try{
-    const response=await fetch('/studio-app/api/reader-auth',{headers:{'x-studio-token':token},signal:AbortSignal.timeout(4000)});
-    if(!response.ok)throw new Error('检测失败');
-    const state=await response.json();
-    authStatus.textContent=state.message;authStatus.dataset.state=state.status;
-  }catch{authStatus.textContent='授权状态：检测暂不可用';authStatus.dataset.state='unknown';}
-  finally{authPending=false;}
+document.querySelector('#browser-status').hidden = true;
+
+let authPending = false;
+async function refreshReaderAuth() {
+  if (authPending || document.hidden) return;
+  authPending = true;
+  const tag = document.querySelector('#reader-auth-tag');
+  const svg = refreshBtn.querySelector('.refresh-icon');
+  if (svg) svg.classList.add('is-spinning');
+  try {
+    const response = await fetch('/studio-app/api/reader-auth', {
+      headers: { 'x-studio-token': token },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) throw new Error('检测失败');
+    const state = await response.json();
+    authStatus.dataset.state = state.status;
+    if (tag) {
+      tag.className = 'auth-status-tag';
+      if (state.status === 'logged-in') {
+        tag.classList.add('is-logged-in');
+        tag.textContent = '已登录';
+      } else if (state.status === 'logged-out' || state.status === 'closed') {
+        tag.classList.add('is-not-logged-in');
+        tag.textContent = '未登录';
+      } else if (state.status === 'checking') {
+        tag.classList.add('is-checking');
+        tag.textContent = '正在检测…';
+      } else {
+        tag.classList.add('is-unknown');
+        tag.textContent = '暂无法确认';
+      }
+    }
+  } catch {
+    authStatus.dataset.state = 'unknown';
+    if (tag) {
+      tag.className = 'auth-status-tag is-unknown';
+      tag.textContent = '检测暂不可用';
+    }
+  } finally {
+    authPending = false;
+    if (svg) setTimeout(() => svg.classList.remove('is-spinning'), 400);
+  }
 }
+refreshBtn.onclick = () => refreshReaderAuth();
 refreshReaderAuth();
-setInterval(refreshReaderAuth,5000);
-window.addEventListener('focus',refreshReaderAuth);
-document.addEventListener('visibilitychange',refreshReaderAuth);
-for(const button of [document.querySelector('#open-reader'),catalog]){
-  const click=button.onclick;
-  button.onclick=async function(event){try{return await click.call(this,event);}finally{await refreshReaderAuth();}};
+setInterval(refreshReaderAuth, 5000);
+window.addEventListener('focus', refreshReaderAuth);
+document.addEventListener('visibilitychange', refreshReaderAuth);
+
+for (const button of [openReaderBtn, catalog]) {
+  const click = button.onclick;
+  button.onclick = async function (event) {
+    try {
+      return await click.call(this, event);
+    } finally {
+      await refreshReaderAuth();
+    }
+  };
 }
 

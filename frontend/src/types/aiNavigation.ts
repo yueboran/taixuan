@@ -33,4 +33,11 @@ export interface AiToolItem {
   isHot?: boolean;
   isFeatured?: boolean;
   pricing: 'Free' | 'Freemium' | 'Commercial' | 'OpenSource';
+  views?: number;
+  stars?: number;
+  categoryBadge?: string;
+  docUrl?: string;
+  secondaryActionTitle?: string;
+  logoSvgKey?: string;
 }
+

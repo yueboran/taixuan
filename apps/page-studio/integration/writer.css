@@ -1,0 +1,527 @@
+/* 写作工作台顶栏控制区（复用阅读器顶栏视觉规范） */
+.ps-writer-controls {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#ps-writer-book {
+  flex: 0 1 210px;
+  min-width: 110px;
+  padding-inline-start: 8px;
+  border-color: transparent;
+  color: #080F35;
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#ps-writer-book:hover:not(:disabled) {
+  background: #E8EFFF;
+}
+
+#ps-writer-toc {
+  flex: 0 1 190px;
+  min-width: 100px;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+}
+
+.ps-writer-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #C9C5FF;
+  background: #FFFFFF;
+  color: #080F35;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.ps-writer-top-btn:hover:not(:disabled) {
+  background: #E8EFFF;
+  border-color: #0131CD;
+  color: #0131CD;
+}
+.ps-writer-top-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ps-writer-top-btn.is-primary {
+  background: #0131CD;
+  border-color: #0131CD;
+  color: #FFFFFF;
+}
+.ps-writer-top-btn.is-primary:hover:not(:disabled) {
+  background: #080F35;
+  border-color: #080F35;
+  color: #FFFFFF;
+}
+.ps-writer-top-btn.is-danger:hover:not(:disabled) {
+  background: #FEE2E2;
+  border-color: #EF4444;
+  color: #B91C1C;
+}
+
+.ps-writer-meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: rgba(8, 15, 53, 0.65);
+  white-space: nowrap;
+}
+
+.ps-writer-save-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: #E8EFFF;
+  color: #0131CD;
+  font-weight: 600;
+  font-size: 12px;
+}
+.ps-writer-save-badge.is-dirty {
+  background: #FEF3C7;
+  color: #92400E;
+}
+.ps-writer-save-badge.is-error {
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+
+.ps-writer-word-stat {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #080F35;
+}
+
+/* 写作主画布容器（与阅读器 .ps-reader-surface 保持一致） */
+.ps-writer-surface {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  background: #FFFFFF;
+  border: 1px solid #C9C5FF;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+body.ps-reader-fullscreen .ps-writer-surface {
+  border: 0;
+  border-radius: 0;
+}
+
+/* 左侧章节管理侧栏 */
+.ps-writer-sidebar {
+  width: 268px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #C9C5FF;
+  background: rgba(232, 239, 255, 0.38);
+  transition: width 0.2s ease;
+}
+.ps-writer-surface.is-sidebar-collapsed .ps-writer-sidebar {
+  display: none;
+}
+
+.ps-writer-sidebar-head {
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid #C9C5FF;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ps-writer-sidebar-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ps-writer-sidebar-title-row strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #080F35;
+}
+.ps-writer-sidebar-search {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #C9C5FF;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #080F35;
+  font-size: 12.5px;
+  box-sizing: border-box;
+}
+.ps-writer-sidebar-search:focus {
+  outline: 2px solid #0131CD;
+  outline-offset: 1px;
+}
+
+.ps-writer-chapter-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ps-writer-chapter-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.ps-writer-chapter-item:hover {
+  background: rgba(201, 197, 255, 0.3);
+}
+.ps-writer-chapter-item.is-active {
+  background: #0131CD;
+  color: #FFFFFF;
+}
+.ps-writer-chapter-main {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ps-writer-chapter-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-writer-chapter-sub {
+  font-size: 11.5px;
+  opacity: 0.68;
+  font-variant-numeric: tabular-nums;
+}
+.ps-writer-chapter-actions {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.ps-writer-chapter-item:hover .ps-writer-chapter-actions,
+.ps-writer-chapter-item.is-active .ps-writer-chapter-actions {
+  display: flex;
+}
+.ps-writer-ch-act {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0.78;
+}
+.ps-writer-ch-act:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  opacity: 1;
+}
+.ps-writer-chapter-item:not(.is-active) .ps-writer-ch-act:hover:not(:disabled) {
+  background: rgba(1, 49, 205, 0.12);
+  color: #0131CD;
+}
+.ps-writer-ch-act:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.ps-writer-sidebar-foot {
+  padding: 10px 12px;
+  border-top: 1px solid #C9C5FF;
+}
+.ps-writer-sidebar-foot .ps-writer-top-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* 中央沉浸式写作纸张区 */
+.ps-writer-editor-wrap {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--writer-bg, #FFFFFF);
+  color: var(--writer-ink, #080F35);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ps-writer-editor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(201, 197, 255, 0.45);
+  flex-shrink: 0;
+}
+.ps-writer-editor-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ps-writer-chapter-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(1, 49, 205, 0.08);
+  color: #0131CD;
+}
+.ps-writer-surface[data-theme="dark"] .ps-writer-chapter-badge {
+  background: rgba(201, 197, 255, 0.16);
+  color: #C9C5FF;
+}
+.ps-writer-surface[data-theme="dark"] .ps-writer-sidebar {
+  background: rgba(255, 255, 255, 0.04);
+  border-right-color: rgba(201, 197, 255, 0.2);
+}
+.ps-writer-surface[data-theme="dark"] .ps-writer-sidebar-head,
+.ps-writer-surface[data-theme="dark"] .ps-writer-sidebar-foot {
+  border-color: rgba(201, 197, 255, 0.2);
+}
+.ps-writer-surface[data-theme="dark"] .ps-writer-sidebar-title-row strong {
+  color: #FFFFFF;
+}
+.ps-writer-surface[data-theme="dark"] .ps-writer-chapter-item {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ps-writer-paper {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 36px 16px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.ps-writer-title-input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(201, 197, 255, 0.55);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 4px 0 12px;
+  margin-bottom: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+.ps-writer-title-input::placeholder {
+  color: inherit;
+  opacity: 0.35;
+}
+
+.ps-writer-textarea {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--writer-font-size, 17px);
+  line-height: var(--writer-line-height, 1.85);
+  resize: none;
+  outline: none;
+  padding: 0 4px 24px 0;
+  box-sizing: border-box;
+}
+.ps-writer-textarea::placeholder {
+  color: inherit;
+  opacity: 0.32;
+}
+
+.ps-writer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px;
+  border-top: 1px solid rgba(201, 197, 255, 0.45);
+  font-size: 12.5px;
+  flex-shrink: 0;
+}
+.ps-writer-footer-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 写作右侧悬浮工具栏（仅在写作视图显示，复用阅读器 Dock 样式） */
+body.ps-view-writer .ps-writer-dock {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.ps-writer-dock {
+  display: none;
+}
+.ps-writer-dock.is-open .ps-dock-actions {
+  display: flex;
+}
+.ps-writer-dock.is-open .ps-dock-toggle {
+  opacity: 1;
+}
+.ps-writer-dock.is-open .ps-dock-toggle svg {
+  transform: rotate(180deg);
+}
+
+/* 轻量模态框（新建作品 / 新建章节 / 重命名 / 删除确认） */
+.ps-writer-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(8, 15, 53, 0.38);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ps-writer-modal-backdrop[hidden] {
+  display: none;
+}
+.ps-writer-modal {
+  width: 100%;
+  max-width: 420px;
+  background: #FFFFFF;
+  border: 1px solid #C9C5FF;
+  border-radius: 16px;
+  box-shadow: 0 20px 48px rgba(8, 15, 53, 0.22);
+  padding: 20px;
+  color: #080F35;
+  box-sizing: border-box;
+}
+.ps-writer-modal h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.ps-writer-modal p {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: rgba(8, 15, 53, 0.72);
+  line-height: 1.5;
+}
+.ps-writer-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.ps-writer-modal-field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(8, 15, 53, 0.78);
+}
+.ps-writer-modal-field input,
+.ps-writer-modal-field textarea {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid #C9C5FF;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: #080F35;
+  font: inherit;
+  font-size: 13.5px;
+  box-sizing: border-box;
+}
+.ps-writer-modal-field input:focus,
+.ps-writer-modal-field textarea:focus {
+  outline: 2px solid #0131CD;
+  outline-offset: 1px;
+}
+.ps-writer-modal-error {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: #B91C1C;
+  font-weight: 600;
+}
+.ps-writer-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* 响应式适配 */
+@media (max-width: 960px) {
+  body.ps-view-writer .ps-workspace-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ps-writer-sidebar {
+    width: 220px;
+  }
+  .ps-writer-paper {
+    padding: 18px 20px 14px;
+  }
+}
+
+@media (max-width: 767px) {
+  body.ps-view-writer main {
+    padding: 8px;
+  }
+  .ps-writer-sidebar {
+    position: absolute;
+    left: 8px;
+    top: 64px;
+    bottom: 8px;
+    z-index: 50;
+    width: min(260px, 82vw);
+    border-radius: 12px;
+    border: 1px solid #C9C5FF;
+    background: #FFFFFF;
+    box-shadow: 0 12px 32px rgba(8, 15, 53, 0.16);
+  }
+  .ps-writer-paper {
+    padding: 14px 14px 10px;
+  }
+  .ps-writer-title-input {
+    font-size: 18px;
+  }
+  body.ps-view-writer .ps-writer-dock {
+    right: 6px;
+  }
+}

@@ -40,8 +40,8 @@ export const Tabs: React.FC<TabsProps> = ({
               sizeStyles[size]
             } ${
               isActive
-                ? 'bg-[#e3eeff] text-[#165dff] border-[#bfdbfe] font-semibold shadow-xs'
-                : 'bg-white text-[#475569] border-[#e2e8f0] hover:bg-[#f1f5f9] hover:text-[#0f172a]'
+                ? 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF] font-semibold shadow-xs'
+                : 'bg-white text-[#080F35]/72 border-[#C9C5FF] hover:bg-[#E8EFFF] hover:text-[#080F35]'
             }`}
           >
             {tab.icon && <span className="shrink-0">{tab.icon}</span>}

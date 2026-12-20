@@ -11,9 +11,13 @@
  * 6. AI 提炼核心原地自由编辑与多色调切换
  */
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   GripVertical,
+  GripHorizontal,
+  Move,
+  Pin,
+  PinOff,
   Plus,
   Trash2,
   ArrowUp,
@@ -45,7 +49,15 @@ import {
   Eraser,
   Globe,
   Link2,
+  IndentIncrease,
+  List,
+  ListOrdered,
+  Lock,
+  Unlock,
+  Sigma,
 } from 'lucide-react';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import type { JournalEntry } from '../../types/journal';
 import {
   type CardBlock,
@@ -61,38 +73,40 @@ import {
   extractAiReflectionFromBlocks,
   createDefaultTableData,
   stringifyTableContent,
+  parseUniversalTable,
 } from '../../types/cardBlock';
 import { TableBlockComponent } from './TableBlockComponent';
-import { useEditor, EditorContent } from '@tiptap/react';
-import { StarterKit } from '@tiptap/starter-kit';
-import { Underline } from '@tiptap/extension-underline';
-import { Highlight } from '@tiptap/extension-highlight';
-import { Color } from '@tiptap/extension-color';
-import { TextStyle } from '@tiptap/extension-text-style';
+import { uploadNoteImageFile } from '../../services/taixuanStorageService';
+import { useEditor, useEditorState, EditorContent } from '@tiptap/react';
+import { BODY_FONT_OPTIONS, createParagraphExtensions, normalizeParagraphContent } from './paragraphFormatting';
+import { UnifiedDocEditor } from './UnifiedDocEditor';
+import { useInternalDocLink, INTERNAL_DOC_LINK_PREFIX } from './docLinkContext';
+import { blocksToUnifiedHtml, unifiedHtmlToBlocks } from './unifiedDocAdapter';
+import { navigateToCrossReferenceTarget } from './crossReferenceExtension';
 
 // =========================================================================
 // 文本颜色与高亮标注预设常量与辅助函数
 // =========================================================================
 
 export const PRESET_TEXT_COLORS = [
-  { name: '默认深灰', value: '#334155' },
-  { name: '烈焰红', value: '#ef4444' },
-  { name: '活力橙', value: '#f97316' },
-  { name: '琥珀黄', value: '#d97706' },
-  { name: '翡翠绿', value: '#10b981' },
-  { name: '天空蓝', value: '#2563eb' },
-  { name: '罗兰紫', value: '#7c3aed' },
-  { name: '玫瑰粉', value: '#db2777' },
-  { name: '中性灰', value: '#64748b' },
+  { name: '默认深灰', value: 'rgba(8, 15, 53, 0.86)' },
+  { name: '烈焰红', value: '#080F35' },
+  { name: '活力橙', value: '#C9C5FF' },
+  { name: '琥珀黄', value: '#080F35' },
+  { name: '翡翠绿', value: '#B9FC01' },
+  { name: '天空蓝', value: '#0131CD' },
+  { name: '罗兰紫', value: '#0131CD' },
+  { name: '玫瑰粉', value: '#080F35' },
+  { name: '中性灰', value: 'rgba(8, 15, 53, 0.58)' },
 ];
 
 export const PRESET_HIGHLIGHT_COLORS = [
-  { name: '经典荧光黄', value: '#fef08a', textColor: '#1c1917' },
-  { name: '荧光浅绿', value: '#bbf7d0', textColor: '#14532d' },
-  { name: '冰川浅蓝', value: '#bfdbfe', textColor: '#1e3a8a' },
-  { name: '樱花淡粉', value: '#fce7f3', textColor: '#831843' },
-  { name: '薰衣草紫', value: '#e9d5ff', textColor: '#581c87' },
-  { name: '暖阳淡橙', value: '#fed7aa', textColor: '#7c2d12' },
+  { name: '经典荧光黄', value: '#C9C5FF', textColor: '#080F35' },
+  { name: '荧光浅绿', value: '#B9FC01', textColor: '#080F35' },
+  { name: '冰川浅蓝', value: '#C9C5FF', textColor: '#080F35' },
+  { name: '樱花淡粉', value: '#E8EFFF', textColor: '#080F35' },
+  { name: '薰衣草紫', value: '#C9C5FF', textColor: '#0131CD' },
+  { name: '暖阳淡橙', value: '#C9C5FF', textColor: '#080F35' },
 ];
 
 /**
@@ -101,10 +115,42 @@ export const PRESET_HIGHLIGHT_COLORS = [
 export function renderRichContentHtml(rawContent: string): string {
   if (!rawContent) return '';
 
+  let html = rawContent;
+
+  // 0. 解析内嵌在段落或列表内的数学公式节点 <div data-node-type="math-block" data-latex="..."></div>
+  html = html.replace(
+    /<div[^>]*data-node-type="math-block"[^>]*data-latex="([^"]*)"[^>]*>[\s\S]*?<\/div>/gi,
+    (_, rawLatex) => {
+      const decodedLatex = rawLatex.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+      try {
+        const katexHtml = katex.renderToString(decodedLatex || '', {
+          displayMode: true,
+          throwOnError: false,
+        });
+        return `<div class="my-3 py-3 px-4 rounded-xl bg-stone-50/70 border border-stone-200/60 text-center overflow-x-auto select-text"><div class="inline-block text-stone-900 leading-normal">${katexHtml}</div></div>`;
+      } catch (e: any) {
+        return `<div class="my-2 p-2 rounded bg-[#E8EFFF] text-[#080F35] font-mono text-xs">公式解析错误: ${decodedLatex}</div>`;
+      }
+    }
+  );
+
+  // 解析 Markdown/LaTeX 行间公式语法 $$ ... $$ 或 \[ ... \]
+  html = html.replace(/(?:\$\$|\\\[)([\s\S]+?)(?:\$\$|\\\])/g, (_, formula) => {
+    try {
+      const katexHtml = katex.renderToString(formula.trim(), {
+        displayMode: true,
+        throwOnError: false,
+      });
+      return `<div class="my-3 py-3 px-4 rounded-xl bg-stone-50/70 border border-stone-200/60 text-center overflow-x-auto select-text"><div class="inline-block text-stone-900 leading-normal">${katexHtml}</div></div>`;
+    } catch (_) {
+      return formula;
+    }
+  });
+
   // 1. Markdown 经典标注语法 ==高亮内容==
-  let html = rawContent.replace(
+  html = html.replace(
     /==([\s\S]+?)==/g,
-    '<mark style="background-color: #fef08a; color: #1c1917; padding: 1px 4px; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone;">$1</mark>'
+    '<mark style="background-color: #C9C5FF; color: #080F35; padding: 1px 4px; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone;">$1</mark>'
   );
 
   // 2. Markdown 加粗 **内容**
@@ -113,11 +159,17 @@ export function renderRichContentHtml(rawContent: string): string {
   // 3. 增强已有 mark 标签样式
   html = html.replace(
     /<mark(?![^>]*style)([^>]*)>/g,
-    '<mark$1 style="background-color: #fef08a; color: #1c1917; padding: 1px 4px; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone;">'
+    '<mark$1 style="background-color: #C9C5FF; color: #080F35; padding: 1px 4px; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone;">'
   );
 
-  // 4. 仅在纯文本时将换行转换为 <br />（已有 <p> 或 <div> 标签时保持原有排版）
-  if (!html.includes('<p>') && !html.includes('<div>')) {
+  // 4. 自动识别未包裹在 <a> 中的 http/https 纯文本 URL 并转换为专属智能超链接样式
+  html = html.replace(
+    /(https?:\/\/[^\s<>'"]+)/g,
+    '<a class="doc-smart-link" href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+  );
+
+  // 5. 仅在纯文本时将换行转换为 <br />（已有 <p> 或 <div> 标签时保持原有排版）
+  if (!/<(?:p|div|ol|ul|blockquote)(?:\s|>)/i.test(html)) {
     html = html.replace(/\n/g, '<br />');
   }
 
@@ -140,41 +192,30 @@ const InlineParagraphEditor: React.FC<{
   const [linkText, setLinkText] = useState('');
 
   // 初始化内容：兼容已有的 HTML 或纯文本换行
-  const initialContent = React.useMemo(() => {
-    let content = block.content || '';
-    if (!content) return '<p></p>';
-    if (!content.includes('<p>') && !content.includes('<div>')) {
-      content = content
-        .split('\n')
-        .map((line) => `<p>${line || '<br>'}</p>`)
-        .join('');
-    }
-    return content;
-  }, []);
+  const initialContent = React.useMemo(() => normalizeParagraphContent(block.content || ''), []);
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        heading: false,
-        bulletList: false,
-        orderedList: false,
-        codeBlock: false,
-      }),
-      Underline,
-      Highlight.configure({ multicolor: true }),
-      Color,
-      TextStyle,
-    ],
+    extensions: createParagraphExtensions(),
     content: initialContent,
     editorProps: {
       attributes: {
-        class: `tiptap-wysiwyg-content outline-hidden focus:outline-hidden min-h-[44px] font-serif leading-relaxed text-stone-800 ${getParagraphClass(block)}`,
+        class: `tiptap-wysiwyg-content outline-hidden focus:outline-hidden min-h-[44px] leading-relaxed text-stone-800 ${getParagraphClass(block)}`,
       },
     },
     onUpdate: ({ editor: e }) => {
       const html = e.getHTML();
       updateBlock(block.id, { content: html });
     },
+  });
+
+  const formatting = useEditorState({
+    editor,
+    selector: ({ editor: current }) => current ? {
+      fontFamily: current.getAttributes('textStyle').fontFamily || '',
+      indented: current.isActive('paragraph', { firstLineIndent: '2em' }),
+      numbered: current.isActive('orderedList'),
+      bulleted: current.isActive('bulletList'),
+    } : null,
   });
 
   // 改选区颜色（直接所见即所得）
@@ -214,7 +255,8 @@ const InlineParagraphEditor: React.FC<{
   // 清除选区格式
   const handleClear = () => {
     if (!editor) return;
-    editor.chain().focus().unsetAllMarks().unsetColor().unsetHighlight().run();
+    editor.chain().focus().unsetAllMarks().unsetColor().unsetHighlight()
+      .resetAttributes('paragraph', 'firstLineIndent').run();
   };
 
   // 打开插入链接对话框
@@ -241,7 +283,7 @@ const InlineParagraphEditor: React.FC<{
       .chain()
       .focus()
       .insertContent(
-        `<a href="${finalUrl}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-medium hover:text-indigo-800">${display}</a> `
+        `<a href="${finalUrl}" target="_blank" rel="noopener noreferrer" class="text-[#0131CD] underline font-medium hover:text-[#0131CD]">${display}</a> `
       )
       .run();
     setShowLinkDialog(false);
@@ -254,7 +296,56 @@ const InlineParagraphEditor: React.FC<{
   return (
     <div className="space-y-1.5 group/inline-wysiwyg">
       {/* 极简快捷格式工具条 */}
-      <div className="flex items-center flex-wrap gap-1 py-1 px-2 bg-stone-50/90 border border-stone-200/70 rounded-lg text-xs">
+      <div
+        className="paragraph-format-toolbar flex items-center flex-wrap gap-1 py-1 px-2 bg-stone-50/90 border border-stone-200/70 rounded-lg text-xs"
+        onMouseDown={(event) => {
+          if ((event.target as HTMLElement).closest('button')) event.preventDefault();
+        }}
+      >
+        <label className="inline-flex items-center gap-1 text-stone-600">
+          <Type size={14} aria-hidden="true" />
+          <select
+            aria-label="正文字体"
+            value={formatting?.fontFamily || ''}
+            onChange={(event) => {
+              const font = event.target.value;
+              if (font) editor.chain().focus().setFontFamily(font).run();
+              else editor.chain().focus().unsetFontFamily().run();
+            }}
+            className="rounded border border-stone-200 bg-white px-2 py-1 text-sm text-stone-700 cursor-pointer"
+          >
+            {BODY_FONT_OPTIONS.map(font => <option key={font.value} value={font.value}>{font.label}</option>)}
+          </select>
+        </label>
+        <button
+          type="button"
+          aria-pressed={!!formatting?.indented}
+          title="选中段落首行缩进两个汉字，再次点击取消"
+          onClick={() => editor.chain().focus().updateAttributes('paragraph', {
+            firstLineIndent: formatting?.indented ? null : '2em',
+          }).run()}
+          className="inline-flex items-center gap-1 rounded px-2 py-1 text-stone-600 hover:bg-stone-200/60 aria-pressed:bg-[#E8EFFF] aria-pressed:text-[#0131CD] cursor-pointer"
+        >
+          <IndentIncrease size={14} /><span>首行缩进</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={!!formatting?.bulleted}
+          title="项目符号列表（• 圆点列表），再次点击取消"
+          onClick={() => editor.chain().focus().toggleBulletList().run()}
+          className="inline-flex items-center gap-1 rounded px-2 py-1 text-stone-600 hover:bg-stone-200/60 aria-pressed:bg-[#E8EFFF] aria-pressed:text-[#0131CD] cursor-pointer"
+        >
+          <List size={14} /><span>列表</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={!!formatting?.numbered}
+          title="自动编号（1、2、3），再次点击取消"
+          onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          className="inline-flex items-center gap-1 rounded px-2 py-1 text-stone-600 hover:bg-stone-200/60 aria-pressed:bg-[#E8EFFF] aria-pressed:text-[#0131CD] cursor-pointer"
+        >
+          <ListOrdered size={14} /><span>编号</span>
+        </button>
         {/* 文字颜色 */}
         <div className="relative">
           <button
@@ -267,7 +358,7 @@ const InlineParagraphEditor: React.FC<{
             className="px-2 py-0.5 rounded flex items-center gap-1 font-medium transition-colors text-stone-600 hover:bg-stone-200/60 cursor-pointer"
             title="选中文本修改字体颜色"
           >
-            <Palette size={12} className="text-indigo-600" />
+            <Palette size={12} className="text-[#0131CD]" />
             <span>文字颜色</span>
           </button>
 
@@ -316,7 +407,7 @@ const InlineParagraphEditor: React.FC<{
             className="px-2 py-0.5 rounded flex items-center gap-1 font-medium transition-colors text-stone-600 hover:bg-stone-200/60 cursor-pointer"
             title="选中文本添加荧光笔标注"
           >
-            <Highlighter size={12} className="text-amber-500" />
+            <Highlighter size={12} className="text-[#0131CD]" />
             <span>文字标注</span>
           </button>
 
@@ -346,7 +437,7 @@ const InlineParagraphEditor: React.FC<{
               <button
                 type="button"
                 onClick={() => handleHighlightSelect('')}
-                className="w-full text-center py-1 text-[11px] text-stone-500 hover:text-rose-600 hover:bg-stone-100 rounded border-t border-stone-100 flex items-center justify-center gap-1 cursor-pointer"
+                className="w-full text-center py-1 text-[11px] text-stone-500 hover:text-[#080F35] hover:bg-stone-100 rounded border-t border-stone-100 flex items-center justify-center gap-1 cursor-pointer"
               >
                 <Eraser size={11} /> 擦除高亮标注
               </button>
@@ -360,7 +451,7 @@ const InlineParagraphEditor: React.FC<{
           onClick={handleBold}
           className={`p-1 rounded cursor-pointer ${
             editor.isActive('bold')
-              ? 'bg-stone-200 text-indigo-600 font-bold'
+              ? 'bg-stone-200 text-[#0131CD] font-bold'
               : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/60'
           }`}
           title="加粗 (Ctrl+B)"
@@ -373,7 +464,7 @@ const InlineParagraphEditor: React.FC<{
           onClick={handleUnderline}
           className={`p-1 rounded cursor-pointer ${
             editor.isActive('underline')
-              ? 'bg-stone-200 text-indigo-600'
+              ? 'bg-stone-200 text-[#0131CD]'
               : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/60'
           }`}
           title="下划线 (Ctrl+U)"
@@ -386,10 +477,10 @@ const InlineParagraphEditor: React.FC<{
           <button
             type="button"
             onClick={handleOpenLinkDialog}
-            className="px-1.5 py-0.5 rounded flex items-center gap-1 font-medium transition-colors text-stone-600 hover:text-blue-600 hover:bg-stone-200/60 cursor-pointer"
+            className="px-1.5 py-0.5 rounded flex items-center gap-1 font-medium transition-colors text-stone-600 hover:text-[#0131CD] hover:bg-stone-200/60 cursor-pointer"
             title="划选文字插入外部超链接"
           >
-            <Link2 size={12} className="text-blue-600" />
+            <Link2 size={12} className="text-[#0131CD]" />
             <span>插入链接</span>
           </button>
 
@@ -399,7 +490,7 @@ const InlineParagraphEditor: React.FC<{
               onClick={(e) => e.stopPropagation()}
             >
               <div className="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
-                <Link2 size={12} className="text-blue-600" />
+                <Link2 size={12} className="text-[#0131CD]" />
                 <span>插入外部超链接</span>
               </div>
               <div>
@@ -408,7 +499,7 @@ const InlineParagraphEditor: React.FC<{
                   value={linkText}
                   onChange={(e) => setLinkText(e.target.value)}
                   placeholder="链接显示文本（可选）..."
-                  className="w-full text-xs px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-400 outline-none"
+                  className="w-full text-xs px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#0131CD] outline-none"
                 />
               </div>
               <div>
@@ -417,7 +508,7 @@ const InlineParagraphEditor: React.FC<{
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
                   placeholder="https://example.com"
-                  className="w-full text-xs px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-400 outline-none font-mono text-indigo-600"
+                  className="w-full text-xs px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#0131CD] outline-none font-mono text-[#0131CD]"
                   autoFocus
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -438,7 +529,7 @@ const InlineParagraphEditor: React.FC<{
                 <button
                   type="button"
                   onClick={handleInsertLink}
-                  className="px-2.5 py-1 text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-2xs cursor-pointer"
+                  className="px-2.5 py-1 text-xs bg-[#0131CD] hover:bg-[#0131CD] text-white font-medium rounded-lg shadow-2xs cursor-pointer"
                 >
                   确认插入
                 </button>
@@ -450,7 +541,7 @@ const InlineParagraphEditor: React.FC<{
         <button
           type="button"
           onClick={handleClear}
-          className="p-1 text-stone-400 hover:text-rose-600 hover:bg-stone-200/60 rounded cursor-pointer"
+          className="p-1 text-stone-400 hover:text-[#080F35] hover:bg-stone-200/60 rounded cursor-pointer"
           title="清除所选文字格式"
         >
           <Eraser size={12} />
@@ -462,7 +553,7 @@ const InlineParagraphEditor: React.FC<{
       </div>
 
       {/* 原生所见即所得输入区：文字直接就地呈现排版与高亮，绝无代码，绝无多余预览框 */}
-      <div className="py-2 px-2.5 rounded-xl border border-transparent hover:border-stone-200 focus-within:border-indigo-300 focus-within:bg-indigo-50/10 transition-all bg-transparent">
+      <div className="py-2 px-2.5 rounded-xl border border-transparent hover:border-stone-200 focus-within:border-[#C9C5FF] focus-within:bg-[#E8EFFF]/10 transition-all bg-transparent">
         <EditorContent editor={editor} />
       </div>
     </div>
@@ -489,22 +580,41 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
   onFinishEdit,
   hideTitle = false,
 }) => {
+  const { onNavigateToDoc } = useInternalDocLink();
   const currentCard = (card || entry) as GenericCardEntity;
 
   // 编辑态开关（按需初始化）
   const [isEditing, setIsEditing] = useState(isEditingInitially);
+  const [activeBlockIdOnEnter, setActiveBlockIdOnEnter] = useState<string | null>(null);
   const [title, setTitle] = useState(currentCard?.title || '');
   const [blocks, setBlocks] = useState<CardBlock[]>(() => cardToBlocks(currentCard));
+
+  // 编辑器主容器引用（用于失焦/外部点击自动退出编辑态）
+  const editorContainerRef = useRef<HTMLDivElement>(null);
+  const isInitialMount = useRef(true);
 
   // 主标题字号等级 ('18' | '24' | '30'，默认 '24' 或读取已有设置)
   const [titleFontSize, setTitleFontSize] = useState<TitleFontSizeLevel>(() => {
     return currentCard?.titleFontSize || '24';
   });
 
-  // 全局基准正文字号等级 (16 / 18 / 20 / 22，默认 18px)
+  // 全局基准正文字号等级 (16 / 18 / 20 / 22，默认 16px)
   const [globalFontSize, setGlobalFontSize] = useState<FontSizeLevel>(() => {
-    return currentCard?.globalFontSize || '18';
+    return currentCard?.globalFontSize || '16';
   });
+
+  // 智能判定内容是否在视觉上实质为空（如数组为空、或者所有块均为无字空段落/空标签）
+  const isContentVisuallyEmpty = useMemo(() => {
+    if (!blocks || blocks.length === 0) return true;
+    return blocks.every((b) => {
+      if (b.type !== 'paragraph' && b.type !== 'heading') return false;
+      const stripped = (b.content || '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .trim();
+      return stripped === '';
+    });
+  }, [blocks]);
 
   // 辅助获取主标题字号样式 (支持 18px、24px、30px)
   const getTitleClass = useCallback((sizeLevel?: TitleFontSizeLevel) => {
@@ -514,11 +624,11 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
     return 'text-[24px] font-bold tracking-tight leading-snug';
   }, [titleFontSize]);
 
-  // 辅助获取正文段落及所有除标题外的非标题组件字号样式 (默认 18px)
+  // 辅助获取正文段落及所有除标题外的非标题组件字号样式 (默认 16px)
   const getParagraphClass = useCallback(
     (block?: CardBlock) => {
-      const fs = block?.meta?.fontSize || globalFontSize || '18';
-      return FONT_SIZE_CONFIG[fs]?.textClass || 'text-[18px] leading-relaxed';
+      const fs = block?.meta?.fontSize || globalFontSize || '16';
+      return FONT_SIZE_CONFIG[fs]?.textClass || 'text-[16px] leading-[1.75] text-[#080F35]/86';
     },
     [globalFontSize]
   );
@@ -538,16 +648,108 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
     return 'text-[18px] font-bold text-stone-800 leading-normal';
   }, []);
 
-  // 当前拖拽的块 ID 与放置目标
+  // 当前拖拽的块 ID、放置目标、以及仅通过左侧六点手柄激活拖拽的块 ID（防止拖动选取文字时误触发块拖拽）
   const [draggingBlockId, setDraggingBlockId] = useState<string | null>(null);
   const [dragOverBlockId, setDragOverBlockId] = useState<string | null>(null);
+  const [dragHandleActiveId, setDragHandleActiveId] = useState<string | null>(null);
 
-  // 插入组件选择菜单状态（包含插入目标位置索引）
+  // 全局松开鼠标时重置拖拽手柄激活态，确保文本划选永远不受干扰
+  useEffect(() => {
+    if (!dragHandleActiveId) return;
+    const resetHandle = () => setDragHandleActiveId(null);
+    window.addEventListener('mouseup', resetHandle);
+    return () => window.removeEventListener('mouseup', resetHandle);
+  }, [dragHandleActiveId]);
+
+  // 插入组件选择菜单状态（包含插入目标位置索引：-1 表示在首部插入，0~N-1 表示在该块之后插入）
   const [insertMenuIndex, setInsertMenuIndex] = useState<number | null>(null);
+
+  // 浮动插入菜单的拖拽位移状态 { x, y } (用户可拖拽自定义位置)
+  const [menuOffset, setMenuOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isDraggingMenu, setIsDraggingMenu] = useState(false);
+  const menuDragStartRef = useRef<{ startX: number; startY: number; initialOffsetX: number; initialOffsetY: number }>({
+    startX: 0,
+    startY: 0,
+    initialOffsetX: 0,
+    initialOffsetY: 0,
+  });
+
+  // 悬停在两块之间的分割指示线索状态
+  const [hoverDividerIndex, setHoverDividerIndex] = useState<number | null>(null);
+
+  // 拖动浮动菜单处理
+  const handleMenuDragMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingMenu(true);
+    menuDragStartRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      initialOffsetX: menuOffset.x,
+      initialOffsetY: menuOffset.y,
+    };
+  };
+
+  useEffect(() => {
+    if (!isDraggingMenu) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const deltaX = e.clientX - menuDragStartRef.current.startX;
+      const deltaY = e.clientY - menuDragStartRef.current.startY;
+      setMenuOffset({
+        x: menuDragStartRef.current.initialOffsetX + deltaX,
+        y: menuDragStartRef.current.initialOffsetY + deltaY,
+      });
+    };
+
+    const handleMouseUp = () => {
+      setIsDraggingMenu(false);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDraggingMenu]);
+
+  // 当从阅读态点击指定块进入编辑态时，精准平滑滚动定位到该块并激活，避免回到开头
+  useEffect(() => {
+    if (isEditing && activeBlockIdOnEnter) {
+      // 延迟一帧等待编辑态 DOM 树渲染完成
+      const timer = setTimeout(() => {
+        const targetElement = editorContainerRef.current?.querySelector(`[data-block-id="${activeBlockIdOnEnter}"]`) as HTMLElement | null;
+        if (targetElement) {
+          targetElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          // 若内部包含输入框或可编辑节点，自动将焦点置入该块
+          const focusable = targetElement.querySelector<HTMLElement>('input, textarea, [contenteditable="true"]');
+          if (focusable) {
+            focusable.focus();
+          }
+        }
+        setActiveBlockIdOnEnter(null);
+      }, 60);
+
+      return () => clearTimeout(timer);
+    }
+  }, [isEditing, activeBlockIdOnEnter]);
+
+  // 当切换插入目标位置时，如果未被用户手动拖动远离，则平滑跟随插入位置（清零微调偏移）
+  const handleOpenInsertMenuAt = (targetIdx: number) => {
+    setInsertMenuIndex((prev) => (prev === targetIdx ? null : targetIdx));
+    // 菜单重新展开在对应块下方时重置居中微调，实现自然的就近跟随
+    setMenuOffset({ x: 0, y: 0 });
+  };
 
   // 隐藏的本地图片上传输入框
   const fileInputRef = useRef<HTMLInputElement>(null);
   const insertTargetIndexRef = useRef<number>(0);
+  // 记录最近一次粘贴处理时间，防止多重事件/格式抖动导致的重复插入
+  const lastCardPasteTimeRef = useRef<number>(0);
+
+  // 模式切换开关：'unified' (纯单一大文档流模式，强烈推荐) | 'blocks' (兼容经典独立块模式)
+  const [editorMode, setEditorMode] = useState<'unified' | 'blocks'>('unified');
 
   // 当外部 card/entry 更新且未处于编辑态时同步状态
   useEffect(() => {
@@ -563,14 +765,14 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
     }
   }, [currentCard, isEditing]);
 
-  // 保存当前块编辑器修改
-  const handleSave = useCallback(() => {
+  // 构造当前的保存 Payload
+  const getSavePayload = useCallback(() => {
     const updatedContent = blocksToContent(blocks);
     const updatedAi = extractAiReflectionFromBlocks(blocks);
     const linkBlock = blocks.find((b) => b.type === 'link');
     const updatedSourceUrl = linkBlock ? linkBlock.content : currentCard?.sourceUrl;
 
-    // 提取图片块同步回 attachments（严格使用标准 'image' 类型，并保留原非图片附件）
+    // 提取图片块同步回 attachments
     const imageBlocks = blocks.filter((b) => b.type === 'image' && b.content);
     const existingNonImageAtts = (currentCard?.attachments || []).filter(
       (a: any) => a.type !== 'image' && !imageBlocks.some((b) => b.id === a.id)
@@ -590,7 +792,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
 
     const newAttachments = [...newImageAttachments, ...existingNonImageAtts];
 
-    const updatePayload: any = {
+    return {
       ...(hideTitle ? {} : { title, titleFontSize }),
       content: updatedContent,
       aiReflection: updatedAi,
@@ -600,13 +802,106 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
       blocks,
       globalFontSize,
     };
+  }, [blocks, title, titleFontSize, globalFontSize, currentCard?.sourceUrl, currentCard?.attachments, hideTitle]);
 
-    if (onUpdateCard) onUpdateCard(updatePayload);
-    if (onUpdateEntry) onUpdateEntry(updatePayload);
+  // 1. 随着编辑自动保存（实时防抖静默同步至数据源，并在组件卸载/切换前强制立即刷盘）
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    if (!isEditing) return;
 
+    const timer = setTimeout(() => {
+      const payload = getSavePayload();
+      if (onUpdateCard) onUpdateCard(payload);
+      if (onUpdateEntry) onUpdateEntry(payload);
+    }, 400);
+
+    return () => {
+      clearTimeout(timer);
+      // 卸载/切换卡片前强制立即刷盘，彻底杜绝防抖窗口期丢字
+      const payload = getSavePayload();
+      if (onUpdateCard) onUpdateCard(payload);
+      if (onUpdateEntry) onUpdateEntry(payload);
+    };
+  }, [blocks, title, titleFontSize, globalFontSize, isEditing, getSavePayload, onUpdateCard, onUpdateEntry]);
+
+  // 页面离开与刷新保护 (beforeunload)
+  useEffect(() => {
+    if (!isEditing) return;
+    const handleBeforeUnload = () => {
+      const payload = getSavePayload();
+      if (onUpdateCard) onUpdateCard(payload);
+      if (onUpdateEntry) onUpdateEntry(payload);
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [isEditing, getSavePayload, onUpdateCard, onUpdateEntry]);
+
+  // 快捷键保存 (Ctrl+S / Cmd+S)
+  useEffect(() => {
+    if (!isEditing) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        const payload = getSavePayload();
+        if (onUpdateCard) onUpdateCard(payload);
+        if (onUpdateEntry) onUpdateEntry(payload);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isEditing, getSavePayload, onUpdateCard, onUpdateEntry]);
+
+  // 保存并退出编辑模式
+  const handleSave = useCallback(() => {
+    const payload = getSavePayload();
+    if (onUpdateCard) onUpdateCard(payload);
+    if (onUpdateEntry) onUpdateEntry(payload);
     setIsEditing(false);
     if (onFinishEdit) onFinishEdit();
-  }, [blocks, title, titleFontSize, globalFontSize, currentCard?.sourceUrl, onUpdateCard, onUpdateEntry, onFinishEdit, hideTitle]);
+  }, [getSavePayload, onUpdateCard, onUpdateEntry, onFinishEdit]);
+
+  // 2. 点击编辑器外部区域自动退出编辑模式并保存
+  useEffect(() => {
+    if (!isEditing) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      // 如果点击的是编辑器主容器内部，不退出
+      if (editorContainerRef.current && editorContainerRef.current.contains(target)) {
+        return;
+      }
+
+      // 如果点击的是弹窗、全屏遮罩、下拉选择器等内部组件，不触发外部退出
+      if (
+        target.closest('.tiptap-modal') ||
+        target.closest('.color-picker-portal') ||
+        target.closest('.color-picker-dropdown') ||
+        target.closest('.block-insert-menu') ||
+        target.closest('[role="dialog"]') ||
+        target.closest('.modal-backdrop') ||
+        target.closest('.fixed.z-50')
+      ) {
+        return;
+      }
+
+      // 判定为点击编辑器外部：立即退出编辑模式并保存最新内容
+      handleSave();
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isEditing, handleSave]);
 
   // 一键调整主标题字号 (18px / 24px / 30px)
   const handleSetTitleFontSize = (size: TitleFontSizeLevel) => {
@@ -686,6 +981,21 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
   // 粘贴截图捕获图片块
   const handlePaste = (e: React.ClipboardEvent) => {
     if (!isEditing) return;
+
+    // 核心保护：若处于大文档流模式(unified)，正文所有粘贴(图片/表格/公式/文本)统一由内部的 UnifiedDocEditor 在当前光标处精确处理并管理
+    // 外部容器坚决不处理、不重复捕获，防止一次粘贴同时在编辑器与外部列表末尾生成双份重复图片！
+    if (editorMode === 'unified') {
+      return;
+    }
+
+    // 经典块模式下的防重防抖（400ms 内不重复处理相同的粘贴操作）
+    const now = Date.now();
+    if (now - lastCardPasteTimeRef.current < 400) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+
     const items = e.clipboardData?.items;
     if (!items) return;
 
@@ -693,18 +1003,20 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
       if (items[i].type.indexOf('image') !== -1) {
         const file = items[i].getAsFile();
         if (file) {
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            const base64Url = event.target?.result as string;
-            if (base64Url) {
-              insertBlockAt(blocks.length - 1, 'image', base64Url, {
+          lastCardPasteTimeRef.current = now;
+          e.preventDefault();
+          e.stopPropagation();
+          void uploadNoteImageFile(file).then((imageUrl) => {
+            if (imageUrl) {
+              insertBlockAt(blocks.length - 1, 'image', imageUrl, {
                 widthPercent: 100,
                 align: 'center',
                 fileName: `粘贴截图-${new Date().toLocaleTimeString()}.png`,
               });
             }
-          };
-          reader.readAsDataURL(file);
+          });
+          // 处理了第一项有效的图片文件后立即退出循环，避免剪贴板同时提供多种图片格式导致重复创建
+          break;
         }
       }
     }
@@ -720,25 +1032,27 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
     const files = e.target.files;
     if (files && files[0]) {
       const file = files[0];
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const base64Url = event.target?.result as string;
-        if (base64Url) {
-          insertBlockAt(insertTargetIndexRef.current, 'image', base64Url, {
+      const targetIdx = insertTargetIndexRef.current;
+      void uploadNoteImageFile(file).then((imageUrl) => {
+        if (imageUrl) {
+          insertBlockAt(targetIdx, 'image', imageUrl, {
             widthPercent: 100,
             align: 'center',
             fileName: file.name,
             fileSize: `${Math.round(file.size / 1024)} KB`,
           });
         }
-      };
-      reader.readAsDataURL(file);
+      });
       e.target.value = '';
     }
   };
 
-  // 拖拽排序逻辑 (HTML5 Drag & Drop)
+  // 拖拽排序逻辑 (HTML5 Drag & Drop — 仅在按住左侧六点手柄时激活，防止划选文字时误触发块拖拽)
   const handleDragStart = (e: React.DragEvent, id: string) => {
+    if (dragHandleActiveId !== id) {
+      e.preventDefault();
+      return;
+    }
     setDraggingBlockId(id);
     e.dataTransfer.effectAllowed = 'move';
   };
@@ -769,80 +1083,331 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
     setDragOverBlockId(null);
   };
 
+  // 渲染可拖动、就近跟随插入位置的组件挑选菜单
+  const renderInsertMenu = (targetIndex: number) => {
+    return (
+      <div
+        style={{
+          transform: `translate(${menuOffset.x}px, ${menuOffset.y}px)`,
+        }}
+        onClick={(e) => e.stopPropagation()}
+        className="block-insert-menu my-2 p-3 rounded-2xl bg-white border border-stone-200/90 shadow-2xl z-30 transition-shadow animate-in fade-in zoom-in-95"
+      >
+        {/* 顶部菜单手柄与位置提示行：支持鼠标按住拖动自由移动位置 */}
+        <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-100 select-none">
+          <div
+            onMouseDown={handleMenuDragMouseDown}
+            className="flex items-center gap-1.5 text-xs font-bold text-stone-700 cursor-move hover:text-[#0131CD] transition-colors"
+            title="按住鼠标拖动可自由改变插入菜单的位置"
+          >
+            <Move size={13} className="text-[#0131CD]" />
+            <span>插入组件菜单</span>
+            <span className="text-[10px] text-stone-400 font-normal">
+              (插入到 {targetIndex === -1 ? '文档开头' : `第 ${targetIndex + 1} 个组件后`} · 按住此处可自由拖动)
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {(menuOffset.x !== 0 || menuOffset.y !== 0) && (
+              <button
+                type="button"
+                onClick={() => setMenuOffset({ x: 0, y: 0 })}
+                className="text-[10px] text-stone-400 hover:text-stone-700 px-1.5 py-0.5 rounded hover:bg-stone-100 cursor-pointer"
+                title="复位至跟随就近位置"
+              >
+                重置位置
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setInsertMenuIndex(null)}
+              className="p-1 rounded-md text-stone-400 hover:text-stone-700 hover:bg-stone-100 cursor-pointer"
+              title="关闭菜单"
+            >
+              <X size={13} />
+            </button>
+          </div>
+        </div>
+
+        {/* 9 款组件网格列表 */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5">
+          <button
+            type="button"
+            onClick={() => insertBlockAt(targetIndex, 'paragraph', '新段落文本...')}
+            className="p-2 rounded-xl hover:bg-stone-50 border border-stone-100 flex items-center gap-1.5 text-xs text-stone-700 text-left transition-colors cursor-pointer"
+          >
+            <Type size={14} className="text-stone-500" />
+            <span>正文段落</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => insertBlockAt(targetIndex, 'heading', '二级标题')}
+            className="p-2 rounded-xl hover:bg-stone-50 border border-stone-100 flex items-center gap-1.5 text-xs text-stone-700 text-left transition-colors cursor-pointer"
+          >
+            <Heading2 size={14} className="text-stone-500" />
+            <span>小标题</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              insertBlockAt(
+                targetIndex,
+                'table',
+                stringifyTableContent(createDefaultTableData(3, 3))
+              )
+            }
+            className="p-2 rounded-xl hover:bg-[#E8EFFF] border border-[#C9C5FF]/70 bg-[#E8EFFF]/45 flex items-center gap-1.5 text-xs text-[#080F35] text-left transition-colors cursor-pointer"
+          >
+            <TableIcon size={14} className="text-[#0131CD]" />
+            <span className="font-semibold">表格</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              insertBlockAt(targetIndex, 'ai-insight', 'AI 总结洞察与复盘要点...', {
+                colorTheme: 'indigo',
+              })
+            }
+            className="p-2 rounded-xl hover:bg-[#E8EFFF] border border-[#C9C5FF]/70 flex items-center gap-1.5 text-xs text-[#080F35] text-left transition-colors cursor-pointer"
+          >
+            <Sparkles size={14} className="text-[#0131CD]" />
+            <span>摘要</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => triggerImageUpload(targetIndex)}
+            className="p-2 rounded-xl hover:bg-[#E8EFFF] border border-[#E8EFFF] flex items-center gap-1.5 text-xs text-[#080F35] text-left transition-colors cursor-pointer"
+          >
+            <ImageIcon size={14} className="text-[#0131CD]" />
+            <span>插入图片</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => insertBlockAt(targetIndex, 'code', 'print("Hello World")')}
+            className="p-2 rounded-xl hover:bg-[#E8EFFF] border border-[#E8EFFF] flex items-center gap-1.5 text-xs text-[#080F35] text-left transition-colors cursor-pointer"
+          >
+            <Code2 size={14} className="text-[#080F35]" />
+            <span>代码块</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => insertBlockAt(targetIndex, 'quote', '重要引言或备忘...')}
+            className="p-2 rounded-xl hover:bg-[#E8EFFF] border border-[#C9C5FF]/70 flex items-center gap-1.5 text-xs text-[#080F35] text-left transition-colors cursor-pointer"
+          >
+            <Quote size={14} className="text-[#0131CD]" />
+            <span>引用块</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => insertBlockAt(targetIndex, 'todo', '待完成事项...')}
+            className="p-2 rounded-xl hover:bg-[#E8EFFF] border border-[#E8EFFF] flex items-center gap-1.5 text-xs text-[#080F35] text-left transition-colors cursor-pointer"
+          >
+            <CheckSquare size={14} className="text-[#0131CD]" />
+            <span>待办事项</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              insertBlockAt(targetIndex, 'link', 'https://example.com', {
+                title: '外部参考来源',
+              })
+            }
+            className="p-2 rounded-xl hover:bg-[#E8EFFF] border border-[#C9C5FF] bg-[#E8EFFF]/40 flex items-center gap-1.5 text-xs text-[#0131CD] text-left transition-colors cursor-pointer"
+          >
+            <Globe size={14} className="text-[#0131CD]" />
+            <span className="font-semibold">外部链接卡片</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              insertBlockAt(
+                targetIndex,
+                'math',
+                '\\operatorname{Attention}(Q,K,V) = \\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d}}\\right)V',
+                {
+                  latex: '\\operatorname{Attention}(Q,K,V) = \\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d}}\\right)V',
+                }
+              )
+            }
+            className="p-2 rounded-xl hover:bg-[#E8EFFF] border border-[#C9C5FF] bg-[#E8EFFF]/40 flex items-center gap-1.5 text-xs text-[#0131CD] text-left transition-colors cursor-pointer"
+          >
+            <Sigma size={14} className="text-[#0131CD]" />
+            <span className="font-semibold">数学公式</span>
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   // =========================================================================
   // 1. 阅读态渲染 (Read Mode: 轻量极速高质感卡片 · 点击即进入原地编辑)
   // =========================================================================
   if (!isEditing) {
     return (
       <div
-        onClick={() => setIsEditing(true)}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest('a, button, input, select, textarea, [data-cross-ref-id]')) return;
+          setIsEditing(true);
+        }}
         onWheel={(e) => e.stopPropagation()}
-        className="space-y-3 cursor-pointer group/card select-text overscroll-contain"
-        title="点击卡片任意文字即可就地编辑"
+        className="space-y-3 cursor-pointer group/card select-text overscroll-contain flex-1 min-h-[360px] w-full flex flex-col"
+        title="点击卡片任意文字或空白即可就地编辑"
       >
-        {/* 顶部标题与全局字号调节器 */}
-        <div className={`flex items-center gap-2 ${hideTitle ? 'justify-end mb-1' : 'justify-between pb-1 border-b border-stone-100'}`}>
-          {!hideTitle && (
-            <h3 className={`${getTitleClass()} text-stone-900 group-hover/card:text-indigo-600 transition-colors flex items-center gap-2`}>
+        {/* 顶部标题与全局字号调节器：当 hideTitle 时由外层统一 Aa 入口管理，避免浮动打扰 */}
+        {!hideTitle && (
+          <div className="journal-read-toolbar flex items-center justify-between pb-1 border-b border-stone-100">
+            <h3 className={`${getTitleClass()} text-stone-900 group-hover/card:text-[#0131CD] transition-colors flex items-center gap-2`}>
               <span>{title}</span>
             </h3>
-          )}
 
-          <div className="flex items-center gap-2">
-            {/* 全局正文字号快捷调节 */}
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-0.5 bg-stone-100/90 rounded-lg p-0.5 text-xs shadow-2xs"
-            >
-              <span className="text-[11px] text-stone-400 px-1 font-mono flex items-center gap-0.5" title="调整正文字号">
-                <Type size={11} />
+            <div className="flex items-center gap-2">
+              {/* 全局正文字号快捷调节 */}
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center gap-0.5 bg-stone-100/90 rounded-lg p-0.5 text-xs shadow-2xs"
+              >
+                <span className="text-[11px] text-stone-400 px-1 font-mono flex items-center gap-0.5" title="调整正文字号">
+                  <Type size={11} />
+                </span>
+                {AVAILABLE_FONT_SIZES.map((size) => {
+                  const isCurrentSize =
+                    globalFontSize === size ||
+                    (size === '18' && (!globalFontSize || globalFontSize === 'sm' || globalFontSize === 'base'));
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => handleSetGlobalFontSize(size)}
+                      className={`px-1.5 py-0.5 rounded text-[11px] font-medium transition-all cursor-pointer ${
+                        isCurrentSize
+                          ? 'bg-white text-[#0131CD] shadow-2xs font-bold'
+                          : 'text-stone-500 hover:text-stone-800'
+                      }`}
+                      title={`整篇正文字号：${FONT_SIZE_CONFIG[size]?.label || size}`}
+                    >
+                      {FONT_SIZE_CONFIG[size]?.shortLabel || size}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="opacity-0 group-hover/card:opacity-100 text-[11px] font-medium text-[#0131CD] bg-[#E8EFFF] border border-[#C9C5FF]/60 px-2 py-0.5 rounded-full flex items-center gap-1 transition-opacity">
+                <Edit2 size={11} />
+                <span>点击就地编辑</span>
               </span>
-              {AVAILABLE_FONT_SIZES.map((size) => {
-                const isCurrentSize =
-                  globalFontSize === size ||
-                  (size === '18' && (!globalFontSize || globalFontSize === 'sm' || globalFontSize === 'base'));
-                return (
-                  <button
-                    key={size}
-                    type="button"
-                    onClick={() => handleSetGlobalFontSize(size)}
-                    className={`px-1.5 py-0.5 rounded text-[11px] font-medium transition-all cursor-pointer ${
-                      isCurrentSize
-                        ? 'bg-white text-indigo-700 shadow-2xs font-bold'
-                        : 'text-stone-500 hover:text-stone-800'
-                    }`}
-                    title={`整篇正文字号：${FONT_SIZE_CONFIG[size]?.label || size}`}
-                  >
-                    {FONT_SIZE_CONFIG[size]?.shortLabel || size}
-                  </button>
-                );
-              })}
             </div>
-
-            <span className="opacity-0 group-hover/card:opacity-100 text-[11px] font-medium text-indigo-500 bg-indigo-50 border border-indigo-200/60 px-2 py-0.5 rounded-full flex items-center gap-1 transition-opacity">
-              <Edit2 size={11} />
-              <span>点击就地编辑</span>
-            </span>
           </div>
-        </div>
+        )}
 
-        {/* 块列表只读渲染 */}
-        <div className="space-y-3">
-          {blocks.map((block) => {
+        {/* 块列表只读渲染：当实质无内容或空段落时，呈现高级轻盈空白指引面板 */}
+        {isContentVisuallyEmpty ? (
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              if (blocks.length === 0) {
+                const emptyId = `block-${Date.now()}`;
+                setBlocks([{ id: emptyId, type: 'paragraph', content: '' }]);
+                setActiveBlockIdOnEnter(emptyId);
+              } else {
+                setActiveBlockIdOnEnter(blocks[0].id);
+              }
+              setIsEditing(true);
+            }}
+            className="flex-1 min-h-[300px] flex flex-col items-center justify-center py-16 px-6 rounded-2xl border border-dashed border-slate-200/90 hover:border-[#0131CD]/50 bg-gradient-to-b from-slate-50/50 via-white to-slate-50/30 hover:bg-[#E8EFFF]/20 transition-all duration-200 cursor-pointer text-center group/empty select-none my-2"
+            title="点击开始输入正文文字"
+          >
+            <div className="w-11 h-11 rounded-xl bg-slate-100/90 group-hover/empty:bg-[#E8EFFF] text-slate-400 group-hover/empty:text-[#0131CD] group-hover/empty:scale-105 flex items-center justify-center mb-3.5 transition-all shadow-2xs border border-transparent group-hover/empty:border-[#C9C5FF]/60">
+              <Edit2 size={19} strokeWidth={2} />
+            </div>
+            <p className="notebook-empty-prompt-primary text-[15px] font-semibold text-[#080F35]/86 group-hover/empty:text-[#0131CD] transition-colors">
+              从这里开始记录、编辑和组织笔记内容…
+            </p>
+            <p className="notebook-empty-prompt-secondary text-[13px] text-[#080F35]/45 font-normal mt-1.5 max-w-sm">
+              点击开始输入正文文字，或通过快捷方式插入清单、表格与图片
+            </p>
+          </div>
+        ) : (
+          <div
+            className="space-y-3 flex-1 min-h-[220px]"
+            onClick={(e) => {
+              const target = (e.target as HTMLElement).closest('.doc-cross-ref, [data-cross-ref-id]');
+              if (target) {
+                const refId = target.getAttribute('data-cross-ref-id');
+                if (refId) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  navigateToCrossReferenceTarget(refId);
+                }
+              }
+            }}
+          >
+          {(() => {
+            let imgCount = 0;
+            let tblCount = 0;
+            let mathCount = 0;
+
+            return blocks.map((block) => {
+              let currentNumberLabel = '';
+              let currentNumberIndex = 0;
+              if (block.type === 'image') {
+                imgCount++;
+                currentNumberIndex = imgCount;
+                currentNumberLabel = `图 ${imgCount}`;
+              } else if (block.type === 'table') {
+                tblCount++;
+                currentNumberIndex = tblCount;
+                currentNumberLabel = `表 ${tblCount}`;
+              } else if (block.type === 'math') {
+                mathCount++;
+                currentNumberIndex = mathCount;
+                currentNumberLabel = `式 ${mathCount}`;
+              }
+
+              const handleBlockClick = (e: React.MouseEvent) => {
+                // 优先拦截内部文档引用链接，直接跳转到目标文档
+                const linkEl = (e.target as HTMLElement).closest('a, .doc-smart-link') as HTMLAnchorElement | null;
+                if (linkEl) {
+                  const href = linkEl.getAttribute('href') || '';
+                  if (href.startsWith(INTERNAL_DOC_LINK_PREFIX)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const targetId = href.slice(INTERNAL_DOC_LINK_PREFIX.length);
+                    if (targetId) onNavigateToDoc?.(targetId);
+                    return;
+                  }
+                }
+                e.stopPropagation();
+                setActiveBlockIdOnEnter(block.id);
+                setIsEditing(true);
+              };
+
             // 段落文本
             if (block.type === 'paragraph') {
               const customStyle: React.CSSProperties = {};
               if (block.meta?.textColor) customStyle.color = block.meta.textColor;
               if (block.meta?.highlightBg) customStyle.backgroundColor = block.meta.highlightBg;
 
+              const contentHtml = renderRichContentHtml(block.content);
+
               return (
                 <div
                   key={block.id}
+                  data-read-block-id={block.id}
+                  onClick={handleBlockClick}
                   style={customStyle}
-                  className={`${getParagraphClass(block)} ${
+                  className={`journal-rich-text ${getParagraphClass(block)} ${
                     block.meta?.highlightBg ? 'p-2.5 rounded-xl' : ''
-                  } text-stone-700 font-serif leading-relaxed`}
-                  dangerouslySetInnerHTML={{ __html: renderRichContentHtml(block.content) }}
+                  } text-stone-700 font-serif leading-relaxed hover:bg-stone-50/70 rounded-lg p-1 -m-1 transition-colors min-h-[1.5em]`}
+                  dangerouslySetInnerHTML={{ __html: contentHtml || '<br class="ProseMirror-trailingBreak">' }}
                 />
               );
             }
@@ -852,7 +1417,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
               const customStyle: React.CSSProperties = {};
               if (block.meta?.textColor) customStyle.color = block.meta.textColor;
               return (
-                <div key={block.id} className="pt-2">
+                <div key={block.id} data-read-block-id={block.id} onClick={handleBlockClick} className="pt-2 hover:bg-stone-50/70 rounded-lg p-1 -m-1 transition-colors">
                   <h4
                     style={customStyle}
                     className={`${getHeadingClass(block)} text-stone-900 tracking-tight`}
@@ -866,20 +1431,22 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
             if (block.type === 'ai-insight') {
               const theme = block.meta?.colorTheme || 'emerald';
               const themeStyles = {
-                emerald: 'bg-emerald-50/80 border-emerald-200/90 text-emerald-950',
-                sky: 'bg-sky-50/80 border-sky-200/90 text-sky-950',
-                indigo: 'bg-indigo-50/80 border-indigo-200/90 text-indigo-950',
-                amber: 'bg-amber-50/80 border-amber-200/90 text-amber-950',
-                purple: 'bg-purple-50/80 border-purple-200/90 text-purple-950',
+                emerald: 'bg-[#E8EFFF] border-[#080F35]/25/90 text-[#080F35]',
+                sky: 'bg-[#E8EFFF]/80 border-[#C9C5FF]/90 text-[#080F35]',
+                indigo: 'bg-[#E8EFFF]/80 border-[#C9C5FF]/90 text-[#080F35]',
+                amber: 'bg-[#C9C5FF]/80 border-[#C9C5FF]/90 text-[#080F35]',
+                purple: 'bg-[#C9C5FF]/80 border-[#C9C5FF]/90 text-[#080F35]',
               }[theme];
 
               return (
                 <div
                   key={block.id}
-                  className={`p-3.5 rounded-2xl border font-serif leading-relaxed ${themeStyles}`}
+                  data-read-block-id={block.id}
+                  onClick={handleBlockClick}
+                  className={`p-3.5 rounded-2xl border font-serif leading-relaxed hover:brightness-95 transition-all ${themeStyles}`}
                 >
-                  <span className="font-semibold flex items-center gap-1.5 mb-1.5 text-xs text-indigo-800">
-                    <Sparkles size={13} className="text-indigo-600" />
+                  <span className="font-semibold flex items-center gap-1.5 mb-1.5 text-xs text-[#0131CD]">
+                    <Sparkles size={13} className="text-[#0131CD]" />
                     {block.meta?.title || '摘要：'}
                   </span>
                   <p className={`whitespace-pre-line ${getParagraphClass(block)}`}>{block.content}</p>
@@ -887,45 +1454,87 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
               );
             }
 
-            // 图片/附件块
+            // 图片/附件块（只读展示态：零外边框、零灰底、自然透明呈现）
             if (block.type === 'image') {
-              const widthClass = {
-                100: 'w-full',
-                75: 'w-3/4 mx-auto',
-                50: 'w-1/2 mx-auto',
-              }[block.meta?.widthPercent || 100];
+              const alignClass = {
+                left: 'mr-auto ml-0 text-left',
+                center: 'mx-auto text-center',
+                right: 'ml-auto mr-0 text-right',
+              }[block.meta?.align as 'left' | 'center' | 'right'] || 'mx-auto text-center';
+
+              const widthStyle = block.meta?.width
+                ? String(block.meta.width)
+                : {
+                    100: '100%',
+                    75: '75%',
+                    50: '50%',
+                  }[block.meta?.widthPercent || 100] || '100%';
+
+              const heightStyle = block.meta?.height && block.meta.height !== 'auto'
+                ? String(block.meta.height)
+                : 'auto';
 
               return (
-                <div key={block.id} className="my-2 space-y-1">
-                  <div
-                    className={`${widthClass} rounded-2xl overflow-hidden border border-stone-200/80 shadow-xs bg-slate-900/5`}
-                  >
+                <div
+                  key={block.id}
+                  data-read-block-id={block.id}
+                  data-block-ref-id={block.id}
+                  onClick={handleBlockClick}
+                  className={`my-2 space-y-1 hover:opacity-95 transition-opacity ${alignClass}`}
+                >
+                  <div className="inline-block relative bg-transparent leading-none">
                     <img
                       src={block.content}
                       alt={block.meta?.caption || '图片'}
-                      className="w-full max-h-72 object-contain"
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        width: widthStyle,
+                        height: heightStyle,
+                        maxWidth: '100%',
+                        display: 'inline-block',
+                      }}
+                      className="rounded-lg object-contain bg-transparent block"
                     />
                   </div>
-                  {block.meta?.caption && (
-                    <p className="text-xs text-stone-400 text-center font-mono">
-                      {block.meta.caption}
-                    </p>
+                  {block.meta?.caption && block.meta.caption.trim() && (
+                    <div className="mt-1 text-center text-[15px] text-stone-700 font-serif select-text">
+                      <span className="px-1.5 py-0.5 rounded bg-[#E8EFFF] text-[#0131CD] font-bold text-xs font-sans mr-2">
+                        {currentNumberLabel}
+                      </span>
+                      <span className="font-medium text-stone-700">
+                        {block.meta.caption.trim()}
+                      </span>
+                    </div>
                   )}
                 </div>
               );
             }
 
-            // 代码块
+            // 代码块（只读态与编辑态视觉统一：高对比度亮色文字、无多余头部占高、悬停一键复制）
             if (block.type === 'code') {
               return (
                 <div
                   key={block.id}
-                  className="my-2 p-3 rounded-xl bg-slate-900 text-slate-100 font-mono overflow-x-auto"
+                  data-read-block-id={block.id}
+                  onClick={handleBlockClick}
+                  className="group/code relative my-3 px-4 py-3 rounded-xl bg-slate-900 !text-slate-100 font-mono text-sm overflow-x-auto hover:ring-2 hover:ring-[#0131CD]/50 transition-all shadow-2xs"
                 >
-                  <div className="flex justify-between text-slate-400 text-xs mb-1 border-b border-slate-800 pb-1">
-                    <span>{block.meta?.language || 'Code'}</span>
-                  </div>
-                  <pre className={`whitespace-pre ${getParagraphClass(block)}`}>{block.content}</pre>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigator.clipboard?.writeText(block.content || '');
+                    }}
+                    className="absolute right-2.5 top-2.5 opacity-0 group-hover/code:opacity-100 px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white text-[11px] font-sans flex items-center gap-1 border border-slate-700/80 transition-all cursor-pointer"
+                    title="复制代码"
+                  >
+                    <Copy size={11} />
+                    <span>复制</span>
+                  </button>
+                  <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-relaxed !text-slate-100 m-0">
+                    {block.content}
+                  </pre>
                 </div>
               );
             }
@@ -935,7 +1544,9 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
               return (
                 <blockquote
                   key={block.id}
-                  className={`pl-3 border-l-2 border-indigo-400 italic text-stone-600 my-1 font-serif ${getParagraphClass(block)}`}
+                  data-read-block-id={block.id}
+                  onClick={handleBlockClick}
+                  className={`pl-3 border-l-2 border-[#0131CD] italic text-stone-600 my-1 font-serif hover:bg-stone-50/70 p-1 rounded transition-colors ${getParagraphClass(block)}`}
                   dangerouslySetInnerHTML={{ __html: renderRichContentHtml(block.content) }}
                 />
               );
@@ -944,12 +1555,12 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
             // 待办清单
             if (block.type === 'todo') {
               return (
-                <div key={block.id} className={`flex items-center gap-2 text-stone-700 ${getParagraphClass(block)}`}>
+                <div key={block.id} data-read-block-id={block.id} onClick={handleBlockClick} className={`flex items-center gap-2 text-stone-700 hover:bg-stone-50/70 p-1 rounded transition-colors ${getParagraphClass(block)}`}>
                   <input
                     type="checkbox"
                     checked={block.meta?.checked || false}
                     readOnly
-                    className="w-4 h-4 rounded text-indigo-600"
+                    className="w-4 h-4 rounded text-[#0131CD]"
                   />
                   <span className={block.meta?.checked ? 'line-through text-stone-400' : ''}>
                     {block.content}
@@ -971,19 +1582,20 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
               } catch (_) {}
 
               return (
-                <div key={block.id} className="my-2" onClick={(e) => e.stopPropagation()}>
+                <div key={block.id} data-read-block-id={block.id} className="my-2" onClick={handleBlockClick}>
                   <a
                     href={finalUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100/90 border border-slate-200/90 transition-all group shadow-2xs hover:border-indigo-300"
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100/90 border border-slate-200/90 transition-all group shadow-2xs hover:border-[#C9C5FF]"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <div className="w-8 h-8 rounded-lg bg-[#E8EFFF] border border-[#C9C5FF] text-[#0131CD] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                         <Globe size={15} />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-800 truncate group-hover:text-indigo-600 transition-colors">
+                        <div className="text-xs font-semibold text-slate-800 truncate group-hover:text-[#0131CD] transition-colors">
                           {title}
                         </div>
                         <div className="text-[11px] text-slate-400 truncate font-mono mt-0.5">
@@ -991,7 +1603,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-indigo-600 shrink-0 font-medium px-2.5 py-1 rounded-lg bg-white border border-slate-200/80 group-hover:bg-indigo-50 group-hover:border-indigo-200 transition-colors shadow-2xs">
+                    <div className="flex items-center gap-1 text-xs text-[#0131CD] shrink-0 font-medium px-2.5 py-1 rounded-lg bg-white border border-slate-200/80 group-hover:bg-[#E8EFFF] group-hover:border-[#C9C5FF] transition-colors shadow-2xs">
                       <span>访问原文</span>
                       <ExternalLink size={12} />
                     </div>
@@ -1002,33 +1614,108 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
 
             // 数据表格
             if (block.type === 'table') {
+              const tableAlignClass =
+                block.meta?.align === 'left'
+                  ? 'justify-start'
+                  : block.meta?.align === 'right'
+                  ? 'justify-end'
+                  : 'justify-center';
+              const tableWidthStyle = block.meta?.width ? String(block.meta.width) : '100%';
+              const tableScale = block.meta?.scale;
+
               return (
-                <div key={block.id} onClick={(e) => e.stopPropagation()}>
-                  <TableBlockComponent
-                    content={block.content}
-                    isEditing={false}
-                    fontSizeClass={getParagraphClass(block)}
-                    onUpdateContent={(newContent) => updateBlock(block.id, { content: newContent })}
-                  />
+                <div
+                  key={block.id}
+                  data-read-block-id={block.id}
+                  data-block-ref-id={block.id}
+                  onClick={handleBlockClick}
+                  className={`w-full flex ${tableAlignClass}`}
+                >
+                  <div
+                    style={{
+                      width: tableWidthStyle,
+                      maxWidth: '100%',
+                      zoom: tableScale && tableScale !== 1 ? tableScale : undefined,
+                    }}
+                  >
+                    <TableBlockComponent
+                      content={block.content}
+                      isEditing={false}
+                      numberLabel={currentNumberLabel}
+                      caption={block.meta?.caption || ''}
+                      fontSizeClass={getParagraphClass(block)}
+                      onUpdateContent={(newContent) => updateBlock(block.id, { content: newContent })}
+                    />
+                  </div>
+                </div>
+              );
+            }
+
+            // 数学公式块 (LaTeX / KaTeX)
+            if (block.type === 'math') {
+              const latex = block.meta?.latex || block.content || '';
+              let mathHtml = '';
+              try {
+                mathHtml = katex.renderToString(latex || 'g = 1 + 2 + 3 + 4 = 10', {
+                  displayMode: true,
+                  throwOnError: false,
+                });
+              } catch (e: any) {
+                mathHtml = `<span class="text-[#080F35] font-mono text-xs">公式解析错误: ${latex}</span>`;
+              }
+
+              return (
+                <div
+                  key={block.id}
+                  data-read-block-id={block.id}
+                  data-block-ref-id={block.id}
+                  onClick={handleBlockClick}
+                  className="my-3 py-3 px-4 rounded-xl bg-stone-50/70 hover:bg-stone-100/80 border border-stone-200/60 hover:border-[#C9C5FF] transition-all select-text cursor-pointer group/math-read relative"
+                  title="点击编辑公式"
+                >
+                  <div className="relative flex items-center justify-center">
+                    <div
+                      className="inline-block text-stone-900 leading-normal overflow-x-auto max-w-[85%]"
+                      dangerouslySetInnerHTML={{ __html: mathHtml }}
+                    />
+                    <span className="absolute right-1 text-stone-400 font-serif text-sm font-semibold select-none">
+                      ({currentNumberIndex})
+                    </span>
+                  </div>
+                  <div className="mt-1.5 text-center text-[15px] text-stone-700 font-serif select-text">
+                    <span className="px-1.5 py-0.5 rounded bg-[#E8EFFF] text-[#0131CD] font-bold text-xs font-sans mr-2">
+                      {currentNumberLabel}
+                    </span>
+                    <span className="font-medium text-stone-700">
+                      {block.meta?.caption || '数学公式'}
+                    </span>
+                  </div>
+                  <div className="absolute top-2 right-2 opacity-0 group-hover/math-read:opacity-100 transition-opacity bg-white/90 border border-stone-200 rounded-md px-2 py-0.5 text-[10px] text-stone-500 font-medium shadow-2xs flex items-center gap-1">
+                    <Sigma size={11} className="text-[#0131CD]" />
+                    <span>LaTeX 公式</span>
+                  </div>
                 </div>
               );
             }
 
             return null;
-          })}
+          });
+        })()}
         </div>
-      </div>
-    );
-  }
+      )}
+    </div>
+  );
+}
 
   // =========================================================================
   // 2. 原地编辑态渲染 (Edit Mode: 块拖拽 · 实时WYSIWYG · 浮动工具栏)
   // =========================================================================
   return (
     <div
+      ref={editorContainerRef}
       onPaste={handlePaste}
       onWheel={(e) => e.stopPropagation()}
-      className="space-y-3 p-3 -m-1 rounded-2xl bg-white/95 border-2 border-indigo-500/80 shadow-lg transition-all animate-in fade-in overscroll-contain"
+      className="space-y-3 p-3 -m-1 rounded-2xl bg-white border-2 border-[#0131CD]/75 shadow-[0_12px_32px_rgba(8,15,53,0.12)] transition-all animate-in fade-in overscroll-contain"
     >
       {/* 隐藏的图片上传文件控件 */}
       <input
@@ -1040,16 +1727,48 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
       />
 
       {/* 顶部原地编辑工具栏 */}
-      <div className="flex items-center justify-between pb-2 border-b border-stone-200/80 gap-2 flex-wrap">
-        <div className="flex items-center gap-1.5 text-xs text-stone-500 font-medium">
+      <div className="flex items-center justify-between pb-2 border-b border-[#E8EFFF] gap-2 flex-wrap">
+        <div className="flex items-center gap-2 text-xs text-[#080F35]/70 font-medium">
           <span>文档内容块</span>
+          <span className="text-[11px] text-[#0131CD] bg-[#E8EFFF] px-2 py-0.5 rounded-full border border-[#C9C5FF] flex items-center gap-1 font-semibold">
+            <Check size={11} strokeWidth={2.5} />
+            <span>实时自动保存</span>
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
+          {/* 编辑模式切换：纯单一大文档流 (推荐) vs 经典块独立模式 */}
+          <div className="flex items-center gap-0.5 bg-[#E8EFFF] rounded-lg p-0.5 text-xs shadow-2xs mr-1">
+            <button
+              type="button"
+              onClick={() => setEditorMode('unified')}
+              className={`px-2 py-0.5 rounded text-[11px] font-medium transition-all cursor-pointer ${
+                editorMode === 'unified'
+                  ? 'bg-[#0131CD] text-white shadow-2xs font-bold'
+                  : 'text-[#080F35]/70 hover:text-[#0131CD]'
+              }`}
+              title="纯单一大文档流模式：整篇自然连续编辑，可在任意行中间随心嵌套插入表格和组件"
+            >
+              大文档流模式
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditorMode('blocks')}
+              className={`px-2 py-0.5 rounded text-[11px] font-medium transition-all cursor-pointer ${
+                editorMode === 'blocks'
+                  ? 'bg-[#0131CD] text-white shadow-2xs font-bold'
+                  : 'text-[#080F35]/70 hover:text-[#0131CD]'
+              }`}
+              title="块独立模式：每个组件带独立拖拽手柄"
+            >
+              块视图
+            </button>
+          </div>
+
           {/* 全局正文字号选择 (16 / 18 / 20 / 22，默认 18px) */}
-          <div className="flex items-center gap-0.5 bg-stone-100/90 rounded-lg p-0.5 text-xs shadow-2xs">
-            <span className="text-[11px] text-stone-500 px-1.5 font-medium flex items-center gap-0.5" title="全局基准正文字号">
-              <Type size={11} /> 正文字号:
+          <div className="flex items-center gap-0.5 bg-[#E8EFFF] rounded-lg p-0.5 text-xs shadow-2xs">
+            <span className="text-[11px] text-[#080F35]/70 px-1.5 font-medium flex items-center gap-0.5" title="全局基准正文字号">
+              <Type size={11} className="text-[#0131CD]" /> 正文字号:
             </span>
             {AVAILABLE_FONT_SIZES.map((size) => {
               const isCurrentSize =
@@ -1062,8 +1781,8 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                   onClick={() => handleSetGlobalFontSize(size)}
                   className={`px-1.5 py-0.5 rounded text-[11px] font-medium transition-all cursor-pointer ${
                     isCurrentSize
-                      ? 'bg-white text-indigo-700 shadow-2xs font-bold'
-                      : 'text-stone-500 hover:text-stone-800'
+                      ? 'bg-[#0131CD] text-white shadow-2xs font-bold'
+                      : 'text-[#080F35]/70 hover:text-[#0131CD]'
                   }`}
                   title={`设置全局正文字号为 ${FONT_SIZE_CONFIG[size]?.label || size}`}
                 >
@@ -1077,16 +1796,17 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
             <button
               type="button"
               onClick={handleSave}
-              className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#0131CD] to-[#080F35] hover:from-[#0131CD] hover:to-[#080F35] text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition-all cursor-pointer"
+              title="完成编辑并退出"
             >
-              <Check size={12} />
+              <Check size={12} className="text-[#B9FC01]" strokeWidth={2.5} />
               <span>完成保存</span>
             </button>
             <button
               type="button"
-              onClick={() => setIsEditing(false)}
-              className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
-              title="退出编辑"
+              onClick={handleSave}
+              className="p-1 rounded-lg text-[#080F35]/45 hover:text-[#0131CD] hover:bg-[#E8EFFF] transition-colors cursor-pointer"
+              title="退出编辑模式"
             >
               <X size={14} />
             </button>
@@ -1096,13 +1816,13 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
 
       {/* 标题原生就地编辑（支持自由调整大小：18px / 24px / 30px，当 hideTitle 时隐藏） */}
       {!hideTitle && (
-        <div className="group/title relative space-y-1 bg-stone-50/60 hover:bg-stone-50/90 focus-within:bg-white p-2.5 rounded-xl border border-stone-200/70 focus-within:border-indigo-400 transition-all">
+        <div className="group/title relative space-y-1 bg-[#E8EFFF]/40 hover:bg-[#E8EFFF]/65 focus-within:bg-white p-2.5 rounded-xl border border-[#E8EFFF] focus-within:border-[#0131CD] transition-all">
           <div className="flex items-center justify-between gap-2 px-0.5">
-            <span className="text-[11px] font-semibold text-stone-500 flex items-center gap-1">
-              <Type size={11} className="text-indigo-600" />
+            <span className="text-[11px] font-semibold text-[#080F35]/70 flex items-center gap-1">
+              <Type size={11} className="text-[#0131CD]" />
               主标题字号:
             </span>
-            <div className="flex items-center gap-0.5 bg-stone-100/90 rounded-lg p-0.5 text-xs shadow-2xs">
+            <div className="flex items-center gap-0.5 bg-[#E8EFFF] rounded-lg p-0.5 text-xs shadow-2xs">
               {(['18', '24', '30'] as const).map((sz) => (
                 <button
                   key={sz}
@@ -1110,7 +1830,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                   onClick={() => handleSetTitleFontSize(sz)}
                   className={`px-2 py-0.5 rounded text-[11px] font-medium transition-all cursor-pointer ${
                     titleFontSize === sz
-                      ? 'bg-white text-indigo-700 shadow-2xs font-bold'
+                      ? 'bg-white text-[#0131CD] shadow-2xs font-bold'
                       : 'text-stone-500 hover:text-stone-800'
                   }`}
                   title={`主标题字号：${sz}px (${sz === '30' ? 'H1 (30px)' : sz === '24' ? 'H2 (24px)' : 'H3 (18px)'})`}
@@ -1130,44 +1850,95 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
         </div>
       )}
 
-      {/* 块列表渲染 (带拖拽手柄与就地修改) */}
-      <div className="space-y-2">
+      {/* 编辑主体区：根据 editorMode 渲染纯单一大文档流或经典块视图 */}
+      {editorMode === 'unified' ? (
+        <UnifiedDocEditor
+          key={card.id ? `unified-${card.id}` : 'unified-doc'}
+          initialHtml={blocksToUnifiedHtml(blocks)}
+          fontSizeClass={FONT_SIZE_CONFIG[globalFontSize]?.textClass || 'text-[18px] leading-relaxed'}
+          onUpdateHtml={(html) => {
+            const parsed = unifiedHtmlToBlocks(html);
+            if (parsed.blocks.length > 0) {
+              setBlocks(parsed.blocks);
+            }
+          }}
+        />
+      ) : (
+        <>
+          {/* 块列表渲染 (带拖拽手柄与两块之间极速插入触发) */}
+          <div className="space-y-1 relative">
+        {/* 顶部首行插入触发线（当需要在首部第一块前插入组件时） */}
+        <div
+          onMouseEnter={() => setHoverDividerIndex(-1)}
+          onMouseLeave={() => setHoverDividerIndex((prev) => (prev === -1 ? null : prev))}
+          className="relative py-1 group/divider -mt-1 cursor-pointer"
+        >
+          <div
+            className={`h-0.5 w-full rounded transition-all duration-150 flex items-center justify-center ${
+              hoverDividerIndex === -1 || insertMenuIndex === -1
+                ? 'bg-[#0131CD] shadow-xs'
+                : 'bg-transparent group-hover/divider:bg-[#C9C5FF]/60'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => handleOpenInsertMenuAt(-1)}
+              className={`px-2.5 py-0.5 rounded-full bg-white border border-[#C9C5FF] text-[#0131CD] shadow-md hover:bg-[#E8EFFF] hover:scale-105 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-all ${
+                hoverDividerIndex === -1 || insertMenuIndex === -1
+                  ? 'opacity-100 scale-100'
+                  : 'opacity-0 scale-90 group-hover/divider:opacity-100 group-hover/divider:scale-100'
+              }`}
+            >
+              <Plus size={12} className="text-[#0131CD]" />
+              <span>在此处插入组件</span>
+            </button>
+          </div>
+
+          {/* 首行快捷插入菜单（跟随在此处展开） */}
+          {insertMenuIndex === -1 && renderInsertMenu(-1)}
+        </div>
+
         {blocks.map((block, index) => {
           const isDragging = draggingBlockId === block.id;
           const isOver = dragOverBlockId === block.id;
 
           return (
-            <div
-              key={block.id}
-              draggable
-              onDragStart={(e) => handleDragStart(e, block.id)}
-              onDragOver={(e) => handleDragOver(e, block.id)}
-              onDrop={(e) => handleDrop(e, block.id)}
-              onDragEnd={() => {
-                setDraggingBlockId(null);
-                setDragOverBlockId(null);
-              }}
-              className={`group/block relative pl-7 pr-2 py-1 rounded-xl transition-all border ${
-                isDragging
-                  ? 'opacity-30 border-dashed border-indigo-400'
-                  : isOver
-                  ? 'border-indigo-500 bg-indigo-50/40'
-                  : 'border-transparent hover:border-stone-200/70 hover:bg-stone-50/50'
-              }`}
-            >
-              {/* 左侧悬浮六点手柄 (⠿) 与添加按钮 */}
+            <React.Fragment key={block.id}>
+              <div
+                draggable={dragHandleActiveId === block.id}
+                onDragStart={(e) => handleDragStart(e, block.id)}
+                onDragOver={(e) => handleDragOver(e, block.id)}
+                onDrop={(e) => handleDrop(e, block.id)}
+                onDragEnd={() => {
+                  setDraggingBlockId(null);
+                  setDragOverBlockId(null);
+                  setDragHandleActiveId(null);
+                }}
+                data-block-id={block.id}
+                data-block-type={block.type}
+                className={`group/block relative pl-7 pr-2 py-1 rounded-xl transition-all border ${
+                  isDragging
+                    ? 'opacity-30 border-dashed border-[#0131CD]'
+                    : isOver
+                    ? 'border-[#0131CD] bg-[#E8EFFF]/40'
+                    : 'border-transparent hover:border-stone-200/70 hover:bg-stone-50/50'
+                }`}
+              >
+              {/* 左侧悬浮六点手柄 (⠿) — 仅按住此手柄才激活块级拖拽，确保内部文字可自由拖动选取 */}
               <div className="absolute left-0 top-2 flex items-center gap-0.5 opacity-30 group-hover/block:opacity-100 transition-opacity">
                 {/* 六点抓手 */}
                 <div
-                  className="cursor-grab active:cursor-grabbing p-0.5 text-stone-400 hover:text-indigo-600 rounded"
-                  title="按住拖拽以重新排序此块"
+                  onMouseDown={() => setDragHandleActiveId(block.id)}
+                  onMouseUp={() => setDragHandleActiveId(null)}
+                  className="cursor-grab active:cursor-grabbing p-0.5 text-stone-400 hover:text-[#0131CD] rounded select-none"
+                  title="按住此六点手柄拖拽以重新排序此块"
                 >
                   <GripVertical size={14} />
                 </div>
               </div>
 
               {/* 块右上角微型操作栏（字号调整、上移、下移、删除） */}
-              <div className="absolute right-1 top-1 flex items-center gap-1 opacity-0 group-hover/block:opacity-100 transition-opacity bg-white/95 backdrop-blur-md px-1.5 py-0.5 rounded-lg border border-stone-200 shadow-2xs z-10">
+              <div className="block-component-actions absolute right-1 top-1 flex items-center gap-1 opacity-0 group-hover/block:opacity-100 transition-opacity bg-white/95 backdrop-blur-md px-1.5 py-0.5 rounded-lg border border-stone-200 shadow-2xs z-10">
                 {/* 标题层级 H1 (30px) / H2 (24px) / H3 (18px) 快速切换 */}
                 {block.type === 'heading' && (
                   <div className="flex items-center gap-0.5 bg-stone-100 rounded p-0.5 mr-1 text-[10px]">
@@ -1181,7 +1952,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                           onClick={() => updateBlock(block.id, { meta: { ...block.meta, level: lvl } })}
                           className={`px-1.5 py-0.2 rounded font-mono font-bold transition-colors cursor-pointer ${
                             (block.meta?.level || 2) === lvl
-                              ? 'bg-white text-indigo-600 shadow-2xs'
+                              ? 'bg-white text-[#0131CD] shadow-2xs'
                               : 'text-stone-400 hover:text-stone-700'
                           }`}
                           title={`切换为 ${lvlTitle}`}
@@ -1207,7 +1978,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                           onClick={() => updateBlock(block.id, { meta: { ...block.meta, fontSize: fs } })}
                           className={`px-1.5 py-0.2 rounded font-mono transition-colors cursor-pointer ${
                             isSelected
-                              ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                              ? 'bg-white text-[#0131CD] font-bold shadow-2xs'
                               : 'text-stone-400 hover:text-stone-700'
                           }`}
                           title={`当前段落字号：${FONT_SIZE_CONFIG[fs]?.label || fs}`}
@@ -1217,6 +1988,33 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                       );
                     })}
                   </div>
+                )}
+
+                {/* 段落或代码块一键转换为智能表格组件 */}
+                {(block.type === 'paragraph' || block.type === 'code') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // 将 HTML 段落标签还原为换行文本后再交由全格式表格解析器识别
+                      const plainFromBlock = block.content
+                        .replace(/<\/p>\s*<p[^>]*>/gi, '\n')
+                        .replace(/<br\s*\/?>/gi, '\n')
+                        .replace(/<[^>]+>/g, '');
+                      const parsed = parseUniversalTable(
+                        plainFromBlock,
+                        /<table[\s>]/i.test(block.content) ? block.content : undefined
+                      );
+                      updateBlock(block.id, {
+                        type: 'table',
+                        content: stringifyTableContent(parsed.data),
+                      });
+                    }}
+                    className="px-1.5 py-0.5 rounded bg-[#B9FC01] hover:bg-[#B9FC01] text-[#080F35] border border-[#C9C5FF]/80 text-[10px] font-medium flex items-center gap-0.5 transition-colors cursor-pointer mr-0.5"
+                    title="将此段文本（Markdown / JSON / CSV / 空格对齐表）一键转换为结构化表格组件"
+                  >
+                    <TableIcon size={10} />
+                    <span>转表格</span>
+                  </button>
                 )}
 
                 <button
@@ -1248,7 +2046,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                 <button
                   type="button"
                   onClick={() => deleteBlock(block.id)}
-                  className="p-0.5 text-rose-400 hover:text-rose-600 cursor-pointer"
+                  className="p-0.5 text-[#080F35] hover:text-[#080F35] cursor-pointer"
                   title="删除此块"
                 >
                   <Trash2 size={11} />
@@ -1278,10 +2076,10 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
 
               {/* 3. 摘要块就地编辑 */}
               {block.type === 'ai-insight' && (
-                <div className="p-3.5 rounded-lg bg-indigo-50/60 border border-indigo-100/90 leading-relaxed">
+                <div className="p-3.5 rounded-lg bg-[#E8EFFF]/60 border border-[#C9C5FF]/90 leading-relaxed">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-semibold flex items-center gap-1.5 text-xs text-indigo-900">
-                      <Sparkles size={13} className="text-[#5146D8]" />
+                    <span className="font-semibold flex items-center gap-1.5 text-xs text-[#0131CD]">
+                      <Sparkles size={13} className="text-[var(--notebook-action,#0131CD)]" />
                       摘要
                     </span>
                     <div className="flex items-center gap-1">
@@ -1289,17 +2087,18 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                         <button
                           key={clr}
                           type="button"
+                          data-color-theme={clr}
                           onClick={() => updateBlock(block.id, { meta: { colorTheme: clr } })}
                           className={`w-3.5 h-3.5 rounded-full border border-black/10 ${
                             clr === 'emerald'
-                              ? 'bg-emerald-400'
+                              ? 'bg-[#B9FC01]'
                               : clr === 'sky'
-                              ? 'bg-sky-400'
+                              ? 'bg-[#0131CD]'
                               : clr === 'indigo'
-                              ? 'bg-indigo-400'
+                              ? 'bg-[#0131CD]'
                               : clr === 'amber'
-                              ? 'bg-amber-400'
-                              : 'bg-purple-400'
+                              ? 'bg-[#C9C5FF]'
+                              : 'bg-[#0131CD]'
                           } hover:scale-125 transition-transform`}
                         />
                       ))}
@@ -1310,57 +2109,166 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                     rows={2}
                     onChange={(e) => updateBlock(block.id, { content: e.target.value })}
                     placeholder="输入摘要内容..."
-                    className={`w-full ${getParagraphClass(block)} text-indigo-950 bg-transparent resize-y outline-hidden`}
+                    className={`w-full ${getParagraphClass(block)} text-[#080F35] bg-transparent resize-y outline-hidden`}
                   />
                 </div>
               )}
 
-              {/* 4. 图片自由操作 (支持 100% / 75% / 50% 缩放与居中) */}
+              {/* 4. 图片自由操作 (支持自定义宽高度数值、比例锁定、对齐与去外框) */}
               {block.type === 'image' && (
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-xs text-stone-500 bg-stone-100/80 px-2.5 py-1 rounded-lg">
-                    <ImageIcon size={13} className="text-blue-600" />
-                    <span>图片尺寸：</span>
-                    {[100, 75, 50].map((size) => (
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600 bg-stone-100/90 px-3 py-1.5 rounded-xl border border-stone-200/80">
+                    <ImageIcon size={13} className="text-[#0131CD] shrink-0" />
+
+                    {/* 宽数值编辑 */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] font-semibold text-stone-500">宽:</span>
+                      <input
+                        type="text"
+                        defaultValue={block.meta?.width ? String(block.meta.width) : (block.meta?.widthPercent ? `${block.meta.widthPercent}%` : '100%')}
+                        key={`w-${block.id}-${block.meta?.width || block.meta?.widthPercent || '100%'}`}
+                        onBlur={(e) => {
+                          const val = e.target.value.trim();
+                          if (!val) {
+                            updateBlock(block.id, { meta: { width: '100%', widthPercent: 100 } });
+                            return;
+                          }
+                          const finalVal = /^\d+$/.test(val) ? `${val}px` : val;
+                          updateBlock(block.id, { meta: { width: finalVal } });
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                        }}
+                        className="w-16 px-1.5 py-0.5 text-xs text-center font-mono border border-stone-300 rounded bg-white focus:border-[#0131CD] outline-none"
+                        title="输入宽度数值，如 600px、80%、100% 或纯数字"
+                      />
+                    </div>
+
+                    {/* 高数值编辑 */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] font-semibold text-stone-500">高:</span>
+                      <input
+                        type="text"
+                        defaultValue={block.meta?.height && block.meta.height !== 'auto' ? String(block.meta.height) : 'auto'}
+                        key={`h-${block.id}-${block.meta?.height || 'auto'}`}
+                        onBlur={(e) => {
+                          const val = e.target.value.trim();
+                          if (!val || val === 'auto') {
+                            updateBlock(block.id, { meta: { height: 'auto' } });
+                            return;
+                          }
+                          const finalVal = /^\d+$/.test(val) ? `${val}px` : val;
+                          updateBlock(block.id, { meta: { height: finalVal } });
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                        }}
+                        className="w-16 px-1.5 py-0.5 text-xs text-center font-mono border border-stone-300 rounded bg-white focus:border-[#0131CD] outline-none"
+                        title="输入高度数值，如 400px、auto 或纯数字"
+                      />
+                    </div>
+
+                    <span className="w-px h-3.5 bg-stone-300" />
+
+                    {/* 快捷比例预设 */}
+                    <div className="flex items-center gap-0.5">
+                      {[100, 75, 50].map((size) => (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() =>
+                            updateBlock(block.id, {
+                              meta: {
+                                widthPercent: size as any,
+                                width: size === 100 ? '100%' : `${size}%`,
+                                height: 'auto',
+                              },
+                            })
+                          }
+                          className={`px-1.5 py-0.5 rounded text-xs font-medium cursor-pointer ${
+                            (block.meta?.width === `${size}%` || (!block.meta?.width && (block.meta?.widthPercent || 100) === size))
+                              ? 'bg-stone-800 text-white font-bold'
+                              : 'hover:bg-stone-200 text-stone-600'
+                          }`}
+                        >
+                          {size}%
+                        </button>
+                      ))}
+                    </div>
+
+                    <span className="w-px h-3.5 bg-stone-300" />
+
+                    {/* 对齐方式 */}
+                    <div className="flex items-center gap-0.5">
                       <button
-                        key={size}
                         type="button"
-                        onClick={() =>
-                          updateBlock(block.id, { meta: { widthPercent: size as any } })
-                        }
-                        className={`px-1.5 py-0.5 rounded text-xs font-bold ${
-                          (block.meta?.widthPercent || 100) === size
-                            ? 'bg-indigo-600 text-white'
-                            : 'hover:bg-stone-200'
-                        }`}
+                        onClick={() => updateBlock(block.id, { meta: { align: 'left' } })}
+                        className={`p-1 rounded cursor-pointer ${block.meta?.align === 'left' ? 'bg-[#E8EFFF] text-[#0131CD]' : 'text-stone-400 hover:text-stone-700'}`}
+                        title="居左对齐"
                       >
-                        {size}%
+                        <AlignLeft size={12} />
                       </button>
-                    ))}
+                      <button
+                        type="button"
+                        onClick={() => updateBlock(block.id, { meta: { align: 'center' } })}
+                        className={`p-1 rounded cursor-pointer ${(!block.meta?.align || block.meta?.align === 'center') ? 'bg-[#E8EFFF] text-[#0131CD]' : 'text-stone-400 hover:text-stone-700'}`}
+                        title="居中对齐"
+                      >
+                        <AlignCenter size={12} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateBlock(block.id, { meta: { align: 'right' } })}
+                        className={`p-1 rounded cursor-pointer ${block.meta?.align === 'right' ? 'bg-[#E8EFFF] text-[#0131CD]' : 'text-stone-400 hover:text-stone-700'}`}
+                        title="居右对齐"
+                      >
+                        <AlignRight size={12} />
+                      </button>
+                    </div>
                   </div>
 
+                  {/* 零外框、零底色自然图片展示 */}
                   <div
-                    className={`${
+                    className={`my-1 ${
                       {
-                        100: 'w-full',
-                        75: 'w-3/4 mx-auto',
-                        50: 'w-1/2 mx-auto',
-                      }[block.meta?.widthPercent || 100]
-                    } rounded-2xl overflow-hidden border border-stone-200 relative`}
+                        left: 'mr-auto ml-0 text-left',
+                        center: 'mx-auto text-center',
+                        right: 'ml-auto mr-0 text-right',
+                      }[block.meta?.align as 'left' | 'center' | 'right'] || 'mx-auto text-center'
+                    }`}
                   >
-                    <img
-                      src={block.content}
-                      alt={block.meta?.caption || '附件图'}
-                      className="w-full max-h-64 object-contain bg-slate-900/5"
-                    />
+                    <div className="inline-block relative bg-transparent leading-none">
+                      <img
+                        src={block.content}
+                        alt={block.meta?.caption || '附件图'}
+                        loading="lazy"
+                        decoding="async"
+                        style={{
+                          width: block.meta?.width
+                            ? String(block.meta.width)
+                            : {
+                                100: '100%',
+                                75: '75%',
+                                50: '50%',
+                              }[block.meta?.widthPercent || 100] || '100%',
+                          height: block.meta?.height && block.meta.height !== 'auto'
+                            ? String(block.meta.height)
+                            : 'auto',
+                          maxWidth: '100%',
+                          display: 'inline-block',
+                        }}
+                        className="rounded-lg object-contain bg-transparent block"
+                      />
+                    </div>
                   </div>
 
                   <input
                     type="text"
                     value={block.meta?.caption || ''}
                     onChange={(e) => updateBlock(block.id, { meta: { caption: e.target.value } })}
-                    placeholder="为图片添加说明文字..."
-                    className="w-full text-xs text-center text-stone-500 bg-transparent outline-hidden"
+                    placeholder="为图片添加说明文字（可选）..."
+                    className="w-full text-[16px] text-center text-stone-600 font-serif placeholder:text-stone-300 placeholder:italic bg-transparent outline-none hover:text-stone-700 focus:text-stone-800 transition-colors py-1"
+                    style={{ fontSize: '16px', lineHeight: 1.6 }}
                   />
                 </div>
               )}
@@ -1382,7 +2290,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                     value={block.content}
                     rows={4}
                     onChange={(e) => updateBlock(block.id, { content: e.target.value })}
-                    className={`w-full bg-transparent text-emerald-400 font-mono ${getParagraphClass(block)} outline-hidden resize-y`}
+                    className={`w-full bg-transparent text-[#080F35] font-mono ${getParagraphClass(block)} outline-hidden resize-y`}
                     placeholder="输入代码..."
                   />
                 </div>
@@ -1390,7 +2298,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
 
               {/* 6. 引用块 */}
               {block.type === 'quote' && (
-                <div className="pl-3 border-l-2 border-indigo-400">
+                <div className="pl-3 border-l-2 border-[#0131CD]">
                   <textarea
                     value={block.content}
                     rows={2}
@@ -1410,7 +2318,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                     onChange={(e) =>
                       updateBlock(block.id, { meta: { checked: e.target.checked } })
                     }
-                    className="w-4 h-4 rounded text-indigo-600"
+                    className="w-4 h-4 rounded text-[#0131CD]"
                   />
                   <input
                     type="text"
@@ -1426,8 +2334,8 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
               {block.type === 'link' && (
                 <div className="p-3 rounded-xl bg-slate-50/90 border border-slate-200/90 space-y-2">
                   <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-                    <span className="flex items-center gap-1.5 text-indigo-700 font-semibold">
-                      <Globe size={13} className="text-blue-600" />
+                    <span className="flex items-center gap-1.5 text-[#0131CD] font-semibold">
+                      <Globe size={13} className="text-[#0131CD]" />
                       <span>外部链接卡片</span>
                     </span>
                     {block.content && (
@@ -1435,7 +2343,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                         href={block.content.startsWith('http') ? block.content : `https://${block.content}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1 text-[11px]"
+                        className="text-[#0131CD] hover:text-[#0131CD] hover:underline flex items-center gap-1 text-[11px]"
                       >
                         <span>在新窗口测试打开</span>
                         <ExternalLink size={11} />
@@ -1449,7 +2357,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                         value={block.meta?.title || ''}
                         onChange={(e) => updateBlock(block.id, { meta: { title: e.target.value } })}
                         placeholder="链接标题（可选，如：项目架构规范）"
-                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:border-indigo-400 outline-none"
+                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:border-[#0131CD] outline-none"
                       />
                     </div>
                     <div>
@@ -1461,7 +2369,7 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                           updateBlock(block.id, { content: val, meta: { ...block.meta, url: val } });
                         }}
                         placeholder="链接地址（https://...）"
-                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:border-indigo-400 outline-none font-mono text-indigo-600"
+                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:border-[#0131CD] outline-none font-mono text-[#0131CD]"
                       />
                     </div>
                   </div>
@@ -1480,135 +2388,95 @@ export const CardBlockEditor: React.FC<CardBlockEditorProps> = ({
                 />
               )}
 
-              {/* 块底部就地添加组件触发按钮 */}
-              <div className="flex justify-center -mb-2 mt-1 opacity-0 hover:opacity-100 transition-opacity">
+              {/* 10. 数学公式组件 */}
+              {block.type === 'math' && (
+                <div className="p-3.5 rounded-xl bg-white border border-[#C9C5FF]/90 shadow-2xs space-y-2.5">
+                  <div className="flex items-center justify-between text-xs text-[#0131CD] font-bold border-b border-stone-100 pb-2">
+                    <div className="flex items-center gap-1.5">
+                      <Sigma size={14} className="text-[#0131CD]" />
+                      <span>LaTeX 数学公式</span>
+                    </div>
+                    <span className="text-[10px] text-stone-400 font-normal">支持行间 LaTeX / KaTeX 语法</span>
+                  </div>
+                  <textarea
+                    value={block.meta?.latex || block.content || ''}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      updateBlock(block.id, { content: val, meta: { ...block.meta, latex: val } });
+                    }}
+                    rows={2}
+                    placeholder="输入 LaTeX 公式，例如：\operatorname{Attention}(Q,K,V) = \operatorname{softmax}\left(\frac{QK^T}{\sqrt{d}}\right)V"
+                    className="w-full font-mono text-xs p-2.5 rounded-lg bg-stone-50 border border-stone-200 focus:bg-white focus:border-[#0131CD] outline-none leading-relaxed resize-y"
+                  />
+                  <div className="p-3 rounded-lg bg-stone-50/70 border border-stone-100 text-center overflow-x-auto">
+                    <div
+                      className="inline-block text-stone-900"
+                      dangerouslySetInnerHTML={{
+                        __html: katex.renderToString(block.meta?.latex || block.content || 'g = 1 + 2 + 3 + 4 = 10', {
+                          displayMode: true,
+                          throwOnError: false,
+                        }),
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* 两块之间的极速插入分界指示线 (鼠标悬停两块交界处即时出现 + 按钮，点击直接就近展开可拖动菜单) */}
+            <div
+              onMouseEnter={() => setHoverDividerIndex(index)}
+              onMouseLeave={() => setHoverDividerIndex((prev) => (prev === index ? null : prev))}
+              className="relative py-1.5 group/divider cursor-pointer -my-0.5"
+            >
+              <div
+                className={`h-0.5 w-full rounded transition-all duration-150 flex items-center justify-center ${
+                  hoverDividerIndex === index || insertMenuIndex === index
+                    ? 'bg-[#0131CD] shadow-xs'
+                    : 'bg-transparent group-hover/divider:bg-[#C9C5FF]/60'
+                }`}
+              >
                 <button
                   type="button"
-                  onClick={() => setInsertMenuIndex(index)}
-                  className="px-2 py-0.5 rounded-full bg-white border border-indigo-200 text-indigo-600 shadow-2xs hover:bg-indigo-50 text-[10px] font-semibold flex items-center gap-1 cursor-pointer"
+                  onClick={() => handleOpenInsertMenuAt(index)}
+                  className={`px-2.5 py-0.5 rounded-full bg-white border border-[#C9C5FF] text-[#0131CD] shadow-md hover:bg-[#E8EFFF] hover:scale-105 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-all ${
+                    hoverDividerIndex === index || insertMenuIndex === index
+                      ? 'opacity-100 scale-100'
+                      : 'opacity-0 scale-90 group-hover/divider:opacity-100 group-hover/divider:scale-100'
+                  }`}
+                  title="在此两个块之间快速插入新组件"
                 >
-                  <Plus size={11} />
+                  <Plus size={12} className="text-[#0131CD]" />
                   <span>在此处插入组件</span>
                 </button>
               </div>
+
+              {/* 随着插入位置就近展开的微型组件菜单 */}
+              {insertMenuIndex === index && renderInsertMenu(index)}
             </div>
-          );
-        })}
-      </div>
-
-      {/* 底部快速追加组件按钮 */}
-      <div className="pt-2 border-t border-dashed border-stone-200 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setInsertMenuIndex(blocks.length - 1)}
-          className="px-3 py-1.5 rounded-xl bg-stone-100/80 hover:bg-indigo-50 hover:text-indigo-600 text-stone-600 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-        >
-          <Plus size={13} />
-          <span>+ 添加组件 (文字 / 表格 / 图片 / 代码)</span>
-        </button>
-
-        <span className="text-[10px] text-stone-400">支持拖入图片或截图粘贴</span>
-      </div>
-
-      {/* 插入组件微型弹层菜单 */}
-      {insertMenuIndex !== null && (
-        <div className="p-2.5 rounded-2xl bg-white border border-stone-200 shadow-xl grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 animate-in fade-in zoom-in-95">
-          <button
-            type="button"
-            onClick={() => insertBlockAt(insertMenuIndex, 'paragraph', '新段落文本...')}
-            className="p-2 rounded-xl hover:bg-stone-50 border border-stone-100 flex items-center gap-1.5 text-xs text-stone-700 text-left transition-colors cursor-pointer"
-          >
-            <Type size={14} className="text-stone-500" />
-            <span>正文段落</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => insertBlockAt(insertMenuIndex, 'heading', '二级标题')}
-            className="p-2 rounded-xl hover:bg-stone-50 border border-stone-100 flex items-center gap-1.5 text-xs text-stone-700 text-left transition-colors cursor-pointer"
-          >
-            <Heading2 size={14} className="text-stone-500" />
-            <span>小标题</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              insertBlockAt(
-                insertMenuIndex,
-                'table',
-                stringifyTableContent(createDefaultTableData(3, 3))
-              )
-            }
-            className="p-2 rounded-xl hover:bg-teal-50 border border-teal-200 bg-teal-50/40 flex items-center gap-1.5 text-xs text-teal-800 text-left transition-colors cursor-pointer"
-          >
-            <TableIcon size={14} className="text-teal-600" />
-            <span className="font-semibold">表格</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              insertBlockAt(insertMenuIndex, 'ai-insight', 'AI 总结洞察与复盘要点...', {
-                colorTheme: 'emerald',
-              })
-            }
-            className="p-2 rounded-xl hover:bg-indigo-50 border border-indigo-100 flex items-center gap-1.5 text-xs text-indigo-900 text-left transition-colors cursor-pointer"
-          >
-            <Sparkles size={14} className="text-[#5146D8]" />
-            <span>摘要</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => triggerImageUpload(insertMenuIndex)}
-            className="p-2 rounded-xl hover:bg-blue-50 border border-blue-100 flex items-center gap-1.5 text-xs text-blue-800 text-left transition-colors cursor-pointer"
-          >
-            <ImageIcon size={14} className="text-blue-600" />
-            <span>插入图片</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => insertBlockAt(insertMenuIndex, 'code', 'print("Hello World")')}
-            className="p-2 rounded-xl hover:bg-slate-50 border border-slate-200 flex items-center gap-1.5 text-xs text-slate-800 text-left transition-colors cursor-pointer"
-          >
-            <Code2 size={14} className="text-slate-600" />
-            <span>代码块</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => insertBlockAt(insertMenuIndex, 'quote', '重要引言或备忘...')}
-            className="p-2 rounded-xl hover:bg-purple-50 border border-purple-100 flex items-center gap-1.5 text-xs text-purple-800 text-left transition-colors cursor-pointer"
-          >
-            <Quote size={14} className="text-purple-600" />
-            <span>引用块</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => insertBlockAt(insertMenuIndex, 'todo', '待完成事项...')}
-            className="p-2 rounded-xl hover:bg-amber-50 border border-amber-100 flex items-center gap-1.5 text-xs text-amber-800 text-left transition-colors cursor-pointer"
-          >
-            <CheckSquare size={14} className="text-amber-600" />
-            <span>待办事项</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              insertBlockAt(insertMenuIndex, 'link', 'https://example.com', {
-                title: '外部参考来源',
-              })
-            }
-            className="p-2 rounded-xl hover:bg-blue-50 border border-blue-200 bg-blue-50/40 flex items-center gap-1.5 text-xs text-blue-900 text-left transition-colors cursor-pointer"
-          >
-            <Globe size={14} className="text-blue-600" />
-            <span className="font-semibold">外部链接卡片</span>
-          </button>
-        </div>
-      )}
+          </React.Fragment>
+        );
+      })}
     </div>
-  );
+
+        {/* 底部快速追加组件按钮栏 */}
+        <div className="pt-2 border-t border-dashed border-stone-200 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => handleOpenInsertMenuAt(blocks.length - 1)}
+            className="px-3 py-1.5 rounded-xl bg-stone-100/80 hover:bg-[#E8EFFF] hover:text-[#0131CD] text-stone-600 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Plus size={13} />
+            <span>+ 追加组件至末尾 (文字 / 表格 / 图片 / 代码)</span>
+          </button>
+
+          <span className="text-[10px] text-stone-400">支持拖入图片或截图粘贴 · 移动鼠标至两块之间可随时插入</span>
+        </div>
+
+        {/* 当文档为空时，展示空状态下的组件插入菜单 */}
+        {insertMenuIndex !== null && blocks.length === 0 && renderInsertMenu(-1)}
+      </>
+    )}
+  </div>
+);
 };

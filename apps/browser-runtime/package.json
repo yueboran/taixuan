@@ -1,0 +1,15 @@
+{
+  "name": "starmap-browser-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "node setup.cjs",
+    "test": "node --test *.test.cjs",
+    "start": "node server.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.62.1"
+  },
+  "packageManager": "pnpm@11.12.0",
+  "main": "index.cjs"
+}

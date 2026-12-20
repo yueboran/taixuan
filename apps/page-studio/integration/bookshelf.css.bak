@@ -1,0 +1,98 @@
+/* A single, tactile shelf. All styles stay inside this component. */
+.ps-library{margin:24px 0 28px;border:1px solid #e4e7eb;border-radius:18px;background:#fcfbf8;overflow:hidden;box-shadow:0 2px 5px #17203305;color:#25332f}
+.ps-library-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:28px 32px 0}
+.ps-library-kicker{font-size:9px;font-weight:600;letter-spacing:2.4px;color:#7b8073}
+.ps-library-heading h2{font-family:'Songti SC','Noto Serif SC','SimSun',serif;font-size:25px;letter-spacing:2px;margin:9px 0 8px;color:#283c34}
+.ps-library-heading h2 span{display:inline-block;vertical-align:middle;margin-left:8px;font:11px 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:0;padding:4px 8px;border:1px solid #dedfd6;border-radius:20px;color:#626c60}
+.ps-library-heading p{margin:0;color:#777d73;font-size:12px;display:flex;align-items:center;gap:8px}
+.ps-shelf-drag-hint{display:inline-flex;align-items:center;padding:2px 7px;border-radius:12px;background:#f0ebe0;color:#6e7568;font-size:10px;font-weight:500;letter-spacing:.3px}
+.ps-library-controls{display:flex;gap:8px}
+.ps-library-controls button{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid #d9ddd3;border-radius:50%;color:#344d40;background:#ffffffa8;font:20px Georgia,serif;cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 1px 3px #1720330a}
+.ps-library-controls button:hover:not(:disabled){background:#e9eee5;transform:translateY(-2px);box-shadow:0 3px 6px #17203314}
+.ps-library-controls button:disabled{opacity:.3;cursor:default}
+.ps-shelf-stage{position:relative;margin:0 0 8px;background:radial-gradient(ellipse at 50% 90%,#d5c9ad30,transparent 70%)}
+.ps-shelf-stage:before,.ps-shelf-stage:after{content:'';position:absolute;top:0;bottom:37px;width:36px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.ps-shelf-stage:before{left:0;background:linear-gradient(90deg,#fcfbf8 0%,#fcfbf800 100%)}
+.ps-shelf-stage:after{right:0;background:linear-gradient(270deg,#fcfbf8 0%,#fcfbf800 100%)}
+.ps-shelf-stage[data-overflow-left="true"]:before{opacity:1}
+.ps-shelf-stage[data-overflow-right="true"]:after{opacity:1}
+.ps-shelf-track{position:relative;z-index:1;display:flex;align-items:flex-end;gap:30px;overflow-x:auto;overflow-y:hidden;padding:36px 40px 39px;scroll-padding-inline:40px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;min-height:320px;box-sizing:border-box;cursor:grab;user-select:none;-webkit-user-select:none;scrollbar-width:none!important;-ms-overflow-style:none!important}
+.ps-shelf-track::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.ps-shelf-track.is-dragging{cursor:grabbing!important;scroll-snap-type:none!important}
+.ps-shelf-track.is-dragging .ps-shelf-book{pointer-events:none!important}
+.ps-shelf-book{position:relative;display:flex;flex-direction:column;justify-content:flex-end;flex:0 0 150px;width:150px;height:286px;border:0;padding:0;background:transparent;cursor:pointer;text-align:left;color:var(--book-foil);scroll-snap-align:start;perspective:1000px;-webkit-tap-highlight-color:transparent}
+.ps-book-volume{position:relative;display:block;width:142px;height:var(--book-height);transform:rotateY(-16deg) rotateZ(-1deg);transform-style:preserve-3d;transform-origin:50% 100%;transition:transform .48s cubic-bezier(.2,.7,.2,1),filter .48s;filter:drop-shadow(10px 8px 6px #34261626)}
+.ps-book-pages{position:absolute;inset:5px -9px 4px 6px;border-radius:2px 4px 4px 2px;background:repeating-linear-gradient(90deg,#e7dfce 0px,#e7dfce 1px,#faf5e9 1px,#faf5e9 3px);box-shadow:inset -2px 0 3px #ad9d7c55;transform:translateZ(-5px)}
+.ps-book-cover{position:absolute;inset:0;display:flex;flex-direction:column;padding:20px 16px 16px 23px;border-radius:2px 4px 4px 2px;background:linear-gradient(90deg,#0004 0,#ffffff12 3%,#0002 6%,transparent 7%,transparent 9%,#0002 10%,transparent 11%),repeating-linear-gradient(0deg,#ffffff05 0px,#ffffff05 1px,transparent 1px,transparent 3px),repeating-linear-gradient(90deg,#00000006 0px,#00000006 1px,transparent 1px,transparent 3px),var(--book-color);box-shadow:inset 0 0 0 1px #ffffff20,inset 0 -3px 3px #0002,2px 0 0 var(--book-dark);box-sizing:border-box}
+.ps-book-cover:after{content:'';position:absolute;inset:10px 9px 10px 17px;border:1px solid currentColor;opacity:.22;pointer-events:none}
+.ps-book-imprint{font:8px 'Microsoft YaHei',sans-serif;letter-spacing:2px;opacity:.8;white-space:nowrap}
+.ps-book-rule{display:block;height:1px;background:currentColor;opacity:.5;margin:13px 0 15px;width:24px}
+.ps-book-title{flex-shrink:0;font:600 17px/1.6 'Songti SC','Noto Serif SC','SimSun',serif;letter-spacing:1.2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:pretty}
+.ps-book-ornament{font:24px Georgia,serif;opacity:.75;margin:auto 0 9px}
+.ps-book-bottom{display:flex;flex-direction:column;gap:4px;font:8px/1.5 'Microsoft YaHei',sans-serif;letter-spacing:1px;opacity:.8}
+.ps-book-chapters{font:11px Georgia,'Microsoft YaHei',serif;letter-spacing:1px}
+.ps-book-caption{position:absolute;top:calc(100% + 17px);left:0;right:0;display:flex;justify-content:center;align-items:center;gap:7px;font:10px 'Microsoft YaHei',sans-serif;color:#787b6e;white-space:nowrap}
+.ps-book-state:before{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:#a1a394;vertical-align:middle;margin-right:5px}
+.ps-shelf-book[data-status="complete"] .ps-book-state:before{background:#487763}
+.ps-shelf-book[data-status="running"] .ps-book-state:before{background:#2b5aed;box-shadow:0 0 0 3px #2b5aed18}
+.ps-book-selected{display:none;font-size:9px;color:#345a49}
+.ps-shelf-book[aria-pressed="true"] .ps-book-selected{display:inline;border-left:1px solid #c4cbbb;padding-left:7px}
+.ps-shelf-book[aria-pressed="true"] .ps-book-volume{transform:translateY(-9px) rotateY(-7deg);filter:drop-shadow(8px 14px 8px #34261630)}
+.ps-shelf-book[aria-pressed="true"]:after{content:'';position:absolute;bottom:-12px;left:64px;width:19px;height:4px;background:#59705a;border-radius:4px}
+.ps-shelf-book:hover .ps-book-volume{transform:translateY(-20px) rotateY(-4deg) rotateZ(1deg);filter:drop-shadow(10px 22px 11px #34261635)}
+.ps-shelf-book:active .ps-book-volume{transform:translateY(-11px) rotateY(0deg)}
+.ps-shelf-book:focus-visible{outline:2px solid #2b5aed;outline-offset:8px;border-radius:3px}
+.ps-library-controls button:focus-visible{outline:2px solid #2b5aed;outline-offset:3px}
+.ps-shelf-wood{position:absolute;bottom:37px;left:0;right:0;height:18px;background:linear-gradient(180deg,#f2e0be 0%,#dfc6a1 20%,#b48c60 25%,#cfa97d 30%,#d8ba93 75%,#b48858 100%);box-shadow:0 10px 16px -4px #4a301438,inset 0 1px 0 #ffffff88;border-radius:0 0 2px 2px;pointer-events:none}
+.ps-shelf-wood:after{content:'';position:absolute;inset:5px 0 1px;background:repeating-linear-gradient(1deg,transparent 0px,transparent 3px,#75512912 4px,transparent 5px);opacity:.8}
+.ps-library-footer{display:flex;justify-content:space-between;gap:10px;padding:4px 32px 20px;color:#777d73;font-size:10px;letter-spacing:.5px}
+.ps-shelf-empty{position:absolute;inset:45% 24px auto;text-align:center;color:#777d73;font-size:13px}
+@media(max-width:600px){.ps-library-heading{padding:23px 22px 0}.ps-library-heading h2{font-size:23px}.ps-library-heading p{font-size:11px}.ps-library-kicker{font-size:8px;letter-spacing:1.5px}.ps-shelf-track{padding-inline:28px;scroll-padding-inline:28px;gap:24px}.ps-library-footer{padding-inline:22px;font-size:9px}.ps-library-controls{gap:5px}.ps-library-controls button{width:34px;height:34px}.ps-library-heading{gap:8px}}
+@media(prefers-reduced-motion:reduce){.ps-library *{transition:none!important;scroll-behavior:auto!important}}
+
+/* Uniform editorial covers: flat text stays sharp at browser zoom levels. */
+.ps-shelf-book{--book-color:#f2ead9;--book-dark:#c0ae8a;--book-foil:#253d35;flex-basis:172px;width:172px;height:300px}
+.ps-book-volume{width:164px;height:272px;transform:none;filter:none;box-shadow:5px 7px 10px #3426161a;transition:transform .3s ease,box-shadow .3s ease}
+.ps-book-cover{display:grid;grid-template-rows:14px 30px minmax(0,1fr) 26px 34px;padding:24px 20px 21px 26px;background:linear-gradient(90deg,#b9a57e 0,#e0d1b5 3px,#f8f2e7 7px,#d4c3a3 10px,var(--book-color) 13px);box-shadow:inset 0 0 0 1px #b6a88966,2px 0 0 var(--book-dark)}
+.ps-book-cover:after{inset:12px 10px 12px 18px;border-color:#9d8a65;opacity:.35}
+.ps-book-imprint{font:600 9px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:2px;color:#647568;opacity:1}
+.ps-book-rule{background:#99835c;width:28px;opacity:.8;margin:0;align-self:center;flex-shrink:0}
+.ps-book-title{font:600 18px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:.2px;color:#213b32;-webkit-line-clamp:4;text-wrap:wrap;align-self:start}
+.ps-book-ornament{font-size:20px;line-height:26px;margin:0;color:#8b744c;opacity:1}
+.ps-book-bottom{color:#516457;opacity:1;flex-shrink:0;font-size:9px}
+.ps-book-chapters{font:600 12px 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:.5px}
+.ps-shelf-book[aria-pressed="true"] .ps-book-volume{transform:translateY(-8px);filter:none;box-shadow:5px 13px 15px #34261624}
+.ps-shelf-book:hover .ps-book-volume{transform:translateY(-16px);filter:none;box-shadow:5px 20px 18px #34261628}
+.ps-shelf-book:active .ps-book-volume{transform:translateY(-8px)}
+.ps-library-controls .ps-shelf-delete{width:auto;height:36px;border-radius:7px;padding:0 12px;font:12px 'Microsoft YaHei',sans-serif;color:#a12b2b;border-color:#e5cccc;background:#fffafa;margin-right:10px}
+.ps-library-controls .ps-shelf-delete:hover:not(:disabled){background:#fcecec;transform:none}
+.ps-detail-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.ps-detail-heading #job-title{margin:0;min-width:0;overflow-wrap:anywhere}
+.ps-detail-heading #ps-rename-book{padding:4px 6px;min-height:32px;font-size:12px;white-space:nowrap}
+.history.panel[hidden]{display:none!important}
+main>header,main>.workflow{display:none!important}
+.ps-library{margin:0 0 24px}
+.ps-library-heading{padding:18px 24px 0}
+.ps-library-heading h2{margin:0 0 5px;font-size:23px}
+.ps-library-heading p{font-size:11px}
+.ps-shelf-stage{margin:0 0 10px}
+.ps-shelf-track{padding:30px 28px 39px;scroll-padding-inline:28px;min-height:0;scrollbar-width:none!important;-ms-overflow-style:none!important}
+.ps-shelf-track::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.ps-shelf-book{height:272px}
+.ps-shelf-empty{position:static;margin:28px 24px 52px;line-height:1.8}
+.ps-shelf-stage:has(.ps-shelf-empty:not([hidden])) .ps-shelf-track{display:none}
+.ps-shelf-book[hidden]{display:none!important}
+.ps-book-cover{grid-template-rows:24px 20px minmax(0,1fr) 26px 34px}
+.ps-book-imprint svg{display:block}
+.ps-book-source{font:11px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:0}
+.ps-shelf-search{display:flex;align-items:center;gap:8px;width:220px;max-width:100%;margin:0 0 0 auto;padding:0 10px;border:1px solid #d7ded4;border-radius:8px;background:#fff;color:#647568;box-sizing:border-box}
+.ps-shelf-search input{width:100%;min-width:0;height:36px;padding:0;border:0;outline:0;background:transparent;font:12px 'Microsoft YaHei',sans-serif;box-shadow:none}
+.ps-shelf-search:focus-within{outline:2px solid #315d47;outline-offset:2px}
+.ps-shelf-search input::-webkit-search-cancel-button{display:none}
+.ps-shelf-search button{border:0;background:transparent;color:#516457;padding:4px;font-size:18px;cursor:pointer}
+@media(max-width:700px){.ps-library-heading{flex-wrap:wrap}.ps-shelf-search{order:3;width:100%;margin:6px 0 0}.ps-library-controls{margin-left:auto}}
+.ps-shelf-book[aria-pressed="true"] .ps-book-cover{outline:2px solid #315d47;outline-offset:4px}
+.ps-shelf-book[aria-pressed="true"] .ps-book-cover:before{content:'✓ 已选中';position:absolute;top:-14px;right:-8px;z-index:2;background:#315d47;color:#fff;border:1px solid #fcfbf8;border-radius:5px 5px 0 5px;padding:5px 9px;font:600 11px/1.5 'Microsoft YaHei',sans-serif;letter-spacing:.5px;box-shadow:0 3px 8px #23453226}
+.ps-shelf-book[aria-pressed="true"] .ps-book-selected{border:0;background:#e0ecdf;color:#244934;border-radius:12px;font-weight:700;font-size:10px;padding:3px 8px}
+.ps-shelf-book[aria-pressed="true"]:after{display:none}
+@media(max-width:600px){.ps-library-heading{align-items:flex-start;flex-wrap:wrap}.ps-library-controls{margin-left:auto}.ps-library-controls .ps-shelf-delete{margin-right:3px;font-size:11px;padding-inline:9px}.ps-shelf-track{gap:24px}.ps-book-title{font-size:18px}}

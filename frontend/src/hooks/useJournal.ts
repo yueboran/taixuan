@@ -32,29 +32,11 @@ export const INITIAL_JOURNAL_FOLDERS: JournalFolder[] = [
 
 const INITIAL_JOURNAL_ENTRIES: JournalEntry[] = [
   {
-    id: 'journal-1',
-    title: '璀璨星图前端生产级工程流水线重构复盘',
-    content: `今天完成了前端 5 大生产级 Skills 的全面落地：
-1. 审美层级：规范了现代浅色科技白蓝渐变与卡片阴影，反 AI 模板化。
-2. 组件体系：封装了 Button, Badge, Card, Input, Modal, Tabs 等无障碍组件。
-3. 导航架构：在个人助理下完成了对话智能体、待办中枢与知识收集中枢的层级收纳。
-4. 代码质量：严格遵循 TypeScript 强类型与单文件行数控制。
-
-**收获与心得**：分层架构与领域自定义 Hooks 让状态解耦极其清晰，后续接入真实 Dify 工作流将非常丝滑！`,
-    date: getTodayString(),
-    category: 'work',
-    tags: ['前端架构', '生产级流水线'],
-    isPinned: true,
-    folderId: 'jfolder-work',
-    createdAt: Date.now() - 3600000 * 3,
-    updatedAt: Date.now() - 3600000 * 3,
-  },
-  {
     id: 'journal-2',
     title: '关于大模型 Agent 底座与知识图谱融合的思考',
     content: `上午研究了 OpenCode 与 Dify 在复杂业务场景下的协同模式。
 - 纯 LLM 容易产生幻觉，缺乏精准的结构化事实。
-- 璀璨星图的知识图谱实体穿透能力恰好可以作为 RAG 的黄金约束。
+- 太玄的知识图谱实体穿透能力恰好可以作为 RAG 的黄金约束。
 - 明天计划进一步梳理多跳推理的数据通路。`,
     date: new Date(Date.now() - 3600000 * 24).toISOString().slice(0, 10),
     category: 'work',
@@ -72,7 +54,7 @@ export function useJournal() {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           // 清洗旧缓存中自动塞入的 milestone / mood / weather / aiReflection
           return parsed.map((item: JournalEntry) => ({
             ...item,
@@ -91,7 +73,7 @@ export function useJournal() {
   });
 
   const [activeEntryId, setActiveEntryId] = useState<string>(() => {
-    return entries[0]?.id || 'journal-1';
+    return entries[0]?.id || '';
   });
 
   // 多级目录持久化状态

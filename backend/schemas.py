@@ -143,18 +143,62 @@ class PaginatedResponse(BaseModel):
     page: int
     limit: int
 
+# ====== 用户反馈与留资 ======
 class FeedbackCreate(BaseModel):
-    user_name: str
+    """用户提交反馈载荷"""
+    user_name: Optional[str] = "热心星友"
     content: str
+    contact: Optional[str] = None  # 邮箱/微信/手机号
+    feedback_type: Optional[str] = "suggestion"  # suggestion, bug, complaint, cooperation
+    rating: Optional[int] = 5  # 1-5 星
+    app_id: Optional[str] = None
+    app_name: Optional[str] = None
 
 class FeedbackResponse(BaseModel):
+    """用户反馈返回实体"""
     id: str
     user_name: str
     content: str
+    contact: Optional[str] = None
+    feedback_type: str = "suggestion"
+    rating: int = 5
+    app_id: Optional[str] = None
+    app_name: Optional[str] = None
     created_at: str
 
     class Config:
         from_attributes = True
+
+# ====== 创意许愿池 (Idea Wish Pool) ======
+class IdeaWishCreate(BaseModel):
+    """用户提出新奇点子愿望"""
+    title: str
+    description: str
+    category: Optional[str] = "趣味AI"
+    author_name: Optional[str] = "匿名创想家"
+    contact: Optional[str] = None  # 用于通知和赠送福利
+    tags: Optional[List[str]] = []
+
+class IdeaWishResponse(BaseModel):
+    """创意许愿池返回实体"""
+    id: str
+    title: str
+    description: str
+    category: str
+    author_name: str
+    contact: Optional[str] = None
+    votes: int
+    status: str  # collecting, in_dev, launched
+    target_app_id: Optional[str] = None
+    tags: List[str] = []
+    created_at: str
+
+    class Config:
+        from_attributes = True
+
+class WishVoteRequest(BaseModel):
+    """点赞投票载荷"""
+    wish_id: str
 
 class ApiResponse(BaseModel):
     code: int = 200
@@ -229,4 +273,3 @@ class ChatConfigTestRequest(BaseModel):
     api_key: Optional[str] = None
     base_url: Optional[str] = None
     model: Optional[str] = "deepseek-chat"
-

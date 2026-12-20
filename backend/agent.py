@@ -217,7 +217,7 @@ def chat_with_opencode(
         formatted_messages.append({
             "role": "system",
             "content": (
-                "你是「华鲲元启 · 璀璨星图」智能核心体系下的 OpenCode 研发与架构智能体。"
+                "你是「太玄」智能核心体系下的 OpenCode 研发与架构智能体。"
                 "你具备全栈系统架构推演、敏捷代码设计、业务事件闭环管理与知识提炼能力。"
                 "请用专业、严谨、排版美观的 Markdown 格式与中文回复用户。"
                 "如果用户提问模型身份，请如实介绍你是接入 OpenCode 架构底座与 SiliconFlow 算力引擎的智能助理。"
@@ -249,14 +249,15 @@ def chat_with_opencode(
     }
 
     try:
-        req = urllib.request.Request(
-            real_base_url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers=headers,
-            method="POST"
-        )
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        def send_chat(request_payload):
+            request = urllib.request.Request(real_base_url,
+                data=json.dumps(request_payload).encode('utf-8'), headers=headers, method='POST')
+            with urllib.request.urlopen(request, timeout=90) as response:
+                return json.loads(response.read().decode('utf-8'))
+
+        from web_search import complete_with_search
+        data = complete_with_search(payload, send_chat)
+        if data:
             choice = data["choices"][0]
             msg = choice["message"]
             reply_content = msg.get("content", "")
@@ -279,13 +280,14 @@ def chat_with_opencode(
                 "provider": "OpenCode / SiliconFlow Live Engine",
                 "draft_title": draft_title,
                 "raw_response": data
+                ,"search_sources": data.get('search_sources', [])
             }
     except Exception as e:
         error_msg = str(e)
         # 本地高质量兜底响应
         last_user_msg = formatted_messages[-1]["content"] if formatted_messages else ""
         fallback_reply = (
-            f"我是 **OpenCode 架构与研发助理**（璀璨星图 · 智能核心大模型）。\n\n"
+            f"我是 **OpenCode 架构与研发助理**（太玄 · 智能核心大模型）。\n\n"
             f"针对您的提问：\n> {last_user_msg}\n\n"
             f"当前环境已连通 OpenCode 本地执行服务 (`opencode.exe`) 与 SiliconFlow 模型调度网关。"
             f"若遇到网络波动（{error_msg}），系统将自动为您保留完整会话链路并在后台发起自动重试。"

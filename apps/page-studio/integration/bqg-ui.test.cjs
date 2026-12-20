@@ -19,7 +19,7 @@ test('Bqg tab reads JSON catalog, enqueues, downloads text, edits and works on m
  try{
   await host.start(0);const base='http://127.0.0.1:'+host.server.address().port;
   browser=await chromium.launch({executablePath:await browserPath(),headless:true});const page=await browser.newPage({viewport:{width:1440,height:1100}});page.setDefaultTimeout(8000);const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('UI error:',e.message);});
-  await page.goto(base+'/studio-app/');await page.locator('#online-tab').waitFor();
+  await page.goto(base+'/studio-app/?view=capture');await page.locator('#online-tab').waitFor();
   await page.locator('#online-tab').focus();await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('#bqg-tab').getAttribute('aria-selected'),'true');assert.equal(await page.locator('#online-panel').isVisible(),false);
   assert.equal(await page.locator('#bqg-panel #open-reader').count(),0);assert.equal(await page.locator('#bqg-panel details').count(),0);
@@ -30,12 +30,15 @@ test('Bqg tab reads JSON catalog, enqueues, downloads text, edits and works on m
   await page.locator('#bqg-submit').click();await page.locator('#queue-list strong').filter({hasText:'笔趣阁接口验收'}).waitFor();
   const queued=await page.evaluate(()=>api('state'));assert.equal(queued.jobs[0].kind,'bqg');assert.equal(queued.jobs[0].start,5);assert.equal(queued.jobs[0].end,6);
   await page.reload();await page.locator('#queue-list strong').filter({hasText:'笔趣阁接口验收'}).waitFor();
-  await page.locator('#history-list').getByRole('button',{name:'查看任务',exact:true}).or(page.locator('#history-list').getByRole('button',{name:'当前任务',exact:true})).click();
+  await page.locator('#ps-tab-shelf').click();
+  await (page.locator('.ps-shelf-book').first()).click();
   assert.equal(await page.locator('#bqg-tab').getAttribute('aria-selected'),'true');
+  await page.locator('.ps-shelf-item').first().locator('.ps-book-status-badge').click();
   await page.locator('#queue-run').click();await page.locator('#status-tag').filter({hasText:'已完成'}).waitFor();
+  await page.locator('#activity-tab').click();
   assert.equal(await page.locator('#completed-count').textContent(),'2 / 2 章完成');
   const txt=await page.getByRole('link',{name:'下载 TXT',exact:true}).getAttribute('href');const response=await fetch(base+txt);assert.match(await response.text(),/直接获取的真实文字格式/);
-  await page.locator('#history-list').getByRole('button',{name:/^编辑任务：/}).click();await page.locator('#edit-title').fill('笔趣阁重命名');await page.locator('#edit-save').click();await page.locator('#edit-dialog').waitFor({state:'hidden'});await page.locator('#job-title').filter({hasText:'笔趣阁重命名'}).waitFor();
+  await page.locator('#ps-rename-book').click();await page.locator('#edit-title').fill('笔趣阁重命名');await page.locator('#edit-save').click();await page.locator('#edit-dialog').waitFor({state:'hidden'});await page.locator('#job-title').filter({hasText:'笔趣阁重命名'}).waitFor();
   await page.locator('#export').click();await page.getByRole('link',{name:'下载 EPUB',exact:true}).waitFor();
   const standaloneHtml=await(await fetch(base+'/')).text();assert.doesNotMatch(standaloneHtml,/bqg-ui.js/);
   const evidence=path.resolve(__dirname,'../../../scratch/page-studio-bqg');await fs.mkdir(evidence,{recursive:true});

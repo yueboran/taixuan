@@ -4,7 +4,7 @@
  * AI 导航与前沿工具库视图组件
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Compass,
   Search,
@@ -20,17 +20,27 @@ import {
   FileText,
   Layers,
   X,
+  Eye,
+  Star,
+  Globe,
+  Copy,
 } from 'lucide-react';
 import { AI_CATEGORIES, AI_TOOLS_DATA } from '../../data/aiToolsData';
 import type { AiCategory, AiToolItem } from '../../types/aiNavigation';
-import { Card } from '../ui/Card';
-import { Button } from '../ui/Button';
 import { FloatingNav, type FloatingNavItem } from '../ui/floating-navbar';
 
 export const AiNavigationView: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<AiCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+
+  // Toast 提示状态
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 2500);
+  };
+
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(() => {
     try {
       const stored = localStorage.getItem('hk_bookmarked_ai_tools_v1');
@@ -40,9 +50,11 @@ export const AiNavigationView: React.FC = () => {
     }
   });
 
-  const toggleBookmark = (id: string) => {
+  const toggleBookmark = (id: string, name?: string) => {
     setBookmarkedIds((prev) => {
       const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+      const isBookmarking = !prev.includes(id);
+      showToast(isBookmarking ? `已收藏《${name || id}》` : `已取消收藏`);
       try {
         localStorage.setItem('hk_bookmarked_ai_tools_v1', JSON.stringify(next));
       } catch (e) {
@@ -50,6 +62,17 @@ export const AiNavigationView: React.FC = () => {
       }
       return next;
     });
+  };
+
+  // 处理次要按钮操作（如“用 Apifox 打开”或“复制链接”）
+  const handleSecondaryAction = (tool: AiToolItem) => {
+    if (tool.secondaryActionTitle?.includes('Apifox')) {
+      navigator.clipboard.writeText(tool.url);
+      showToast(`已复制《${tool.name}》接口文档链接，可在 Apifox 中快捷导入！`);
+    } else {
+      navigator.clipboard.writeText(tool.url);
+      showToast(`已复制《${tool.name}》访问地址至剪贴板！`);
+    }
   };
 
   // 提取所有标签
@@ -116,10 +139,110 @@ export const AiNavigationView: React.FC = () => {
     });
   }, [searchQuery, activeCategory, selectedTag]);
 
+  // 渲染品牌高精度矢量Logo (复刻图1中的知名API品牌Logo)
+  const renderBrandLogo = (key?: string, fallbackEmoji?: string, bgClass?: string) => {
+    switch (key) {
+      case 'openai':
+        return (
+          <div className="w-11 h-11 rounded-2xl bg-[#0131CD] flex items-center justify-center text-white shadow-2xs shrink-0 p-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
+              <path d="M12 2a4 4 0 0 1 4 4v1.5a4 4 0 0 1 3.5 2 4 4 0 0 1-.5 4.5 4 4 0 0 1-2 3.5V18a4 4 0 0 1-4 4 4 4 0 0 1-3.5-2 4 4 0 0 1-4-4v-1.5a4 4 0 0 1-3.5-2 4 4 0 0 1 .5-4.5 4 4 0 0 1 2-3.5V6a4 4 0 0 1 4-4z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </div>
+        );
+      case 'wechat-work':
+        return (
+          <div className="w-11 h-11 rounded-2xl bg-white border border-slate-100 flex items-center justify-center shadow-2xs shrink-0 p-1.5">
+            <svg viewBox="0 0 40 40" className="w-full h-full">
+              {/* 企微大蓝气泡 */}
+              <circle cx="18" cy="19" r="11" fill="none" stroke="#0131CD" strokeWidth="3" />
+              <path d="M12,27 L8,31 L12,28" fill="none" stroke="#0131CD" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              {/* 企微三色小气泡 */}
+              <circle cx="27" cy="23" r="5" fill="#C9C5FF" />
+              <circle cx="23" cy="27" r="4.5" fill="#B9FC01" />
+              <circle cx="29" cy="28" r="4" fill="#080F35" />
+            </svg>
+          </div>
+        );
+      case 'apifox':
+        return (
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#C9C5FF] to-[#0131CD] flex items-center justify-center shadow-2xs shrink-0 p-1.5">
+            <svg viewBox="0 0 36 36" className="w-full h-full" fill="none">
+              <circle cx="18" cy="18" r="14" stroke="#ffffff" strokeWidth="3" strokeDasharray="60 20" />
+              <circle cx="14" cy="14" r="2.5" fill="#ffffff" />
+              <path d="M12,22 Q18,28 24,20" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+          </div>
+        );
+      case 'deepseek':
+        return (
+          <div className="w-11 h-11 rounded-2xl bg-[#0131CD] flex items-center justify-center shadow-2xs shrink-0 p-2">
+            <svg viewBox="0 0 36 36" fill="#ffffff" className="w-full h-full">
+              <path d="M7,19 C7,13 13,9 21,9 C25,9 29,11 31,14 C27,15 25,18 24,21 C23,24 24,27 27,29 C24,30 20,31 16,30 C11,28 7,24 7,19 Z" />
+              <circle cx="14" cy="15" r="1.8" fill="#0131CD" />
+              <path d="M28,11 Q32,8 34,10 Q32,13 29,13 Z" />
+            </svg>
+          </div>
+        );
+      case 'dingtalk':
+        return (
+          <div className="w-11 h-11 rounded-2xl bg-[#0131CD] flex items-center justify-center shadow-2xs shrink-0 p-2">
+            <svg viewBox="0 0 36 36" fill="#ffffff" className="w-full h-full">
+              <path d="M7,12 L22,7 L29,15 L20,18 L26,22 L17,25 L21,29 L8,24 Z" />
+            </svg>
+          </div>
+        );
+      case 'feishu':
+        return (
+          <div className="w-11 h-11 rounded-2xl bg-white border border-slate-100 flex items-center justify-center shadow-2xs shrink-0 p-1.5">
+            <svg viewBox="0 0 36 36" className="w-full h-full">
+              <path d="M9,22 C13,10 24,9 29,12 C24,19 16,21 11,28 Z" fill="#0131CD" />
+              <path d="M12,23 C18,15 26,14 28,15 C23,23 18,25 14,29 Z" fill="#0131CD" opacity="0.9" />
+            </svg>
+          </div>
+        );
+      case 'qwen':
+        return (
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0131CD] to-[#0131CD] flex items-center justify-center shadow-2xs shrink-0 p-2">
+            <svg viewBox="0 0 36 36" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
+              <polygon points="18,5 29,12 29,24 18,31 7,24 7,12" />
+              <polygon points="18,11 24,15 24,21 18,25 12,21 12,15" />
+            </svg>
+          </div>
+        );
+      case 'doubao':
+        return (
+          <div className="w-11 h-11 rounded-2xl bg-white border border-slate-100 flex items-center justify-center shadow-2xs shrink-0 p-1.5">
+            <svg viewBox="0 0 36 36" className="w-full h-full">
+              <path d="M11,18 C11,12 17,9 22,11 C25,12 27,15 26,18 C25,23 20,25 15,25 C12,25 11,22 11,18 Z" fill="#C9C5FF" />
+              <path d="M25,18 C25,24 19,27 14,25 C11,24 9,21 10,18 C11,13 16,11 21,11 C24,11 25,14 25,18 Z" fill="#B9FC01" opacity="0.85" />
+            </svg>
+          </div>
+        );
+      default:
+        return (
+          <div
+            className={`w-11 h-11 rounded-2xl flex items-center justify-center text-lg text-white shadow-2xs shrink-0 ${bgClass || 'bg-slate-800'}`}
+          >
+            {fallbackEmoji || '⚡'}
+          </div>
+        );
+    }
+  };
+
   return (
-    <div className="page-container animate-in fade-in duration-300 py-2">
-      {/* 1. 最上方一行：Aceternity UI 风格 FloatingNav 胶囊浮动导航栏（融合分类项与搜索框，向下滑动停在标题栏下方，不遮挡顶部） */}
-      <div className="mb-4 sticky top-14 pt-2 pb-1 z-20">
+    <div className="page-container animate-in fade-in duration-300 py-2 relative">
+      {/* 浮动 Toast 轻提示 */}
+      {toastMessage && (
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 text-white text-xs px-4 py-2 rounded-full shadow-lg backdrop-blur-sm animate-in fade-in slide-in-from-top-2 duration-150 flex items-center gap-1.5 font-medium">
+          <Check size={13} className="text-[#080F35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* 1. 最上方一行：Aceternity UI 风格 FloatingNav 胶囊浮动导航栏 */}
+      <div className="mb-4 sticky top-16 pt-2 pb-1 z-20">
         <FloatingNav
           navItems={navItems}
           activeId={activeCategory}
@@ -148,9 +271,9 @@ export const AiNavigationView: React.FC = () => {
         />
       </div>
 
-      {/* 2. 热门标签轻量胶囊筛选（美化显式拖动条，采用透明细滑块与平滑滚动） */}
+      {/* 2. 热门标签轻量胶囊筛选 */}
       <div className="mb-5 flex items-center gap-1.5 overflow-x-auto scrollbar-refined pb-2 text-xs select-none">
-        <span className="text-[#94a3b8] flex items-center gap-1 shrink-0 font-medium pl-1 mr-1">
+        <span className="text-[#080F35]/45 flex items-center gap-1 shrink-0 font-medium pl-1 mr-1">
           <Tag size={12} /> 热门标签:
         </span>
         {allTags.map((tag) => {
@@ -162,8 +285,8 @@ export const AiNavigationView: React.FC = () => {
               onClick={() => setSelectedTag(isActive ? null : tag)}
               className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer shrink-0 border ${
                 isActive
-                  ? 'bg-[#171A21] text-white border-[#171A21] shadow-xs'
-                  : 'bg-white text-[#475569] border-[#e2e8f0] hover:bg-slate-100 hover:text-[#0f172a]'
+                  ? 'bg-[#080F35] text-white border-[#080F35] shadow-xs'
+                  : 'bg-white text-[#080F35]/72 border-[#C9C5FF] hover:bg-slate-100 hover:text-[#080F35]'
               }`}
             >
               #{tag}
@@ -174,99 +297,87 @@ export const AiNavigationView: React.FC = () => {
           <button
             type="button"
             onClick={() => setSelectedTag(null)}
-            className="text-[11px] text-[#ef4444] hover:underline shrink-0 ml-1 cursor-pointer font-medium"
+            className="text-[11px] text-[#080F35] hover:underline shrink-0 ml-1 cursor-pointer font-medium"
           >
             重置
           </button>
         )}
       </div>
 
-      {/* 4. AI 工具卡片网格 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {/* 3. AI 工具卡片网格 (完整复刻图1与图2：大圆角Logo、统计指标、常态标签、悬停滑入双操作按钮) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4.5">
         {filteredTools.map((tool) => {
-          const isBookmarked = bookmarkedIds.includes(tool.id);
-
           return (
-            <Card
+            <div
               key={tool.id}
-              className="flex flex-col justify-between border border-[#e2e8f0] bg-white rounded-xl shadow-sm transition-all duration-200 hover:shadow-md hover:border-[#bfdbfe] group"
+              className="relative bg-white rounded-2xl border border-slate-150/70 hover:border-[#C9C5FF] shadow-[0_1px_4px_rgba(8, 15, 53,0.03)] hover:shadow-[0_8px_20px_-3px_rgba(8, 15, 53,0.08)] transition-all duration-200 p-4.5 flex flex-col justify-between group overflow-hidden min-h-[162px]"
             >
-              <div className="p-5">
-                {/* 顶部图标与操作 */}
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg text-white shadow-xs shrink-0 ${tool.iconBg}`}
+              <div>
+                {/* 顶部行：Logo + 标题 + 统计指标 (眼睛浏览量 + 星星收藏量) */}
+                <div className="flex items-start gap-3">
+                  {renderBrandLogo(tool.logoSvgKey, tool.iconEmoji, tool.iconBg)}
+
+                  <div className="min-w-0 flex-1">
+                    <h3
+                      onClick={() => window.open(tool.url, '_blank')}
+                      className="text-[14px] font-bold text-slate-800 group-hover:text-[#0131CD] transition-colors truncate tracking-tight cursor-pointer"
+                      title={tool.name}
                     >
-                      {tool.iconEmoji}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="text-sm font-bold text-[#0f172a] group-hover:text-[#2563eb] transition-colors">
-                          {tool.name}
-                        </h3>
-                        {tool.isHot && (
-                          <span className="inline-flex items-center text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.2 rounded border border-red-200">
-                            <Flame size={10} className="mr-0.5 fill-current" />
-                            HOT
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[10px] text-[#94a3b8] font-medium uppercase tracking-wider">
-                        {tool.pricing}
+                      {tool.name}
+                    </h3>
+
+                    <div className="flex items-center gap-3 mt-1 text-xs text-slate-400 font-normal select-none">
+                      <span className="flex items-center gap-1">
+                        <Eye size={12} className="text-slate-400 shrink-0" />
+                        <span>{(tool.views || 68000).toLocaleString()}</span>
+                      </span>
+
+                      <span className="flex items-center gap-1">
+                        <Star size={12} className="text-slate-400 shrink-0" />
+                        <span>{(tool.stars || 3200).toLocaleString()}</span>
                       </span>
                     </div>
                   </div>
+                </div>
+
+                {/* 中部描述：浅灰文字、两行截断 */}
+                <p className="text-xs text-slate-400 leading-relaxed line-clamp-2 mt-2.5 h-[34px] font-normal">
+                  {tool.description}
+                </p>
+              </div>
+
+              {/* 底部区域：常态显示分类标签 (图1)，悬停浮现双操作按钮 (图2) */}
+              <div className="relative mt-3.5 pt-1 h-7.5 flex items-center">
+                {/* 默认常态标签 (图1) */}
+                <div className="transition-opacity duration-150 group-hover:opacity-0 group-hover:pointer-events-none">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-400 text-[11px] font-normal border border-slate-100 select-none">
+                    <Globe size={11} className="text-slate-400 shrink-0" />
+                    <span>{tool.categoryBadge || 'AI'}</span>
+                  </span>
+                </div>
+
+                {/* 悬停滑入双操作按钮 (图2) */}
+                <div className="absolute inset-y-0 left-0 right-0 flex items-center gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 transform translate-y-1 group-hover:translate-y-0">
+                  <a
+                    href={tool.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="bg-[#0131CD] hover:bg-[#0131CD] text-white text-xs font-medium px-3.5 py-1.5 rounded-lg shadow-xs transition-colors flex items-center justify-center gap-1 cursor-pointer no-underline shrink-0"
+                  >
+                    <span>在线文档</span>
+                  </a>
 
                   <button
                     type="button"
-                    onClick={() => toggleBookmark(tool.id)}
-                    title={isBookmarked ? '取消收藏' : '收藏工具'}
-                    className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                      isBookmarked
-                        ? 'border-[#fde68a] bg-[#fef3c7] text-[#b45309]'
-                        : 'border-[#e2e8f0] bg-white text-[#94a3b8] hover:text-[#0f172a] hover:bg-[#f8fafc]'
-                    }`}
+                    onClick={() => handleSecondaryAction(tool)}
+                    className="bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium px-3 py-1.5 rounded-lg shadow-2xs transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0 truncate max-w-[130px]"
+                    title={tool.secondaryActionTitle || '用 Apifox 打开'}
                   >
-                    <Bookmark size={13} className={isBookmarked ? 'fill-current' : ''} />
+                    <span className="truncate">{tool.secondaryActionTitle || '用 Apifox 打开'}</span>
                   </button>
                 </div>
-
-                {/* 描述 */}
-                <p className="text-xs text-[#475569] leading-relaxed line-clamp-3 mb-4 font-normal">
-                  {tool.description}
-                </p>
-
-                {/* 标签 */}
-                <div className="flex flex-wrap gap-1.5 mb-2">
-                  {tool.tags.map((t) => (
-                    <span
-                      key={t}
-                      onClick={() => setSelectedTag(t)}
-                      className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#f8fafc] text-[#64748b] border border-[#f1f5f9] hover:bg-[#eff6ff] hover:text-[#2563eb] cursor-pointer transition-colors"
-                    >
-                      #{t}
-                    </span>
-                  ))}
-                </div>
               </div>
-
-              {/* 卡片底栏：一键直达 */}
-              <div className="px-5 py-3 bg-[#fbfcfd] border-t border-[#f1f5f9] rounded-b-xl flex items-center justify-between">
-                <span className="text-[11px] text-[#94a3b8] truncate max-w-[150px]">
-                  {tool.url.replace('https://', '')}
-                </span>
-                <a
-                  href={tool.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#2563eb] text-white hover:bg-[#1d4ed8] shadow-xs transition-colors"
-                >
-                  <span>立即访问</span>
-                  <ExternalLink size={12} />
-                </a>
-              </div>
-            </Card>
+            </div>
           );
         })}
       </div>

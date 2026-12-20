@@ -1,0 +1,361 @@
+/* 拾卷工坊与书架统一人文典雅主题与布局样式 */
+:root{
+  --bg: #f8f6f0;
+  --paper: #fdfcf9;
+  --ink: #1f2e28;
+  --muted: #626f68;
+  --line: #e4dfd3;
+  --blue: #254D3D;
+  --blue-dark: #1b3a2d;
+  --teal: #2f5d47;
+  --light: #f4efe4;
+  --red: #b93838;
+}
+
+body{
+  font-family: 'Segoe UI','Microsoft YaHei',sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+.rail{display:none}
+main{margin:0 auto;max-width:1440px;padding:24px}
+h1{
+  font-family: 'Songti SC','Noto Serif SC','SimSun',serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #243830;
+}
+.eyebrow{font-size:12px;letter-spacing:1px;font-weight:600;color:#6b7b71}
+.badge{
+  border-radius: 999px;
+  background: #f1ecdf;
+  border: 1px solid #ded5c3;
+  color: #55635a;
+  font-size: 11px;
+}
+
+.button.danger{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca}.button.danger:hover{background:#fee2e2}
+
+/* 双卡片网格拉伸对齐与面板典雅书卷质感 */
+.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:stretch}
+.source.panel,.activity.panel{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+.activity{min-height:auto}
+#queue-panel:not([hidden]),#activity-panel:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}
+#job-detail{display:flex;flex-direction:column;flex:1;min-height:0}
+
+.panel{
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 18px -4px #1c2b2308, 0 1px 3px #1c2b2305;
+  padding: 26px;
+}
+.panel-heading h2{
+  font-family: 'Songti SC','Noto Serif SC','SimSun',serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: #243830;
+}
+.panel-heading>span{
+  font-size: 11px;
+  letter-spacing: .5px;
+  color: #64736b;
+  background: #f1ede2;
+  border: 1px solid #e2dbcb;
+  padding: 3px 9px;
+  border-radius: 12px;
+}
+
+/* 典雅书香 Tab 切换项 */
+.tabs{
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  gap: 24px;
+  margin: 18px 0 22px;
+}
+.tabs button{
+  padding: 0 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  transition: color .2s;
+}
+.tabs button:hover{
+  color: #243830;
+}
+.tabs .selected{
+  color: #254D3D;
+  font-weight: 700;
+}
+.tabs .selected:after{
+  content: '';
+  position: absolute;
+  height: 3px;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  background: linear-gradient(90deg, #254D3D 0%, #366750 100%);
+  border-radius: 3px;
+}
+
+/* 按钮体系与光影质感 */
+.button{
+  border-radius: 9px;
+  font-size: 13px;
+  min-height: 38px;
+  transition: all .2s cubic-bezier(.2,.7,.2,1);
+}
+.primary{
+  background: linear-gradient(135deg, #285443 0%, #1e4435 100%);
+  border: 1px solid #1a382c;
+  color: #fff;
+  box-shadow: 0 2px 7px #1e443526, inset 0 1px 0 #ffffff22;
+}
+.primary:hover{
+  background: linear-gradient(135deg, #2f604d 0%, #224c3c 100%);
+  box-shadow: 0 4px 12px #1e443538, inset 0 1px 0 #ffffff33;
+  transform: translateY(-1px);
+}
+.primary:active{
+  transform: translateY(0);
+}
+.secondary{
+  border: 1px solid #d5cec0;
+  color: #254D3D;
+  background: #f7f4ee;
+  box-shadow: 0 1px 2px #1c2b2308;
+}
+.secondary:hover{
+  background: #ede7dc;
+  border-color: #c4bcae;
+  transform: translateY(-1px);
+}
+.subtle{
+  color: #2e5b49;
+  background: transparent;
+}
+.subtle:hover{
+  background: #f0ece3;
+}
+
+/* 输入框与控件 */
+input{
+  border-radius: 9px;
+  background: #fff;
+  border: 1px solid #d6cfbf;
+  color: #1f2e28;
+  padding: 10px 12px;
+  font-size: 13px;
+  transition: border-color .2s, box-shadow .2s;
+}
+input:focus, input:focus-visible{
+  border-color: #2e5b49;
+  outline: 3px solid #2e5b491f;
+  box-shadow: 0 0 0 1px #2e5b4933;
+}
+.hint,.login-tip{font-size:12px;line-height:1.8;color:#6b7971}
+.login-tip{border-left-color:#8fa799}
+
+/* 格式说明卡片 */
+.format-note{
+  display: flex;
+  gap: 13px;
+  background: #f6f2e8;
+  border: 1px solid #e7ded0;
+  padding: 14px;
+  border-radius: 10px;
+  margin-top: 22px;
+}
+.format-icon{
+  border: 1px solid #bfb199;
+  background: #fff;
+  color: #254D3D;
+  font-weight: 700;
+  padding: 13px 6px;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px #254d3d10;
+}
+.format-note strong{
+  color: #254D3D;
+  font-size: 13px;
+}
+.format-note p{
+  color: #626f68;
+}
+
+/* 执行队列工具栏与列表样式 */
+.queue-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+.queue-toolbar #queue-status{margin:0;font-size:12px;color:var(--muted)}
+.queue-toolbar .buttons{flex-shrink:0;gap:8px}
+.queue-list{list-style:none;padding:0;margin:10px 0;max-height:260px;overflow:auto}
+.queue-list li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.queue-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+.queue-info strong{font-size:13px;overflow-wrap:anywhere;color:#243830}
+.queue-info span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.queue-list .buttons{flex-shrink:0;gap:5px}
+.queue-list .button{padding:5px 8px;min-height:30px;font-size:12px}
+#queue-active:not(:empty){
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #244b3c;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: #f4efe4;
+  border-radius: 9px;
+  border: 1px solid #ded5c2;
+}
+
+/* 任务详情与进度 */
+.reader-auth-status{margin-left:auto;font-size:12px;line-height:1.6;color:#64748b;max-width:100%;overflow-wrap:anywhere}
+.reader-auth-status[data-state="logged-in"]{color:#1e5e41}
+.reader-auth-status[data-state="logged-out"]{color:#b45309}
+.reader-controls{align-items:center;flex-wrap:wrap;margin:16px 0 20px}
+#capture-form .book-fields{grid-template-columns:minmax(0,1fr) 64px 64px auto;align-items:end}
+.book-fields #catalog{margin:0;white-space:nowrap;min-height:42px}
+@media(max-width:560px){
+  #capture-form .book-fields{grid-template-columns:minmax(0,1fr) 64px 64px}
+  .book-fields #catalog{grid-column:1 / -1;justify-self:end}
+  .reader-controls .reader-auth-status{margin-left:0}
+}
+.current-book{display:flex;align-items:center;gap:13px;margin:12px 0 10px}
+.mini-book{display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border-radius:12px;box-shadow:0 3px 8px #254d3d1f;flex-shrink:0}
+.mini-book svg{display:block;width:40px;height:40px;border-radius:11px}
+.current-book h3{font-size:16px;font-weight:700;color:#243830;margin:1px 0 3px}
+#job-detail h4{font-weight:600;font-size:13px;color:#243830;margin:14px 0 8px}
+
+progress{
+  appearance: none;
+  border: 0;
+  width: 100%;
+  height: 7px;
+  border-radius: 9px;
+  background: #ebe5d8;
+  margin: 12px 0;
+}
+progress::-webkit-progress-bar{background:#ebe5d8;border-radius:9px}
+progress::-webkit-progress-value{background:linear-gradient(90deg, #2e5b49 0%, #447761 100%);border-radius:9px}
+progress::-moz-progress-bar{background:linear-gradient(90deg, #2e5b49 0%, #447761 100%);border-radius:9px}
+
+.chapter-list{flex:1 1 auto;min-height:220px;max-height:340px;overflow-y:auto;margin:0 0 10px;padding:0;list-style:none}
+.chapter-list li{
+  font-size: 13px;
+  gap: 12px;
+  line-height: 1.4;
+  padding: 7px 11px;
+  border-bottom: 1px solid #f0ecdf;
+  border-radius: 6px;
+  transition: background .15s;
+}
+.chapter-list li:hover{background:#f6f3eb}
+.chapter-list li div{overflow-wrap:anywhere;color:#2a3a32}
+.chapter-list li span{
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+  color: #244934;
+  background: #e0ecdf;
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+.downloads{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 8px}
+.downloads a{
+  font-size: 11px;
+  font-weight: 600;
+  background: #edf3ee;
+  border: 1px solid #cee0d3;
+  color: #1e4536;
+  text-decoration: none;
+  padding: 7px 11px;
+  border-radius: 7px;
+  box-shadow: 0 1px 2px #254d3d0a;
+  transition: all .2s;
+}
+.downloads a:hover{
+  background: #e2ede5;
+  border-color: #b7d1be;
+  transform: translateY(-1px);
+}
+
+.validation-note{
+  display: flex;
+  gap: 11px;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  margin-top: auto;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #63716a;
+}
+.validation-note>span{
+  color: #2e5b49;
+  border: 1px solid #bdd1c5;
+  background: #edf5f0;
+  align-self: flex-start;
+  width: 18px;
+  height: 18px;
+  line-height: 16px;
+  text-align: center;
+  border-radius: 50%;
+  margin-top: 2px;
+}
+.validation-note strong{color:#243830}
+
+.tag{
+  background: #ede7dc;
+  color: #3b4e44;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 14px;
+  border: 1px solid #dfd8cb;
+  font-size: 10px!important;
+  letter-spacing: 0!important;
+}
+
+.workflow{
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  margin: 24px 0 20px;
+  color: #7b887f;
+  font-size: 12px;
+}
+.workflow span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.workflow b{border:1px solid #d5cec0;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;font-weight:600}
+.workflow .active{color:#254D3D}
+.workflow .active b{background:linear-gradient(135deg, #285443 0%, #1e4435 100%);color:#fff;border-color:#1e4435}
+.workflow i{height:1px;background:#dcd5c7;width:48px}
+
+.notice{font-size:13px;border-radius:10px;max-width:calc(100vw - 32px);background:#243a2f}
+.history-row{gap:16px}
+dialog{border-radius:16px;box-shadow:0 24px 64px #1c2b2326;border:1px solid #e2dbcb;background:#fdfcf9}
+
+@media(max-width:1000px){
+  .workspace{grid-template-columns:minmax(0,1fr);align-items:start}
+  .source.panel,.activity.panel{height:auto}
+  main{margin:0;padding:20px}
+  .badge{display:none}
+  .queue-list li{align-items:start;flex-direction:column}
+  .queue-toolbar{align-items:start;flex-direction:column}
+}
+@media(max-width:560px){
+  main{padding:16px}
+  h1{font-size:24px}
+  .panel{padding:18px}
+  .fields{grid-template-columns:minmax(0,1fr) 64px 64px}
+  .history-row{flex-wrap:wrap}
+  .history-actions{margin-left:auto}
+  .buttons{flex-wrap:wrap}
+  .workflow{gap:8px}
+  .chapter-list li{align-items:start}
+}

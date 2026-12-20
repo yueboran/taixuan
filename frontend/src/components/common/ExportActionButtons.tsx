@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { FileText, FileDown, Check } from 'lucide-react';
+import { Download, Check } from 'lucide-react';
 import { exportToMarkdown, exportToPdf, type ExportCardOptions } from '../../utils/exportHelpers';
 
 interface ExportActionButtonsProps {
@@ -28,26 +28,26 @@ export const ExportActionButtons: React.FC<ExportActionButtonsProps> = ({
     setTimeout(() => setExportedType(null), 2000);
   };
 
-  const handleExportMd = () => {
-    exportToMarkdown(options);
+  const handleExportMd = async () => {
+    await exportToMarkdown(options);
     setExportedType('md');
-    showToast?.(`已导出 Markdown 文件《${options.title || '文档'}.md》`);
+    showToast?.(`已导出 Markdown 资源压缩包《${options.title || '文档'}.zip》`);
     setTimeout(() => setExportedType(null), 2000);
   };
 
   return (
-    <div className={`flex items-center gap-1 ${className}`}>
+    <div className={`flex items-center gap-2 ${className}`}>
       {/* 导出为 PDF */}
       <button
         type="button"
         onClick={handleExportPdf}
-        className="px-2 py-1 rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-50 hover:text-rose-600 hover:border-rose-200 transition-colors shadow-2xs cursor-pointer flex items-center gap-1 text-xs font-medium"
+        className="px-2.5 py-1.5 rounded-xl border border-[#C9C5FF] bg-white hover:bg-[#E8EFFF] text-[#080F35]/72 hover:text-[#080F35] hover:border-[#C9C5FF] transition-all shadow-2xs cursor-pointer flex items-center gap-1.5 text-xs font-semibold active:scale-[0.98]"
         title="导出为 PDF 文档"
       >
         {exportedType === 'pdf' ? (
-          <Check size={13} className="text-emerald-600" />
+          <Check size={13.5} className="text-[#080F35] stroke-[2.5]" />
         ) : (
-          <FileText size={13} className="text-rose-500" />
+          <Download size={13.5} className="text-[#080F35]/58 shrink-0" />
         )}
         <span>PDF</span>
       </button>
@@ -56,13 +56,13 @@ export const ExportActionButtons: React.FC<ExportActionButtonsProps> = ({
       <button
         type="button"
         onClick={handleExportMd}
-        className="px-2 py-1 rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-50 hover:text-sky-600 hover:border-sky-200 transition-colors shadow-2xs cursor-pointer flex items-center gap-1 text-xs font-medium"
+        className="px-2.5 py-1.5 rounded-xl border border-[#C9C5FF] bg-white hover:bg-[#E8EFFF] text-[#080F35]/72 hover:text-[#080F35] hover:border-[#C9C5FF] transition-all shadow-2xs cursor-pointer flex items-center gap-1.5 text-xs font-semibold active:scale-[0.98]"
         title="导出为 Markdown (.md) 文件"
       >
         {exportedType === 'md' ? (
-          <Check size={13} className="text-emerald-600" />
+          <Check size={13.5} className="text-[#080F35] stroke-[2.5]" />
         ) : (
-          <FileDown size={13} className="text-sky-600" />
+          <Download size={13.5} className="text-[#080F35]/58 shrink-0" />
         )}
         <span>MD</span>
       </button>

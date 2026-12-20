@@ -11,16 +11,16 @@ for(const name of ['online','import']){$(name+'-tab').onclick=()=>tab(name);$(na
 $('url').addEventListener('change',()=>{const m=$('url').value.match(/book-read\/\d+\/(\d+)/);if(m){$('start').value=m[1];if(Number($('end').value)<Number(m[1]))$('end').value=m[1];}else{$('start').value=1;$('end').value=1;}});
 $('open-reader').onclick=()=>action($('open-reader'),async()=>{const r=await api('open',{url:$('url').value});notice(r.message);});
 $('catalog').onclick=()=>action($('catalog'),async()=>{const r=await api('catalog',{url:$('url').value});if(r.total){$('end').value=r.total;notice(`已识别 ${r.total} 章，请核对起止范围。`);}else notice('页面未提供可读取的完整目录，请手动填写结束章。');});
-$('capture-form').onsubmit=e=>{e.preventDefault();action($('start-capture'),async()=>{const job=await api('start',config());selectedId=job.id;lastDetail='';notice('任务已开始。请保持阅读浏览器打开。');});};
+$('capture-form').onsubmit=e=>{e.preventDefault();action($('start-capture'),async()=>{const job=await api('start',config());selectedId=job.id;lastDetail='';notice(job.reused?'已定位到相同书籍和章节范围的已有任务；可继续任务或导出，不会重复创建。':'任务已开始。请保持阅读浏览器打开。');});};
 $('import-button').onclick=()=>action($('import-button'),async()=>{const file=$('html-file').files[0];if(!file)throw new Error('请先选择 HTML 文件。');if(file.size>100*1024*1024)throw new Error('文件超过 100 MB。请使用较小的已修复 HTML 版本。');if(!/\.html?$/i.test(file.name))throw new Error('请选择 .html 或 .htm 文件。');const title=$('import-title').value.trim()||file.name.replace(/\.html?$/i,'');const r=await api('import?title='+encodeURIComponent(title),undefined,{method:'POST',headers:{'x-studio-token':token,'Content-Type':'text/html'},body:await file.arrayBuffer()});selectedId=r.id;lastDetail='';notice('已接收文件，正在按章转换。');});
 $('pause').onclick=()=>action($('pause'),async()=>{await api('pause',{});notice('正在完成当前段落后暂停。');});
 $('resume').onclick=()=>action($('resume'),async()=>{await api('resume',{id:selectedId});notice('继续任务：已完整保存的章节会跳过。');});
 $('export').onclick=()=>action($('export'),async()=>{await api('export',{id:selectedId});notice('已重新生成电子书。');});
-$('recapture').onclick=()=>action($('recapture'),async()=>{const job=jobs.find(j=>j.id===selectedId);const result=await api('start',{url:job.url,start:job.start,end:job.end,title:job.title});selectedId=result.id;lastDetail='';notice('已创建文字＋图片任务，旧任务保留。');});
+$('recapture').onclick=()=>action($('recapture'),async()=>{const job=jobs.find(j=>j.id===selectedId);const result=await api('start',{url:job.url,start:job.start,end:job.end,title:job.title});selectedId=result.id;lastDetail='';notice(result.reused?'已有相同的文字＋图片任务，已切换至该任务。':'已创建文字＋图片任务，旧任务保留。');});
 function render(){
  const job=jobs.find(j=>j.id===selectedId);$('empty-state').hidden=!!job;$('job-detail').hidden=!job;
  const stage=!job?0:job.status==='complete'?2:1;document.querySelectorAll('.workflow > span').forEach((el,i)=>{el.classList.toggle('active',i===stage);});
- $('browser-status').textContent=window.browserOpen?'阅读浏览器已打开。完成登录、订阅或验证后即可开始。':'先在独立阅读浏览器中登录，再开始抓取。无需粘贴脚本。';
+ $('browser-status').textContent=window.browserOpen?'浏览器已打开。完成登录、订阅或验证后即可开始。':'先点击授权登录完成认证，再开始抓取。无需粘贴脚本。';
  $('start-capture').disabled=!!current;$('open-reader').disabled=!!current;$('catalog').disabled=!!current;$('import-button').disabled=!!current;
  if(job){
   const live=current?.id===job.id?current:job,total=live.end-live.start+1,done=live.chapters.length;

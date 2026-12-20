@@ -7,7 +7,6 @@ import {
   LayoutGrid, FolderKanban, User, CheckCircle2, FolderGit2, LogOut, Settings
 } from 'lucide-react';
 import QuickCapture from './components/QuickCapture';
-import KnowledgeGraph from './components/KnowledgeGraph';
 import MarketplaceView from './components/MarketplaceView';
 import { buildSemanticGraph } from './data/semanticGraph';
 import { classifyLocally, demoKnowledge } from './data/knowledgeData';
@@ -388,7 +387,7 @@ export default function KnowledgeApp() {
                 <User size={16} />
               </div>
               <span className="user-name-text">yueboran</span>
-              <ChevronDown size={14} color="#8c9ba8" />
+              <ChevronDown size={14} color="rgba(8, 15, 53, 0.45)" />
             </div>
 
             {/* 用户下拉菜单浮层 */}
@@ -401,8 +400,8 @@ export default function KnowledgeApp() {
                   marginTop: 6,
                   background: '#ffffff',
                   borderRadius: 10,
-                  boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
-                  border: '1px solid #e2e8f0',
+                  boxShadow: '0 10px 25px rgba(8, 15, 53,0.1)',
+                  border: '1px solid #C9C5FF',
                   width: 160,
                   padding: '6px 0',
                   zIndex: 50,
@@ -416,7 +415,7 @@ export default function KnowledgeApp() {
                     background: 'transparent',
                     textAlign: 'left',
                     fontSize: 13,
-                    color: '#334155',
+                    color: 'rgba(8, 15, 53, 0.86)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -434,7 +433,7 @@ export default function KnowledgeApp() {
                     background: 'transparent',
                     textAlign: 'left',
                     fontSize: 13,
-                    color: '#334155',
+                    color: 'rgba(8, 15, 53, 0.86)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -452,7 +451,7 @@ export default function KnowledgeApp() {
                     background: 'transparent',
                     textAlign: 'left',
                     fontSize: 13,
-                    color: '#334155',
+                    color: 'rgba(8, 15, 53, 0.86)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -462,7 +461,7 @@ export default function KnowledgeApp() {
                 >
                   <FolderGit2 size={15} /> 项目矩阵
                 </button>
-                <div style={{ height: 1, background: '#f1f5f9', margin: '4px 0' }} />
+                <div style={{ height: 1, background: '#E8EFFF', margin: '4px 0' }} />
                 <button
                   style={{
                     width: '100%',
@@ -471,7 +470,7 @@ export default function KnowledgeApp() {
                     background: 'transparent',
                     textAlign: 'left',
                     fontSize: 13,
-                    color: '#334155',
+                    color: 'rgba(8, 15, 53, 0.86)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -503,28 +502,13 @@ export default function KnowledgeApp() {
             }}
           />
         ) : view === 'graph' ? (
-          <div className="marketplace-container graph-page">
-            <section className="graph-view">
-              <div className="section-heading graph-heading">
-                <div>
-                  <p className="eyebrow">KNOWLEDGE CONSTELLATION</p>
-                  <h2>知识关系星图</h2>
-                  <p>{items.length} 个知识实体 · {categories.length - 1} 个主题域 · G6 语义拓扑</p>
-                </div>
-                <button className="graph-export" onClick={exportGraph}><Download size={15} />导出语义图谱</button>
-              </div>
-
-              <KnowledgeGraph
-                items={items}
-                selectedId={selectedId}
-                onSelect={openItem}
-                onRelate={(sourceId, targetId) => {
-                  const source = items.find((item) => item.id === sourceId);
-                  if (!source || source.related_ids.includes(targetId)) return;
-                  updateItem(sourceId, { related_ids: [...source.related_ids, targetId] }, '已建立知识关联');
-                }}
-              />
-            </section>
+          <div className="marketplace-container">
+            <div style={{ background: '#fff', border: '1px dashed #C9C5FF', borderRadius: 12, padding: 40, textAlign: 'center' }}>
+              <h3 style={{ margin: '0 0 6px', fontSize: 15, color: 'rgba(8, 15, 53, 0.86)' }}>知识图谱功能已下线</h3>
+              <p style={{ margin: 0, fontSize: 13, color: 'rgba(8, 15, 53, 0.58)' }}>
+                知识图谱组件已移除，您可在「知识资料库」中直接查阅知识实体。
+              </p>
+            </div>
           </div>
         ) : view === 'analysis' ? (
           <div className="marketplace-container">
@@ -535,15 +519,15 @@ export default function KnowledgeApp() {
           <div className="marketplace-container">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <h2 style={{ margin: '0 0 4px', fontSize: 18, color: '#1a202c' }}>项目矩阵与工作流档案</h2>
-                <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
+                <h2 style={{ margin: '0 0 4px', fontSize: 18, color: '#080F35' }}>项目矩阵与工作流档案</h2>
+                <p style={{ margin: 0, fontSize: 13, color: 'rgba(8, 15, 53, 0.58)' }}>
                   后端持久化项目管理，支持多维度业务工作流与知识资产关联
                 </p>
               </div>
             </div>
 
             {loadingProjects ? (
-              <div style={{ padding: 40, textAlign: 'center', color: '#64748b' }}>
+              <div style={{ padding: 40, textAlign: 'center', color: 'rgba(8, 15, 53, 0.58)' }}>
                 正在从后端同步项目档案...
               </div>
             ) : projectsList.length > 0 ? (
@@ -551,12 +535,12 @@ export default function KnowledgeApp() {
                 {projectsList.map((proj) => (
                   <div key={proj.id} className="market-card-item">
                     <div className="market-card-header">
-                      <div className="app-icon-container" style={{ background: '#e0e7ff', color: '#4338ca' }}>
+                      <div className="app-icon-container" style={{ background: '#E8EFFF', color: '#0131CD' }}>
                         <FolderGit2 size={18} />
                       </div>
                       <div className="app-title-group">
                         <h4 className="app-card-title">{proj.name}</h4>
-                        <span className="app-card-badge" style={{ background: '#e0f2fe', color: '#0369a1' }}>
+                        <span className="app-card-badge" style={{ background: '#E8EFFF', color: '#0131CD' }}>
                           {proj.tag || '项目'}
                         </span>
                       </div>
@@ -576,10 +560,10 @@ export default function KnowledgeApp() {
                 ))}
               </section>
             ) : (
-              <div style={{ background: '#fff', border: '1px dashed #cbd5e1', borderRadius: 12, padding: 40, textAlign: 'center' }}>
-                <FolderGit2 size={36} color="#94a3b8" style={{ margin: '0 auto 12px' }} />
-                <h3 style={{ margin: '0 0 6px', fontSize: 15, color: '#334155' }}>当前暂无项目档案</h3>
-                <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
+              <div style={{ background: '#fff', border: '1px dashed #C9C5FF', borderRadius: 12, padding: 40, textAlign: 'center' }}>
+                <FolderGit2 size={36} color="rgba(8, 15, 53, 0.45)" style={{ margin: '0 auto 12px' }} />
+                <h3 style={{ margin: '0 0 6px', fontSize: 15, color: 'rgba(8, 15, 53, 0.86)' }}>当前暂无项目档案</h3>
+                <p style={{ margin: 0, fontSize: 13, color: 'rgba(8, 15, 53, 0.58)' }}>
                   您可以在知识工程中沉淀灵感，或在应用广场中一键生成并归档。
                 </p>
               </div>
@@ -615,7 +599,7 @@ export default function KnowledgeApp() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
-                <Search size={16} color="#8c9ba8" />
+                <Search size={16} color="rgba(8, 15, 53, 0.45)" />
               </div>
             </section>
 
@@ -633,7 +617,7 @@ export default function KnowledgeApp() {
                     <div className="market-card-header">
                       <div
                         className="app-icon-container"
-                        style={{ background: '#eef2ff', color: '#4f46e5' }}
+                        style={{ background: '#E8EFFF', color: '#0131CD' }}
                       >
                         <Icon size={18} />
                       </div>
@@ -641,7 +625,7 @@ export default function KnowledgeApp() {
                         <h4 className="app-card-title">{item.title}</h4>
                         <span
                           className="app-card-badge"
-                          style={{ background: '#f0fdf4', color: '#16a34a' }}
+                          style={{ background: '#B9FC01', color: '#B9FC01' }}
                         >
                           {item.category}
                         </span>

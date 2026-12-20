@@ -189,12 +189,12 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
   // 侧边栏收起时的微型模式
   if (!isOpen) {
     return (
-      <div className="h-full w-full lg:w-16 shrink-0 bg-white border-r border-[#E5E7EB] flex flex-col items-center py-3 gap-3 transition-all duration-300">
+      <div className="h-full w-full lg:w-16 shrink-0 bg-white border-r border-[#E8EFFF] flex flex-col items-center py-3 gap-3 transition-all duration-300">
         <button
           type="button"
           onClick={() => onCreateNewSession(null)}
           title="新建文档"
-          className="w-10 h-10 rounded-full bg-[#5146D8] hover:bg-[#4338CA] text-white flex items-center justify-center cursor-pointer shadow-sm hover:scale-105 transition-all"
+          className="w-10 h-10 rounded-full bg-[#0131CD] hover:bg-[#0131CD] text-white flex items-center justify-center cursor-pointer shadow-sm hover:scale-105 transition-all"
         >
           <Plus size={18} strokeWidth={2.5} />
         </button>
@@ -245,8 +245,8 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
           }}
           className={`group flex items-center justify-between py-1.5 px-2 rounded-lg cursor-pointer transition-all ${
             isDropOver
-              ? 'bg-indigo-50 border border-indigo-400 ring-2 ring-indigo-300/60 shadow-xs'
-              : 'hover:bg-slate-100/80 text-[#374151]'
+              ? 'bg-[#E8EFFF] border border-[#0131CD] ring-2 ring-[#C9C5FF]/60 shadow-xs'
+              : 'hover:bg-slate-100/80 text-[#080F35]'
           }`}
           style={{ paddingLeft: `${depth * 14 + 8}px` }}
         >
@@ -261,12 +261,12 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                   if (e.key === 'Enter') handleSaveRenameFolder(folder.id);
                   if (e.key === 'Escape') setRenamingFolderId(null);
                 }}
-                className="flex-1 text-xs px-2 py-1 rounded-md bg-white border border-indigo-400 outline-hidden font-medium text-slate-800"
+                className="flex-1 text-xs px-2 py-1 rounded-md bg-white border border-[#0131CD] outline-hidden font-medium text-slate-800"
               />
               <button
                 type="button"
                 onClick={() => handleSaveRenameFolder(folder.id)}
-                className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                className="p-1 text-[#080F35] hover:bg-[#B9FC01] rounded"
               >
                 <Check size={13} />
               </button>
@@ -292,12 +292,12 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                   {isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
                 </button>
                 {isExpanded ? (
-                  <FolderOpen size={15} className="text-[#5146D8] shrink-0" />
+                  <FolderOpen size={15} className="text-[#0131CD] shrink-0" />
                 ) : (
-                  <Folder size={15} className="text-[#6B7280] shrink-0" />
+                  <Folder size={15} className="text-[#080F35] shrink-0" />
                 )}
-                <span className="text-xs font-medium text-[#1F2937] truncate">{folder.name}</span>
-                <span className="text-[11px] text-[#9CA3AF] shrink-0 font-mono">({totalCount})</span>
+                <span className="text-xs font-medium text-[#080F35] truncate">{folder.name}</span>
+                <span className="text-[11px] text-[#080F35] shrink-0 font-mono">({totalCount})</span>
               </div>
 
               {/* 右侧悬浮快捷动作：新建文档、新建子目录、操作菜单 */}
@@ -309,7 +309,7 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                   type="button"
                   onClick={() => onCreateNewSession(folder.id)}
                   title="在该目录下新建文档"
-                  className="p-1 rounded text-slate-400 hover:text-[#5146D8] hover:bg-indigo-50"
+                  className="p-1 rounded text-slate-400 hover:text-[#0131CD] hover:bg-[#E8EFFF]"
                 >
                   <Plus size={13} />
                 </button>
@@ -321,7 +321,7 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                     if (!isExpanded) onToggleFolderExpand(folder.id);
                   }}
                   title="新建子目录"
-                  className="p-1 rounded text-slate-400 hover:text-[#5146D8] hover:bg-indigo-50"
+                  className="p-1 rounded text-slate-400 hover:text-[#0131CD] hover:bg-[#E8EFFF]"
                 >
                   <FolderPlus size={13} />
                 </button>
@@ -379,7 +379,7 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                   setActiveMenuFolderId(null);
                   showToast(`已删除目录「${folder.name}」`);
                 }}
-                className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-red-50 text-red-600 text-left"
+                className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-[#E8EFFF] text-[#080F35] text-left"
               >
                 <Trash2 size={12} />
                 <span>删除目录</span>
@@ -394,10 +394,10 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
             {/* 内联新建子目录输入框 */}
             {creatingParentId === folder.id && (
               <div
-                className="flex items-center gap-1.5 py-1 px-2 my-1 rounded-lg bg-indigo-50/60 border border-indigo-200"
+                className="flex items-center gap-1.5 py-1 px-2 my-1 rounded-lg bg-[#E8EFFF]/60 border border-[#C9C5FF]"
                 style={{ marginLeft: `${(depth + 1) * 14}px` }}
               >
-                <Folder size={14} className="text-[#5146D8] shrink-0" />
+                <Folder size={14} className="text-[#0131CD] shrink-0" />
                 <input
                   type="text"
                   value={creatingNameInput}
@@ -408,12 +408,12 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                     if (e.key === 'Enter') handleSaveNewFolder();
                     if (e.key === 'Escape') setCreatingParentId(undefined);
                   }}
-                  className="flex-1 text-xs px-2 py-1 rounded bg-white border border-indigo-300 outline-hidden font-medium"
+                  className="flex-1 text-xs px-2 py-1 rounded bg-white border border-[#C9C5FF] outline-hidden font-medium"
                 />
                 <button
                   type="button"
                   onClick={handleSaveNewFolder}
-                  className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                  className="p-1 text-[#080F35] hover:bg-[#B9FC01] rounded"
                 >
                   <Check size={13} />
                 </button>
@@ -466,11 +466,11 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
           setDragOverTargetId(null);
         }}
         className={`group relative rounded-lg transition-all ${
-          isDragging ? 'opacity-40 ring-2 ring-dashed ring-indigo-400' : ''
+          isDragging ? 'opacity-40 ring-2 ring-dashed ring-[#0131CD]' : ''
         } ${
           isActive
-            ? 'bg-[#EEF0FD] text-[#171A21] font-semibold'
-            : 'text-[#374151] hover:bg-slate-100/90'
+            ? 'bg-[#E8EFFF] text-[#080F35] font-semibold'
+            : 'text-[#080F35] hover:bg-slate-100/90'
         }`}
         style={{ marginLeft: `${depth * 14 + 4}px` }}
       >
@@ -485,12 +485,12 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                 if (e.key === 'Enter') handleSaveRenameSession(session.id);
                 if (e.key === 'Escape') setRenamingSessionId(null);
               }}
-              className="flex-1 text-xs px-2 py-1 rounded bg-white border border-indigo-400 outline-hidden font-medium text-slate-800"
+              className="flex-1 text-xs px-2 py-1 rounded bg-white border border-[#0131CD] outline-hidden font-medium text-slate-800"
             />
             <button
               type="button"
               onClick={() => handleSaveRenameSession(session.id)}
-              className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+              className="p-1 text-[#080F35] hover:bg-[#B9FC01] rounded"
             >
               <Check size={13} />
             </button>
@@ -514,11 +514,11 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                 className="text-slate-300 group-hover:text-slate-500 shrink-0 cursor-grab active:cursor-grabbing"
               />
               {session.isUnread && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#5146D8] shrink-0" title="未读文档" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0131CD] shrink-0" title="未读文档" />
               )}
               <span
                 className={`text-xs truncate ${
-                  isActive ? 'text-[#171A21] font-medium' : 'text-[#4B5563]'
+                  isActive ? 'text-[#080F35] font-medium' : 'text-[#080F35]'
                 }`}
               >
                 {session.title || '无标题文档'}
@@ -538,11 +538,11 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                 title={session.isPinned ? '取消置顶' : '置顶文档'}
                 className={`p-1 rounded transition-colors cursor-pointer ${
                   session.isPinned
-                    ? 'text-amber-500 hover:bg-amber-50'
+                    ? 'text-[#080F35] hover:bg-[#C9C5FF]'
                     : 'text-slate-400 hover:text-slate-600 hover:bg-slate-200/60'
                 }`}
               >
-                <Pin size={12} className={session.isPinned ? 'fill-amber-500' : ''} />
+                <Pin size={12} className={session.isPinned ? 'fill-[#0131CD]' : ''} />
               </button>
 
               <button
@@ -620,7 +620,7 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                       }}
                       className="w-full px-3 py-1.5 text-left hover:bg-slate-100 flex items-center gap-2 truncate"
                     >
-                      <Folder size={12} className="text-indigo-500 shrink-0" />
+                      <Folder size={12} className="text-[#0131CD] shrink-0" />
                       <span className="truncate">{f.name}</span>
                     </button>
                   ))}
@@ -674,7 +674,7 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                 setActiveMenuSessionId(null);
                 showToast('已删除文档');
               }}
-              className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-red-50 text-red-600 text-left"
+              className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-[#E8EFFF] text-[#080F35] text-left"
             >
               <Trash2 size={12} />
               <span>删除文档</span>
@@ -686,13 +686,13 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
   };
 
   return (
-    <div className="h-full w-full lg:w-80 shrink-0 bg-white border-r border-[#E5E7EB] flex flex-col overflow-hidden transition-all duration-300">
+    <div className="h-full w-full lg:w-80 shrink-0 bg-white border-r border-[#E8EFFF] flex flex-col overflow-hidden transition-all duration-300">
       {/* 1. 顶部经典饱满大胶囊主按钮与快捷动作（完全对应图 2 视觉结构） */}
-      <div className="p-3 border-b border-[#E5E7EB] bg-white flex items-center gap-2">
+      <div className="p-3 border-b border-[#E8EFFF] bg-white flex items-center gap-2">
         <button
           type="button"
           onClick={() => onCreateNewSession(null)}
-          className="flex-1 py-2.5 px-4 rounded-full bg-[#5146D8] hover:bg-[#4338CA] active:scale-98 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs hover:shadow-md"
+          className="flex-1 py-2.5 px-4 rounded-full bg-[#0131CD] hover:bg-[#0131CD] active:scale-98 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs hover:shadow-md"
         >
           <Plus size={16} strokeWidth={2.5} />
           <span>新建文档</span>
@@ -706,7 +706,7 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
             setCreatingNameInput('');
           }}
           title="新建根目录"
-          className="p-2 rounded-lg text-slate-500 hover:text-[#5146D8] hover:bg-slate-100 transition-colors cursor-pointer"
+          className="p-2 rounded-lg text-slate-500 hover:text-[#0131CD] hover:bg-slate-100 transition-colors cursor-pointer"
         >
           <FolderPlus size={18} />
         </button>
@@ -734,7 +734,7 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
             value={searchKeyword}
             onChange={(e) => setSearchKeyword(e.target.value)}
             placeholder="搜索文档..."
-            className="w-full pl-8 pr-7 py-2 rounded-xl bg-[#F3F4F6] border-0 focus:ring-1 focus:ring-[#5146D8] text-xs text-[#171A21] placeholder:text-[#9CA3AF] outline-hidden transition-colors"
+            className="w-full pl-8 pr-7 py-2 rounded-xl bg-[#E8EFFF] border-0 focus:ring-1 focus:ring-[#0131CD] text-xs text-[#080F35] placeholder:text-[#080F35] outline-hidden transition-colors"
           />
           {searchKeyword && (
             <button
@@ -750,8 +750,8 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
       {/* 3. 根目录新建输入框（当点击顶部 FolderPlus 时弹出） */}
       {creatingParentId === null && (
         <div className="px-3 pb-2 animate-in fade-in">
-          <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-indigo-50/70 border border-indigo-200">
-            <Folder size={15} className="text-[#5146D8] shrink-0 ml-1" />
+          <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-[#E8EFFF]/70 border border-[#C9C5FF]">
+            <Folder size={15} className="text-[#0131CD] shrink-0 ml-1" />
             <input
               type="text"
               value={creatingNameInput}
@@ -762,12 +762,12 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
                 if (e.key === 'Enter') handleSaveNewFolder();
                 if (e.key === 'Escape') setCreatingParentId(undefined);
               }}
-              className="flex-1 text-xs px-2 py-1 rounded bg-white border border-indigo-300 outline-hidden font-medium"
+              className="flex-1 text-xs px-2 py-1 rounded bg-white border border-[#C9C5FF] outline-hidden font-medium"
             />
             <button
               type="button"
               onClick={handleSaveNewFolder}
-              className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+              className="p-1 text-[#080F35] hover:bg-[#B9FC01] rounded"
             >
               <Check size={14} />
             </button>
@@ -802,7 +802,7 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
           }}
           className={`mt-2 pt-2 border-t border-slate-100 rounded-lg p-1.5 transition-all ${
             dragOverTargetId === '__root__'
-              ? 'bg-indigo-50 border-2 border-dashed border-indigo-400'
+              ? 'bg-[#E8EFFF] border-2 border-dashed border-[#0131CD]'
               : ''
           }`}
         >
@@ -824,9 +824,9 @@ export const ChatSidebarTree: React.FC<ChatSidebarTreeProps> = ({
       </div>
 
       {/* 5. 底部状态指示栏（完全对齐图 2 底部：共 X 个文档 / 实时持久化） */}
-      <div className="px-3.5 py-2.5 border-t border-[#E5E7EB] bg-slate-50/70 text-[11px] text-[#6B7280] flex items-center justify-between">
+      <div className="px-3.5 py-2.5 border-t border-[#E8EFFF] bg-slate-50/70 text-[11px] text-[#080F35] flex items-center justify-between">
         <span>共 {sessions.length} 个会话文档</span>
-        <span className="flex items-center gap-1 text-[#9CA3AF]">
+        <span className="flex items-center gap-1 text-[#080F35]">
           <Clock size={12} />
           <span>实时持久化</span>
         </span>

@@ -57,6 +57,21 @@ export interface FlowBranchItem {
   createdAt: string;
 }
 
+/** 事件关联资源类型：太玄手记文档 | 太玄演阵画布 | 外部链接 | 本地文件 */
+export type EventResourceType = 'journal_doc' | 'canvas' | 'link' | 'file';
+
+/** 事件关联资源条目 */
+export interface EventResource {
+  id: string;
+  type: EventResourceType;
+  title: string;
+  sourceId?: string; // 文档 ID 或画布 ID
+  kbId?: string;     // 太玄手记文档所属知识库 ID
+  subtitle?: string; // 知识库名称 / URL / 文件大小等辅助说明
+  url?: string;      // 外部链接或本地文件 DataURL
+  addedAt: string;
+}
+
 /** 事件流程核心数据模型 (每个事件底层用此 JSON 完整表达) */
 export interface EventFlow {
   id: string;
@@ -74,6 +89,7 @@ export interface EventFlow {
   nodes: FlowNodeItem[];       // 流程节点集合
   edges: FlowEdgeItem[];       // 流程拓扑关联边
   branches: FlowBranchItem[];  // 分支体系
+  resources?: EventResource[]; // 关联的平台资源（太玄手记文档、太玄演阵画布、链接、附件）
   folderId?: string | null;    // 所属多级目录分组ID
   attachments?: any[];         // 配套图文附件清单
   blocks?: any[];              // 块编辑器组件节点
@@ -91,6 +107,110 @@ export interface EventFlowFolder {
   parentId?: string | null;
   isExpanded?: boolean;
   createdAt: number;
+}
+
+/** 跨事件关系类型 */
+export type EventRelationType =
+  | 'triggers'   // 触发 / 衍生
+  | 'depends_on' // 前置依赖
+  | 'blocks'     // 阻塞 / 风险阻碍
+  | 'relates_to' // 协同关联
+  | 'sub_event'  // 子事件 / 拆解
+  | 'custom';    // 自定义关系
+
+/** 跨事件关系元信息配置（用于画布连线样式、标签和选择器） */
+export const EVENT_RELATION_META: Record<
+  EventRelationType,
+  {
+    label: string;
+    shortLabel: string;
+    color: string;
+    bgColor: string;
+    borderColor: string;
+    animated?: boolean;
+    dashed?: boolean;
+    description: string;
+  }
+> = {
+  triggers: {
+    label: '触发衍生',
+    shortLabel: '触发',
+    color: '#0131CD',
+    bgColor: '#E8EFFF',
+    borderColor: '#C9C5FF',
+    animated: true,
+    dashed: false,
+    description: '源事件推动或衍生出目标事件',
+  },
+  depends_on: {
+    label: '前置依赖',
+    shortLabel: '依赖',
+    color: '#0131CD',
+    bgColor: '#E8EFFF',
+    borderColor: '#C9C5FF',
+    animated: false,
+    dashed: false,
+    description: '目标事件依赖源事件的交付或结论',
+  },
+  blocks: {
+    label: '阻塞阻碍',
+    shortLabel: '阻塞',
+    color: '#080F35',
+    bgColor: '#E8EFFF',
+    borderColor: '#080F35',
+    animated: true,
+    dashed: true,
+    description: '源事件未完成前将阻塞目标事件推进',
+  },
+  relates_to: {
+    label: '协同关联',
+    shortLabel: '关联',
+    color: '#080F35',
+    bgColor: '#B9FC01',
+    borderColor: '#B9FC01',
+    animated: false,
+    dashed: true,
+    description: '两个事件存在主题、上下文或资源关联',
+  },
+  sub_event: {
+    label: '拆解子事件',
+    shortLabel: '拆解',
+    color: '#080F35',
+    bgColor: '#C9C5FF',
+    borderColor: '#C9C5FF',
+    animated: false,
+    dashed: false,
+    description: '目标事件是源事件拆解出的子任务事件',
+  },
+  custom: {
+    label: '自定义关系',
+    shortLabel: '自定义',
+    color: 'rgba(8, 15, 53, 0.72)',
+    bgColor: '#E8EFFF',
+    borderColor: '#C9C5FF',
+    animated: false,
+    dashed: false,
+    description: '用户自定义的跨事件逻辑关系',
+  },
+};
+
+/** 跨事件关系连线模型 */
+export interface EventRelation {
+  id: string;
+  sourceEventId: string;
+  targetEventId: string;
+  sourceHandle?: string;
+  targetHandle?: string;
+  relationType: EventRelationType;
+  label?: string;
+  description?: string;
+  createdAt: string;
+}
+
+/** 画布二维坐标 */
+export interface CanvasPosition {
+  x: number;
+  y: number;
 }
 
 /** 格式化为大模型最容易理解的高密度精简 JSON */
@@ -225,12 +345,12 @@ export function convertToGraphLayout(event: EventFlow) {
     label: e.label,
     type: 'smoothstep',
     animated: true,
-    style: { stroke: '#6366F1', strokeWidth: 2.5 },
+    style: { stroke: '#0131CD', strokeWidth: 2.5 },
     markerEnd: {
       type: 'arrowclosed',
       width: 20,
       height: 20,
-      color: '#6366F1',
+      color: '#0131CD',
     },
   }));
 

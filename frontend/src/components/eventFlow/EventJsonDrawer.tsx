@@ -137,22 +137,22 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-end bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-2xl h-full shadow-2xl border-l border-slate-200 flex flex-col overflow-hidden animate-in slide-in-from-right duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-end bg-[#080F35]/50 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="bg-white w-full max-w-2xl h-full shadow-2xl border-l border-[#C9C5FF] flex flex-col overflow-hidden animate-in slide-in-from-right duration-200">
         {/* 抽屉头部 */}
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <div className="px-5 py-4 border-b border-[#C9C5FF] flex items-center justify-between bg-[#E8EFFF]/70">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-[#5146D8] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#E8EFFF] text-[#0131CD] flex items-center justify-center">
               <Code2 size={16} />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <h3 className="text-sm font-bold text-[#080F35] flex items-center gap-1.5">
                 <span>底层 JSON 结构与大模型中枢</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-indigo-100 text-[#5146D8] font-medium">
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#E8EFFF] text-[#0131CD] font-medium">
                   LLM-Friendly
                 </span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5 truncate max-w-md">
+              <p className="text-xs text-[#080F35]/58 mt-0.5 truncate max-w-md">
                 事件：{event.title}
               </p>
             </div>
@@ -161,22 +161,22 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-lg transition-colors cursor-pointer"
+            className="p-1.5 text-[#080F35]/45 hover:text-[#080F35]/72 hover:bg-[#E8EFFF]/60 rounded-lg transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* 选项卡切换 */}
-        <div className="px-5 pt-3 pb-2 border-b border-slate-200 bg-white flex items-center justify-between">
-          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-xs">
+        <div className="px-5 pt-3 pb-2 border-b border-[#C9C5FF] bg-white flex items-center justify-between">
+          <div className="flex items-center gap-1 bg-[#E8EFFF] p-0.5 rounded-lg text-xs">
             <button
               type="button"
               onClick={() => setActiveTab('llm')}
               className={`px-3 py-1.5 rounded-md font-medium transition-all cursor-pointer ${
                 activeTab === 'llm'
-                  ? 'bg-white text-[#5146D8] shadow-2xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#0131CD] shadow-2xs font-semibold'
+                  : 'text-[#080F35]/58 hover:text-[#080F35]'
               }`}
             >
               大模型优化视图 (精简语义)
@@ -186,11 +186,11 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
               onClick={() => setActiveTab('aiInfer')}
               className={`px-3 py-1.5 rounded-md font-medium transition-all cursor-pointer flex items-center gap-1 ${
                 activeTab === 'aiInfer'
-                  ? 'bg-white text-[#5146D8] shadow-2xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#0131CD] shadow-2xs font-semibold'
+                  : 'text-[#080F35]/58 hover:text-[#080F35]'
               }`}
             >
-              <Sparkles size={12} className="text-[#5146D8]" />
+              <Sparkles size={12} className="text-[#0131CD]" />
               <span>AI 智能推演</span>
             </button>
             <button
@@ -198,8 +198,8 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
               onClick={() => setActiveTab('raw')}
               className={`px-3 py-1.5 rounded-md font-medium transition-all cursor-pointer ${
                 activeTab === 'raw'
-                  ? 'bg-white text-[#5146D8] shadow-2xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#0131CD] shadow-2xs font-semibold'
+                  : 'text-[#080F35]/58 hover:text-[#080F35]'
               }`}
             >
               完整底层 JSON (可编辑)
@@ -210,9 +210,9 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
             <button
               type="button"
               onClick={() => handleCopy(llmJsonStr, 'llm')}
-              className="px-2.5 py-1 text-xs rounded-md border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-1 transition-colors cursor-pointer"
+              className="px-2.5 py-1 text-xs rounded-md border border-[#C9C5FF] hover:bg-[#E8EFFF] text-[#080F35]/72 font-medium flex items-center gap-1 transition-colors cursor-pointer"
             >
-              {copiedType === 'llm' ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+              {copiedType === 'llm' ? <Check size={12} className="text-[#080F35]" /> : <Copy size={12} />}
               <span>{copiedType === 'llm' ? '已复制' : '复制给大模型'}</span>
             </button>
           )}
@@ -222,14 +222,14 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopy(rawJsonText, 'raw')}
-                className="px-2 py-1 text-xs rounded-md border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer"
+                className="px-2 py-1 text-xs rounded-md border border-[#C9C5FF] hover:bg-[#E8EFFF] text-[#080F35]/72 transition-colors cursor-pointer"
               >
                 {copiedType === 'raw' ? '已复制' : '复制'}
               </button>
               <button
                 type="button"
                 onClick={handleSaveRawJson}
-                className="px-2.5 py-1 text-xs rounded-md bg-[#5146D8] hover:bg-[#4338CA] text-white font-medium flex items-center gap-1 transition-colors cursor-pointer"
+                className="px-2.5 py-1 text-xs rounded-md bg-[#0131CD] hover:bg-[#0131CD] text-white font-medium flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <Save size={12} />
                 <span>保存生效</span>
@@ -239,13 +239,13 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
         </div>
 
         {/* 主体视图内容 */}
-        <div className="flex-1 overflow-y-auto p-5 bg-[#F8FAFC]">
+        <div className="flex-1 overflow-y-auto p-5 bg-[#E8EFFF]">
           {activeTab === 'llm' && (
             <div className="space-y-3">
-              <div className="p-3 rounded-lg bg-indigo-50/70 border border-indigo-200/60 text-xs text-indigo-900 leading-relaxed">
+              <div className="p-3 rounded-lg bg-[#E8EFFF]/70 border border-[#C9C5FF]/60 text-xs text-[#0131CD] leading-relaxed">
                 💡 <strong>大模型友好提示</strong>：该 JSON 剔除了冗余图元坐标，保留事件全生命周期、状态、节点依赖边与分支拓扑。大模型能够 100% 精确理解并可依据此结构自主生成下一步建议。
               </div>
-              <pre className="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono leading-relaxed overflow-x-auto shadow-inner max-h-[560px]">
+              <pre className="p-4 rounded-xl bg-[#080F35] text-[#E8EFFF] text-xs font-mono leading-relaxed overflow-x-auto shadow-inner max-h-[560px]">
                 {llmJsonStr}
               </pre>
             </div>
@@ -253,31 +253,31 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
 
           {activeTab === 'aiInfer' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-3">
+              <div className="p-4 rounded-xl bg-white border border-[#C9C5FF] shadow-2xs space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Bot size={18} className="text-[#5146D8]" />
-                    <span className="text-xs font-bold text-slate-900">大模型意图感知与决策推演</span>
+                    <Bot size={18} className="text-[#0131CD]" />
+                    <span className="text-xs font-bold text-[#080F35]">大模型意图感知与决策推演</span>
                   </div>
                   <button
                     type="button"
                     onClick={handleRunAiInference}
                     disabled={isInferring}
-                    className="px-3 py-1.5 rounded-lg bg-[#5146D8] hover:bg-[#4338CA] text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-[#0131CD] hover:bg-[#0131CD] text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {isInferring ? <RefreshCw size={12} className="animate-spin" /> : <Sparkles size={12} />}
                     <span>{isInferring ? 'AI 正在分析推演...' : '开始智能推演下一步'}</span>
                   </button>
                 </div>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-[#080F35]/58 leading-relaxed">
                   大模型将加载该事件的全部节点完成度与拓扑依赖边，评估当前阶段瓶颈，自动推演下一步是应当“开辟新分支”还是“推进并闭环”。
                 </p>
               </div>
 
               {aiInferenceResult && (
-                <div className="p-5 rounded-xl bg-white border border-indigo-200 shadow-sm space-y-4 animate-in fade-in">
+                <div className="p-5 rounded-xl bg-white border border-[#C9C5FF] shadow-sm space-y-4 animate-in fade-in">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900">
+                    <span className="text-xs font-bold text-[#080F35]">
                       {aiInferenceResult.suggestedActionType === 'closure'
                         ? '🏁 建议执行【闭环沉淀】'
                         : aiInferenceResult.suggestedActionType === 'branch'
@@ -286,18 +286,18 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-200">
+                  <p className="text-xs text-[#080F35]/72 leading-relaxed bg-[#E8EFFF] p-3 rounded-lg border border-[#C9C5FF]">
                     {aiInferenceResult.assessment}
                   </p>
 
-                  <div className="p-3.5 rounded-xl border border-indigo-100 bg-indigo-50/50 space-y-1.5">
-                    <div className="text-[11px] font-semibold text-[#5146D8]">
+                  <div className="p-3.5 rounded-xl border border-[#C9C5FF] bg-[#E8EFFF]/50 space-y-1.5">
+                    <div className="text-[11px] font-semibold text-[#0131CD]">
                       建议节点标题：{aiInferenceResult.suggestedTitle}
                     </div>
-                    <div className="text-xs text-slate-600">
+                    <div className="text-xs text-[#080F35]/58">
                       {aiInferenceResult.suggestedDesc}
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-2">
+                    <div className="text-[11px] text-[#080F35]/45 mt-2">
                       推理依据：{aiInferenceResult.rationale}
                     </div>
                   </div>
@@ -305,7 +305,7 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
                   <button
                     type="button"
                     onClick={handleAdoptSuggestion}
-                    className="w-full py-2 px-3 rounded-lg bg-[#5146D8] hover:bg-[#4338CA] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                    className="w-full py-2 px-3 rounded-lg bg-[#0131CD] hover:bg-[#0131CD] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                   >
                     <Check size={14} />
                     <span>采纳此建议并加入流程节点</span>
@@ -317,14 +317,14 @@ export const EventJsonDrawer: React.FC<EventJsonDrawerProps> = ({
 
           {activeTab === 'raw' && (
             <div className="space-y-2">
-              <span className="text-xs text-slate-500 block">
+              <span className="text-xs text-[#080F35]/58 block">
                 可直接在下方修改底层 JSON（如修改优先级、新增节点等），点击右上角保存即可双向更新：
               </span>
               <textarea
                 value={rawJsonText}
                 onChange={(e) => setRawJsonText(e.target.value)}
                 rows={24}
-                className="w-full text-xs font-mono p-4 rounded-xl bg-slate-900 text-slate-100 leading-relaxed outline-none border border-slate-800 shadow-inner resize-y"
+                className="w-full text-xs font-mono p-4 rounded-xl bg-[#080F35] text-[#E8EFFF] leading-relaxed outline-none border border-[#080F35] shadow-inner resize-y"
               />
             </div>
           )}

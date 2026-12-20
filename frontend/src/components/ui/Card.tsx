@@ -7,9 +7,9 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Card: React.FC<CardProps> = ({ children, hoverable = false, className = '', ...props }) => {
   return (
     <div
-      className={`bg-white rounded-xl border border-[#e2e8f0] shadow-xs ${
+      className={`bg-white rounded-xl border border-[#C9C5FF] shadow-xs ${
         hoverable
-          ? 'transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-[#cbd5e1] cursor-pointer'
+          ? 'transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-[#C9C5FF] cursor-pointer'
           : ''
       } ${className}`}
       {...props}
@@ -37,7 +37,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
   ...props
 }) => {
   return (
-    <h3 className={`text-base font-semibold text-[#0f172a] tracking-tight leading-snug ${className}`} {...props}>
+    <h3 className={`text-base font-semibold text-[#080F35] tracking-tight leading-snug ${className}`} {...props}>
       {children}
     </h3>
   );
@@ -49,7 +49,7 @@ export const CardDescription: React.FC<React.HTMLAttributes<HTMLParagraphElement
   ...props
 }) => {
   return (
-    <p className={`text-xs text-[#64748b] leading-relaxed ${className}`} {...props}>
+    <p className={`text-xs text-[#080F35]/58 leading-relaxed ${className}`} {...props}>
       {children}
     </p>
   );
@@ -74,7 +74,7 @@ export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => {
   return (
     <div
-      className={`p-5 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-xs text-[#64748b] ${className}`}
+      className={`p-5 pt-3 border-t border-[#E8EFFF] flex items-center justify-between text-xs text-[#080F35]/58 ${className}`}
       {...props}
     >
       {children}

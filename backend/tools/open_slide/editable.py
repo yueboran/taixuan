@@ -36,7 +36,9 @@ def attach_editor(html, deck_id=None):
     css = (ASSETS / 'upstream.css').read_text('utf8')
     css += '''
       :root{--deck-chrome-accent:var(--accent);--font-display:var(--heading);--text-primary:var(--ink)}
-      #deck.slides-offset>section.slide{display:block!important;height:auto!important;min-height:100dvh;width:100%!important;overflow:visible!important;scroll-snap-align:start}
+      body.slides{overflow:hidden!important;scroll-snap-type:none!important}
+      body.slides #deck.slides-offset{display:flex!important;flex-direction:row!important;width:100vw!important;height:100dvh!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;scroll-behavior:smooth}
+      body.slides #deck.slides-offset>section.slide{display:block!important;flex:0 0 100vw!important;width:100vw!important;min-width:100vw!important;height:100dvh!important;min-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;scroll-snap-align:start}
       #deck.slides-offset>section.slide h1{font-size:clamp(30px,4vw,60px)!important;line-height:1.15!important}
       #deck.slides-offset>section.cover h1{font-size:clamp(44px,6vw,88px)!important}
       .slides-offset>section.slide .items article{background:transparent}
@@ -44,8 +46,8 @@ def attach_editor(html, deck_id=None):
       .deck-left-hover-anchor{max-width:95vw}.deck-left-row{flex-wrap:wrap}.slide-object-text{color:var(--ink)}
       .filmstrip-thumb-host .page{display:block!important;min-height:0!important}
       .deck-edit-chrome svg{margin:0}
-      body.explainer{scroll-snap-type:none}body.explainer #deck.slides-offset>section.slide{min-height:0}
-      @media print{#deck.slides-offset>section.slide{min-height:810px}.slide-edit-layer{display:block}}
+      body.explainer{scroll-snap-type:none}body.explainer #deck.slides-offset>section.slide{min-height:0;width:100%!important;height:auto!important;overflow:visible!important}
+      @media print{body.slides{overflow:visible!important}body.slides #deck.slides-offset{display:block!important;height:auto!important;overflow:visible!important}body.slides #deck.slides-offset>section.slide{width:100%!important;min-width:0!important;height:auto!important;min-height:810px!important;break-after:page}.slide-edit-layer{display:block}}
     '''
     js = (ASSETS / 'upstream.js').read_text('utf8')
     # Delegation survives page cloning, undo and restored snapshots.
@@ -65,6 +67,36 @@ def attach_editor(html, deck_id=None):
       slide.querySelectorAll('marker').forEach((marker,j)=>{const id='figure-arrow-'+i+'-'+j,old=marker.id;if(old!==id){marker.id=id;slide.querySelectorAll('[marker-end]').forEach(p=>{if(p.getAttribute('marker-end')==='url(#'+old+')')p.setAttribute('marker-end','url(#'+id+')')})}});
       const footer=slide.querySelector('footer span:last-child');if(footer){const label=String(i+1).padStart(2,'0')+' / '+String(root.children.length).padStart(2,'0');if(footer.textContent!==label)footer.textContent=label}
     })};repair();new MutationObserver(repair).observe(root,{childList:true,subtree:true});
+    // 横向演示模式下，支持鼠标滚轮与左右方向键横向平滑翻页
+    (()=>{
+      const deck=document.getElementById('deck');
+      if(!deck||!document.body.classList.contains('slides'))return;
+      let wheelLock=false;
+      deck.addEventListener('wheel',e=>{
+        if(document.body.classList.contains('deck-edit-mode'))return;
+        if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+        const slide=e.target.closest?.('section.slide');
+        if(slide&&slide.scrollHeight>slide.clientHeight+2){
+          const atTop=slide.scrollTop<=0&&e.deltaY<0;
+          const atBottom=slide.scrollTop+slide.clientHeight>=slide.scrollHeight-2&&e.deltaY>0;
+          if(!atTop&&!atBottom)return;
+        }
+        e.preventDefault();
+        if(wheelLock)return;
+        wheelLock=true;
+        const dir=e.deltaY>0?1:-1;
+        deck.scrollBy({left:dir*deck.clientWidth,behavior:'smooth'});
+        setTimeout(()=>{wheelLock=false;},320);
+      },{passive:false});
+      document.addEventListener('keydown',e=>{
+        if(document.body.classList.contains('deck-edit-mode'))return;
+        if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+          e.preventDefault();
+          const dir=e.key==='ArrowRight'?1:-1;
+          deck.scrollBy({left:dir*deck.clientWidth,behavior:'smooth'});
+        }
+      });
+    })();
     '''
     head = html[:end].replace('</head>', '<style id="fse-runtime-style">'+css+'</style></head>')
     return head + (ASSETS / 'chrome.html').read_text('utf8') + '<main id="deck" class="slides-offset">'+''.join(adapted)+'</main><script>'+js+'</script></body></html>'

@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title 书页工坊 - 璀璨星图项目版
+title 拾卷 - 独立服务
 if exist "runtime\node.exe" (
   "runtime\node.exe" integration\host.cjs
 ) else (

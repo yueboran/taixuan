@@ -1,5 +1,32 @@
-{"name":"book-page-studio","version":"1.5.0","private":true,"description":"Local chapter capture and faithful EPUB builder","scripts":{"start":"node server.cjs","test":"node --test test/*.test.cjs"},"dependencies":{"playwright-core":"1.62.1"}}
-
-
-
-
+{
+  "name": "shijuan-service",
+  "version": "1.5.0",
+  "private": true,
+  "description": "拾卷前后端一体独立服务",
+  "scripts": {
+    "start": "node integration/host.cjs",
+    "test": "node --test test/*.test.cjs",
+    "prestart": "node ../browser-runtime/setup.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.62.1"
+  },
+  "bundleDependencies": [
+    "playwright-core"
+  ],
+  "files": [
+    "server.cjs",
+    "lib/",
+    "public/",
+    "integration/*.cjs",
+    "integration/*.js",
+    "integration/*.css",
+    "integration/*.ps1",
+    "!integration/*.test.*",
+    "runtime/node.exe",
+    "runtime/LICENSE.txt",
+    "启动.cmd",
+    "启动项目版.cmd",
+    "使用说明.md"
+  ]
+}

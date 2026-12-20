@@ -39,14 +39,14 @@ export default function AnalysisView() {
         gap: '20px',
         marginBottom: '28px',
         paddingBottom: '20px',
-        borderBottom: '1px solid var(--day-line, #d9e3e6)'
+        borderBottom: '1px solid var(--day-line, #C9C5FF)'
       }}>
         <div>
           <p className="eyebrow" style={{
             display: 'flex',
             alignItems: 'center',
             gap: '7px',
-            color: 'var(--accent, #147a70)',
+            color: 'var(--accent, #080F35)',
             fontSize: '11px',
             fontWeight: 700,
             letterSpacing: '0.14em',
@@ -59,14 +59,14 @@ export default function AnalysisView() {
             margin: 0,
             fontSize: 'clamp(24px, 2.5vw, 30px)',
             fontWeight: 650,
-            color: 'var(--text, #17242d)',
+            color: 'var(--text, #080F35)',
             letterSpacing: '-0.02em'
           }}>
             项目知识图谱与全局洞察
           </h1>
           <p style={{
             margin: '8px 0 0',
-            color: 'var(--text-muted, #526672)',
+            color: 'var(--text-muted, rgba(8, 15, 53, 0.58))',
             fontSize: '13px',
             lineHeight: 1.6,
             maxWidth: '680px'
@@ -84,20 +84,20 @@ export default function AnalysisView() {
             gap: '8px',
             padding: '11px 22px',
             borderRadius: '10px',
-            border: '1px solid var(--accent, #147a70)',
-            background: loading ? '#0e655d' : 'var(--accent, #147a70)',
+            border: '1px solid var(--accent, #080F35)',
+            background: loading ? '#080F35' : 'var(--accent, #080F35)',
             color: '#ffffff',
             fontWeight: 600,
             fontSize: '13px',
             cursor: loading ? 'not-allowed' : 'pointer',
-            boxShadow: '0 4px 14px rgba(20, 122, 112, 0.25)',
+            boxShadow: '0 4px 14px rgba(8, 15, 53, 0.25)',
             transition: 'all 0.2s ease',
           }}
           onMouseEnter={(e) => {
-            if (!loading) (e.currentTarget as HTMLElement).style.background = 'var(--accent-strong, #0e655d)';
+            if (!loading) (e.currentTarget as HTMLElement).style.background = 'var(--accent-strong, #080F35)';
           }}
           onMouseLeave={(e) => {
-            if (!loading) (e.currentTarget as HTMLElement).style.background = 'var(--accent, #147a70)';
+            if (!loading) (e.currentTarget as HTMLElement).style.background = 'var(--accent, #080F35)';
           }}
         >
           {loading ? (
@@ -118,10 +118,10 @@ export default function AnalysisView() {
       }}>
         <div style={{
           background: 'var(--surface, #ffffff)',
-          border: '1px solid var(--day-line, #d9e3e6)',
+          border: '1px solid var(--day-line, #C9C5FF)',
           borderRadius: '12px',
           padding: '16px',
-          boxShadow: '0 2px 8px rgba(31, 54, 65, 0.04)',
+          boxShadow: '0 2px 8px rgba(8, 15, 53, 0.04)',
           display: 'flex',
           alignItems: 'center',
           gap: '12px'
@@ -130,25 +130,25 @@ export default function AnalysisView() {
             width: '38px',
             height: '38px',
             borderRadius: '9px',
-            background: 'rgba(20, 122, 112, 0.1)',
-            color: 'var(--accent, #147a70)',
+            background: 'rgba(8, 15, 53, 0.1)',
+            color: 'var(--accent, #080F35)',
             display: 'grid',
             placeItems: 'center'
           }}>
             <Compass size={19} />
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-quiet, #748690)', fontWeight: 500 }}>分析模式</div>
-            <div style={{ fontSize: '13px', color: 'var(--text, #17242d)', fontWeight: 650, marginTop: '2px' }}>全库图谱 + 历史洞察</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-quiet, rgba(8, 15, 53, 0.58))', fontWeight: 500 }}>分析模式</div>
+            <div style={{ fontSize: '13px', color: 'var(--text, #080F35)', fontWeight: 650, marginTop: '2px' }}>全库图谱 + 历史洞察</div>
           </div>
         </div>
 
         <div style={{
           background: 'var(--surface, #ffffff)',
-          border: '1px solid var(--day-line, #d9e3e6)',
+          border: '1px solid var(--day-line, #C9C5FF)',
           borderRadius: '12px',
           padding: '16px',
-          boxShadow: '0 2px 8px rgba(31, 54, 65, 0.04)',
+          boxShadow: '0 2px 8px rgba(8, 15, 53, 0.04)',
           display: 'flex',
           alignItems: 'center',
           gap: '12px'
@@ -157,25 +157,25 @@ export default function AnalysisView() {
             width: '38px',
             height: '38px',
             borderRadius: '9px',
-            background: 'rgba(243, 182, 101, 0.15)',
-            color: '#a45e18',
+            background: 'rgba(201, 197, 255, 0.15)',
+            color: '#080F35',
             display: 'grid',
             placeItems: 'center'
           }}>
             <Zap size={19} />
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-quiet, #748690)', fontWeight: 500 }}>模型配置</div>
-            <div style={{ fontSize: '13px', color: 'var(--text, #17242d)', fontWeight: 650, marginTop: '2px' }}>.env 动态指定</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-quiet, rgba(8, 15, 53, 0.58))', fontWeight: 500 }}>模型配置</div>
+            <div style={{ fontSize: '13px', color: 'var(--text, #080F35)', fontWeight: 650, marginTop: '2px' }}>.env 动态指定</div>
           </div>
         </div>
 
         <div style={{
           background: 'var(--surface, #ffffff)',
-          border: '1px solid var(--day-line, #d9e3e6)',
+          border: '1px solid var(--day-line, #C9C5FF)',
           borderRadius: '12px',
           padding: '16px',
-          boxShadow: '0 2px 8px rgba(31, 54, 65, 0.04)',
+          boxShadow: '0 2px 8px rgba(8, 15, 53, 0.04)',
           display: 'flex',
           alignItems: 'center',
           gap: '12px'
@@ -184,16 +184,16 @@ export default function AnalysisView() {
             width: '38px',
             height: '38px',
             borderRadius: '9px',
-            background: 'rgba(73, 109, 166, 0.12)',
-            color: '#496da6',
+            background: 'rgba(1, 49, 205, 0.12)',
+            color: '#0131CD',
             display: 'grid',
             placeItems: 'center'
           }}>
             <Lightbulb size={19} />
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-quiet, #748690)', fontWeight: 500 }}>目标产出</div>
-            <div style={{ fontSize: '13px', color: 'var(--text, #17242d)', fontWeight: 650, marginTop: '2px' }}>结构化决策路标</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-quiet, rgba(8, 15, 53, 0.58))', fontWeight: 500 }}>目标产出</div>
+            <div style={{ fontSize: '13px', color: 'var(--text, #080F35)', fontWeight: 650, marginTop: '2px' }}>结构化决策路标</div>
           </div>
         </div>
       </div>
@@ -201,18 +201,18 @@ export default function AnalysisView() {
       {/* 报告主容器 */}
       <div style={{
         background: 'var(--surface, #ffffff)',
-        border: '1px solid var(--day-line, #d9e3e6)',
+        border: '1px solid var(--day-line, #C9C5FF)',
         borderRadius: '16px',
         padding: '32px clamp(20px, 4vw, 40px)',
         minHeight: '440px',
-        boxShadow: 'var(--day-shadow, 0 14px 38px rgba(31, 54, 65, 0.08))',
+        boxShadow: 'var(--day-shadow, 0 14px 38px rgba(8, 15, 53, 0.08))',
         position: 'relative'
       }}>
         {error && (
           <div style={{
-            background: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#991b1b',
+            background: '#E8EFFF',
+            border: '1px solid #080F35',
+            color: '#080F35',
             borderRadius: '10px',
             padding: '14px 18px',
             marginBottom: '24px',
@@ -235,15 +235,15 @@ export default function AnalysisView() {
             justifyContent: 'center',
             minHeight: '320px',
             textAlign: 'center',
-            color: 'var(--text-quiet, #748690)',
+            color: 'var(--text-quiet, rgba(8, 15, 53, 0.58))',
             padding: '40px 20px'
           }}>
             <div style={{
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: 'var(--surface-soft, #eaf1f2)',
-              color: 'var(--accent, #147a70)',
+              background: 'var(--surface-soft, #E8EFFF)',
+              color: 'var(--accent, #080F35)',
               display: 'grid',
               placeItems: 'center',
               marginBottom: '16px'
@@ -252,7 +252,7 @@ export default function AnalysisView() {
             </div>
             <h3 style={{
               margin: '0 0 8px',
-              color: 'var(--text, #17242d)',
+              color: 'var(--text, #080F35)',
               fontSize: '17px',
               fontWeight: 650
             }}>
@@ -261,7 +261,7 @@ export default function AnalysisView() {
             <p style={{
               margin: 0,
               fontSize: '13px',
-              color: 'var(--text-muted, #526672)',
+              color: 'var(--text-muted, rgba(8, 15, 53, 0.58))',
               maxWidth: '420px',
               lineHeight: 1.6
             }}>
@@ -279,15 +279,15 @@ export default function AnalysisView() {
             justifyContent: 'center',
             minHeight: '340px',
             textAlign: 'center',
-            color: 'var(--text-muted, #526672)',
+            color: 'var(--text-muted, rgba(8, 15, 53, 0.58))',
             padding: '40px 20px'
           }}>
             <div style={{
               width: '48px',
               height: '48px',
               borderRadius: '50%',
-              border: '3px solid #d9e3e6',
-              borderTopColor: 'var(--accent, #147a70)',
+              border: '3px solid #C9C5FF',
+              borderTopColor: 'var(--accent, #080F35)',
               animation: 'spin 1s linear infinite',
               marginBottom: '20px'
             }} />
@@ -299,7 +299,7 @@ export default function AnalysisView() {
             <h4 style={{
               margin: '0 0 6px',
               fontSize: '16px',
-              color: 'var(--text, #17242d)',
+              color: 'var(--text, #080F35)',
               fontWeight: 600
             }}>
               OpenCode 智能体正在解析知识库...
@@ -307,7 +307,7 @@ export default function AnalysisView() {
             <p style={{
               margin: 0,
               fontSize: '13px',
-              color: 'var(--text-quiet, #748690)'
+              color: 'var(--text-quiet, rgba(8, 15, 53, 0.58))'
             }}>
               正在提取知识实体、融合 findings.md 与进度信息并请求所选模型
             </p>
@@ -317,7 +317,7 @@ export default function AnalysisView() {
         {/* 报告渲染 */}
         {report && !loading && (
           <div className="report-markdown-body" style={{
-            color: 'var(--text, #17242d)',
+            color: 'var(--text, #080F35)',
             fontSize: '14px',
             lineHeight: 1.8
           }}>
@@ -329,10 +329,10 @@ export default function AnalysisView() {
                   <h3 key={idx} style={{
                     fontSize: '17px',
                     fontWeight: 650,
-                    color: 'var(--text, #17242d)',
+                    color: 'var(--text, #080F35)',
                     margin: '28px 0 12px',
                     paddingBottom: '6px',
-                    borderBottom: '1px solid var(--day-line, #d9e3e6)'
+                    borderBottom: '1px solid var(--day-line, #C9C5FF)'
                   }}>
                     {trimmed.replace('### ', '')}
                   </h3>
@@ -344,13 +344,13 @@ export default function AnalysisView() {
                   <h2 key={idx} style={{
                     fontSize: '20px',
                     fontWeight: 700,
-                    color: 'var(--accent, #147a70)',
+                    color: 'var(--accent, #080F35)',
                     margin: '36px 0 14px',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px'
                   }}>
-                    <span style={{ width: '4px', height: '18px', background: 'var(--accent, #147a70)', borderRadius: '2px', display: 'inline-block' }} />
+                    <span style={{ width: '4px', height: '18px', background: 'var(--accent, #080F35)', borderRadius: '2px', display: 'inline-block' }} />
                     {trimmed.replace('## ', '')}
                   </h2>
                 );
@@ -361,7 +361,7 @@ export default function AnalysisView() {
                   <h1 key={idx} style={{
                     fontSize: '24px',
                     fontWeight: 750,
-                    color: 'var(--text, #17242d)',
+                    color: 'var(--text, #080F35)',
                     margin: '16px 0 20px'
                   }}>
                     {trimmed.replace('# ', '')}
@@ -378,9 +378,9 @@ export default function AnalysisView() {
                     gap: '8px',
                     margin: '6px 0',
                     paddingLeft: '6px',
-                    color: 'var(--text, #17242d)'
+                    color: 'var(--text, #080F35)'
                   }}>
-                    <span style={{ color: 'var(--accent, #147a70)', fontWeight: 'bold', marginTop: '-1px' }}>•</span>
+                    <span style={{ color: 'var(--accent, #080F35)', fontWeight: 'bold', marginTop: '-1px' }}>•</span>
                     <span style={{ flex: 1 }}>{renderFormattedText(content)}</span>
                   </div>
                 );
@@ -396,7 +396,7 @@ export default function AnalysisView() {
                     gap: '8px',
                     margin: '8px 0',
                     paddingLeft: '6px',
-                    color: 'var(--text, #17242d)'
+                    color: 'var(--text, #080F35)'
                   }}>
                     <span style={{
                       display: 'inline-flex',
@@ -405,8 +405,8 @@ export default function AnalysisView() {
                       width: '18px',
                       height: '18px',
                       borderRadius: '50%',
-                      background: 'var(--accent-soft, rgba(20, 122, 112, 0.1))',
-                      color: 'var(--accent, #147a70)',
+                      background: 'var(--accent-soft, rgba(8, 15, 53, 0.1))',
+                      color: 'var(--accent, #080F35)',
                       fontSize: '11px',
                       fontWeight: 700,
                       flexShrink: 0,
@@ -424,10 +424,10 @@ export default function AnalysisView() {
                   <blockquote key={idx} style={{
                     margin: '16px 0',
                     padding: '12px 18px',
-                    borderLeft: '4px solid var(--accent, #147a70)',
-                    background: 'var(--accent-soft, rgba(20, 122, 112, 0.08))',
+                    borderLeft: '4px solid var(--accent, #080F35)',
+                    background: 'var(--accent-soft, rgba(8, 15, 53, 0.08))',
                     borderRadius: '0 8px 8px 0',
-                    color: 'var(--text, #17242d)',
+                    color: 'var(--text, #080F35)',
                     fontSize: '13.5px',
                     fontStyle: 'normal'
                   }}>
@@ -443,7 +443,7 @@ export default function AnalysisView() {
               return (
                 <p key={idx} style={{
                   margin: '0 0 10px',
-                  color: 'var(--text, #17242d)',
+                  color: 'var(--text, #080F35)',
                   lineHeight: 1.75
                 }}>
                   {renderFormattedText(line)}
@@ -464,7 +464,7 @@ function renderFormattedText(text: string) {
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
         <strong key={index} style={{
-          color: 'var(--text, #17242d)',
+          color: 'var(--text, #080F35)',
           fontWeight: 700
         }}>
           {part.slice(2, -2)}

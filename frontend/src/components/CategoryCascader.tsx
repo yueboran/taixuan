@@ -39,7 +39,7 @@ function CustomSelect({
     <div className={`relative flex-1 ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`} ref={dropdownRef}>
       <div 
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className="w-full bg-[#1a1b1e]/80 backdrop-blur-md border border-white/10 hover:border-amber-500/30 rounded-xl px-4 py-3.5 text-[14px] text-[#E0E0E0] transition-colors flex justify-between items-center z-10"
+        className="w-full bg-[#080F35]/80 backdrop-blur-md border border-white/10 hover:border-[#C9C5FF]/30 rounded-xl px-4 py-3.5 text-[14px] text-[#C9C5FF] transition-colors flex justify-between items-center z-10"
       >
         <span className="truncate pr-4 select-none">{selectedOption ? selectedOption.label : "请选择"}</span>
         <ChevronDown
@@ -49,7 +49,7 @@ function CustomSelect({
       </div>
 
       {isOpen && !disabled && (
-        <div className="absolute z-50 w-full mt-2 bg-[#1a1b1e]/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.6)] max-h-60 overflow-y-auto py-1.5 custom-scrollbar origin-top animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute z-50 w-full mt-2 bg-[#080F35]/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-[0_8px_32px_rgba(8, 15, 53,0.6)] max-h-60 overflow-y-auto py-1.5 custom-scrollbar origin-top animate-in fade-in zoom-in-95 duration-100">
           {options.map((opt) => (
             <div
               key={opt.value}
@@ -58,7 +58,7 @@ function CustomSelect({
                 setIsOpen(false);
               }}
               className={`px-4 py-2.5 text-[14px] cursor-pointer transition-colors select-none mx-1.5 rounded-lg
-                ${value === opt.value ? 'bg-amber-500/20 text-amber-500 font-medium' : 'text-[#E0E0E0] hover:bg-white/10'}`}
+                ${value === opt.value ? 'bg-[#C9C5FF]/20 text-[#080F35] font-medium' : 'text-[#C9C5FF] hover:bg-white/10'}`}
             >
               {opt.label}
             </div>

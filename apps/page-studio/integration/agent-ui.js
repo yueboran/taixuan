@@ -1,18 +1,50 @@
 'use strict';
 // AI代理搜索与浏览器操作实况模块
 (() => {
-  // 构建与“QQ阅读网址”完全一致的标准表单项结构
+  // 构建 AI 搜索与网址导入切换式布局
+  const captureForm = $('capture-form');
+  const urlLabel = captureForm.querySelector('label[for="url"]');
+  const urlInput = $('url');
+  const urlBox = document.createElement('div');
+  urlBox.id = 'ps-url-import-box';
+  urlBox.className = 'ps-url-import-box';
+  urlLabel.before(urlBox);
+  urlBox.append(urlLabel, urlInput);
+
+  const modeSwitch = document.createElement('div');
+  modeSwitch.className = 'ps-input-mode-switch';
+  modeSwitch.setAttribute('role', 'tablist');
+  modeSwitch.setAttribute('aria-label', '添加方式');
+  modeSwitch.innerHTML = `
+    <button type="button" role="tab" id="ps-mode-ai" aria-selected="true">AI 搜书</button>
+    <button type="button" role="tab" id="ps-mode-url" aria-selected="false">网址导入</button>
+  `;
+
   const search = document.createElement('div');
   search.className = 'agent-search';
   search.innerHTML = `
-    <label for="agent-query" id="agent-heading">AI代理搜索</label>
+    <div class="ps-label-row">
+      <label for="agent-query" id="agent-heading">AI代理搜索</label>
+      <button type="button" class="ps-info-tip" title="输入完整或部分书名，由 AI 代理自动检索并填入 QQ 阅读网址。" aria-label="AI搜书说明">ⓘ</button>
+    </div>
     <div class="agent-query-row">
-      <input type="text" id="agent-query" maxlength="120" placeholder="告诉我想找的书名（例如：圈子圈套，或部分书名“圈子”）" autocomplete="off">
+      <input type="text" id="agent-query" maxlength="120" placeholder="输入书名（例如：圈子圈套）" autocomplete="off">
       <button id="agent-search" type="button" class="button secondary">搜索书籍</button>
     </div>
-    <p id="agent-feedback" class="hint" role="status" aria-live="polite">直接前往 QQ 阅读搜索，找到书籍后自动填入下方网址。</p>
+    <p id="agent-feedback" class="hint" role="status" aria-live="polite" hidden></p>
   `;
-  $('capture-form').querySelector('.reader-controls').after(search);
+  urlBox.before(modeSwitch, search);
+
+  function setInputMode(mode) {
+    const isAi = mode === 'ai';
+    $('ps-mode-ai').setAttribute('aria-selected', String(isAi));
+    $('ps-mode-url').setAttribute('aria-selected', String(!isAi));
+    search.hidden = !isAi;
+    urlBox.hidden = isAi;
+  }
+  $('ps-mode-ai').onclick = () => setInputMode('ai');
+  $('ps-mode-url').onclick = () => setInputMode('url');
+  setInputMode('ai');
 
   // 在执行卡片右侧添加第三个 Tab：浏览器操作实况
   const traceTab = document.createElement('button');
@@ -138,6 +170,7 @@
   $('agent-search').onclick = async () => {
     if (submitting) return;
     const query = $('agent-query').value.trim();
+    $('agent-feedback').hidden = false;
     if (!query) {
       $('agent-feedback').textContent = '请输入想找的书名。';
       $('agent-query').focus();

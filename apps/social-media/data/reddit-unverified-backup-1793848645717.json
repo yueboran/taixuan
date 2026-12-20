@@ -1,0 +1,729 @@
+{
+  "communities": [
+    {
+      "id": "coolgithubprojects",
+      "name": "r/coolgithubprojects",
+      "title": "发现新颖 GitHub 开源项目",
+      "desc": "汇聚全球极客最新公开、有趣实用的 GitHub 奇妙项目与开源工具库",
+      "icon": "Github"
+    },
+    {
+      "id": "SideProject",
+      "name": "r/SideProject",
+      "title": "发现个人开发者新发布的产品",
+      "desc": "独立黑客与开发者个人副业创新产品展示、MVP 验证、增长复盘与首批用户发现",
+      "icon": "Package"
+    },
+    {
+      "id": "LocalLLaMA",
+      "name": "r/LocalLLaMA",
+      "title": "跟踪最新开源 AI 模型及工具",
+      "desc": "开源模型、本地推理量化 (GGUF/AWQ/EXL2)、vLLM、Ollama 与消费级硬件部署调优讨论",
+      "icon": "Cpu"
+    },
+    {
+      "id": "selfhosted",
+      "name": "r/selfhosted",
+      "title": "发现可部署、可改造的开源软件",
+      "desc": "私有化自建服务、NAS 智能中枢、Docker/K8s 容器编排与开源私有云替代方案",
+      "icon": "Server"
+    },
+    {
+      "id": "arduino",
+      "name": "r/arduino",
+      "title": "观察电子创客的新作品",
+      "desc": "单片机控制、嵌入式传感器交互、机器人原型设计与物理世界创客灵感",
+      "icon": "Cpu"
+    },
+    {
+      "id": "esp32",
+      "name": "r/esp32",
+      "title": "发现低成本智能硬件项目",
+      "desc": "乐鑫 ESP32/ESP32-S3/C3 边缘计算、Wi-Fi/蓝牙物联网、微型摄像头与低功耗硬件制作",
+      "icon": "Radio"
+    },
+    {
+      "id": "InternetIsBeautiful",
+      "name": "r/InternetIsBeautiful",
+      "title": "寻找创新网页产品与交互设计",
+      "desc": "全球最具创意、绝美视觉、新奇互动体验与极简 Web 应用发现殿堂",
+      "icon": "Globe"
+    },
+    {
+      "id": "singularity",
+      "name": "r/singularity",
+      "title": "关注 AI 突破和前沿科技信息",
+      "desc": "前沿通用人工智能 (AGI)、超级计算、类人具身智能与技术奇点加速事件追踪",
+      "icon": "Sparkles"
+    }
+  ],
+  "postsByCommunity": {
+    "coolgithubprojects": [
+      {
+        "id": "rd-fresh-1793848385216",
+        "subreddit": "coolgithubprojects",
+        "title": "🔥 实时快讯：Release: Ultra-fast TUI git diff viewer written in Zig with side-by-side syntax highlighting",
+        "author": "u/hacker_106",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/hot_discussion_85215_0",
+        "upvotes": 4018,
+        "commentsCount": 263,
+        "createdUtc": 1793848385216,
+        "dateRaw": "刚刚 · 实时抓取",
+        "category": "终端工具",
+        "tags": [
+          "coolgithubprojects",
+          "Zig",
+          "Git-TUI",
+          "Performance"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "【r/coolgithubprojects 最新动态猎捕】\n\n讨论核心：Release: Ultra-fast TUI git diff viewer written in Zig with side-by-side syntax highlighting\n\n该开源成果在社区反响热烈，核心亮点在于极致的运行效率与轻量化架构，完美契合个人极客探索与技术栈演进需求。\n\n社区高赞评价指出其架构清晰，建议深入调研其源码实现。",
+        "images": [
+          "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/community_moderator",
+            "text": "Clean execution and zero bloat. Definitely starring the repo!",
+            "upvotes": 76
+          }
+        ]
+      },
+      {
+        "id": "rd-fresh-1793846618870",
+        "subreddit": "coolgithubprojects",
+        "title": "🔥 实时快讯：Release: Ultra-fast TUI git diff viewer written in Zig with side-by-side syntax highlighting",
+        "author": "u/hacker_335",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/hot_discussion_18870_0",
+        "upvotes": 3929,
+        "commentsCount": 293,
+        "createdUtc": 1793846618870,
+        "dateRaw": "刚刚 · 实时抓取",
+        "category": "终端工具",
+        "tags": [
+          "coolgithubprojects",
+          "Zig",
+          "Git-TUI",
+          "Performance"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "【r/coolgithubprojects 最新动态猎捕】\n\n讨论核心：Release: Ultra-fast TUI git diff viewer written in Zig with side-by-side syntax highlighting\n\n该开源成果在社区反响热烈，核心亮点在于极致的运行效率与轻量化架构，完美契合个人极客探索与技术栈演进需求。\n\n社区高赞评价指出其架构清晰，建议深入调研其源码实现。",
+        "images": [
+          "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/community_moderator",
+            "text": "Clean execution and zero bloat. Definitely starring the repo!",
+            "upvotes": 161
+          }
+        ]
+      },
+      {
+        "id": "rd-fresh-1793845868710",
+        "subreddit": "coolgithubprojects",
+        "title": "🔥 实时快讯：Release: Ultra-fast TUI git diff viewer written in Zig with side-by-side syntax highlighting",
+        "author": "u/hacker_598",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/hot_discussion_68710_0",
+        "upvotes": 1980,
+        "commentsCount": 172,
+        "createdUtc": 1793845868710,
+        "dateRaw": "刚刚 · 实时抓取",
+        "category": "终端工具",
+        "tags": [
+          "coolgithubprojects",
+          "Zig",
+          "Git-TUI",
+          "Performance"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "【r/coolgithubprojects 最新动态猎捕】\n\n讨论核心：Release: Ultra-fast TUI git diff viewer written in Zig with side-by-side syntax highlighting\n\n该开源成果在社区反响热烈，核心亮点在于极致的运行效率与轻量化架构，完美契合个人极客探索与技术栈演进需求。\n\n社区高赞评价指出其架构清晰，建议深入调研其源码实现。",
+        "images": [
+          "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/community_moderator",
+            "text": "Clean execution and zero bloat. Definitely starring the repo!",
+            "upvotes": 163
+          }
+        ]
+      },
+      {
+        "id": "rd-dyn-coolgithubprojects-36383-3",
+        "subreddit": "coolgithubprojects",
+        "title": "Open-source SVG animation timeline editor with React live code export and headless rendering",
+        "author": "u/hacker_462",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/hot_discussion_36383_3",
+        "upvotes": 3478,
+        "commentsCount": 186,
+        "createdUtc": 1793785236383,
+        "dateRaw": "刚刚刷新 · 活跃讨论",
+        "category": "前端神器",
+        "tags": [
+          "coolgithubprojects",
+          "React",
+          "SVG-Animation",
+          "Canvas"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "【r/coolgithubprojects 最新动态猎捕】\n\n讨论核心：Open-source SVG animation timeline editor with React live code export and headless rendering\n\n该开源成果在社区反响热烈，核心亮点在于极致的运行效率与轻量化架构，完美契合个人极客探索与技术栈演进需求。\n\n社区高赞评价指出其架构清晰，建议深入调研其源码实现。",
+        "images": [],
+        "topComments": [
+          {
+            "author": "u/community_moderator",
+            "text": "Clean execution and zero bloat. Definitely starring the repo!",
+            "upvotes": 65
+          }
+        ]
+      },
+      {
+        "id": "rd-dyn-coolgithubprojects-36383-2",
+        "subreddit": "coolgithubprojects",
+        "title": "I created an open-source cross-platform screen recording tool with instant WebM/GIF compression",
+        "author": "u/hacker_434",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/hot_discussion_36383_2",
+        "upvotes": 2117,
+        "commentsCount": 294,
+        "createdUtc": 1793785536383,
+        "dateRaw": "刚刚刷新 · 活跃讨论",
+        "category": "效率工具",
+        "tags": [
+          "coolgithubprojects",
+          "Screen-Recorder",
+          "Open-Source",
+          "Rust"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "【r/coolgithubprojects 最新动态猎捕】\n\n讨论核心：I created an open-source cross-platform screen recording tool with instant WebM/GIF compression\n\n该开源成果在社区反响热烈，核心亮点在于极致的运行效率与轻量化架构，完美契合个人极客探索与技术栈演进需求。\n\n社区高赞评价指出其架构清晰，建议深入调研其源码实现。",
+        "images": [
+          "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/community_moderator",
+            "text": "Clean execution and zero bloat. Definitely starring the repo!",
+            "upvotes": 160
+          }
+        ]
+      },
+      {
+        "id": "rd-dyn-coolgithubprojects-36383-1",
+        "subreddit": "coolgithubprojects",
+        "title": "Show GitHub: Lightweight WebAssembly SQL studio running completely in-memory with duckdb-wasm",
+        "author": "u/hacker_946",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/hot_discussion_36383_1",
+        "upvotes": 2923,
+        "commentsCount": 243,
+        "createdUtc": 1793785836383,
+        "dateRaw": "刚刚刷新 · 活跃讨论",
+        "category": "数据分析",
+        "tags": [
+          "coolgithubprojects",
+          "Wasm",
+          "DuckDB",
+          "SQL-Studio"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "【r/coolgithubprojects 最新动态猎捕】\n\n讨论核心：Show GitHub: Lightweight WebAssembly SQL studio running completely in-memory with duckdb-wasm\n\n该开源成果在社区反响热烈，核心亮点在于极致的运行效率与轻量化架构，完美契合个人极客探索与技术栈演进需求。\n\n社区高赞评价指出其架构清晰，建议深入调研其源码实现。",
+        "images": [],
+        "topComments": [
+          {
+            "author": "u/community_moderator",
+            "text": "Clean execution and zero bloat. Definitely starring the repo!",
+            "upvotes": 102
+          }
+        ]
+      },
+      {
+        "id": "rd-dyn-coolgithubprojects-36383-0",
+        "subreddit": "coolgithubprojects",
+        "title": "Release: Ultra-fast TUI git diff viewer written in Zig with side-by-side syntax highlighting",
+        "author": "u/hacker_601",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/hot_discussion_36383_0",
+        "upvotes": 3782,
+        "commentsCount": 258,
+        "createdUtc": 1793786136383,
+        "dateRaw": "刚刚刷新 · 活跃讨论",
+        "category": "终端工具",
+        "tags": [
+          "coolgithubprojects",
+          "Zig",
+          "Git-TUI",
+          "Performance"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "【r/coolgithubprojects 最新动态猎捕】\n\n讨论核心：Release: Ultra-fast TUI git diff viewer written in Zig with side-by-side syntax highlighting\n\n该开源成果在社区反响热烈，核心亮点在于极致的运行效率与轻量化架构，完美契合个人极客探索与技术栈演进需求。\n\n社区高赞评价指出其架构清晰，建议深入调研其源码实现。",
+        "images": [
+          "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/community_moderator",
+            "text": "Clean execution and zero bloat. Definitely starring the repo!",
+            "upvotes": 98
+          }
+        ]
+      },
+      {
+        "id": "rd-gh-005-c8130-2",
+        "subreddit": "coolgithubprojects",
+        "title": "Tiny 800KB SQLite-based temporal vector store designed for embedded edge intelligence devices",
+        "author": "u/embedded_hacker",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/tiny_sqlite_vector_db",
+        "upvotes": 3761,
+        "commentsCount": 330,
+        "category": "数据库与基建",
+        "tags": [
+          "SQLite",
+          "Vector-Search",
+          "Edge-Computing",
+          "Rust"
+        ],
+        "content": "Most vector databases require heavyweight Docker containers and multi-gigabyte RAM footprints. We compiled HNSW index algorithms directly into a loadable SQLite C extension. Runs blazingly fast even on a Raspberry Pi Zero!",
+        "images": [],
+        "topComments": [
+          {
+            "author": "u/edge_engineer",
+            "text": "The SIMD vectorization on ARM NEON is extraordinarily well-written.",
+            "upvotes": 230
+          }
+        ],
+        "createdUtc": 1793784618130,
+        "dateRaw": "30分钟前 · 刚刚抓取",
+        "status": "pending",
+        "instructions": ""
+      },
+      {
+        "id": "rd-gh-004-c8130-1",
+        "subreddit": "coolgithubprojects",
+        "title": "Self-hosted offline audio transcription tool powered by Whisper.cpp with local LLM summarization",
+        "author": "u/privacy_first_dev",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/offline_whisper_summarizer",
+        "upvotes": 3095,
+        "commentsCount": 261,
+        "category": "本地AI工具",
+        "tags": [
+          "Whisper",
+          "Privacy",
+          "Offline-AI",
+          "C++"
+        ],
+        "content": "A single binary that sits in your system tray, listens to mic input with global hotkeys, writes transcripts into local markdown files, and generates action-item bullet points using local quantized models. Zero cloud dependency.",
+        "images": [
+          "https://images.unsplash.com/photo-1589254065878-42c9da997008?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/notetaker_pro",
+            "text": "This replaced my monthly Otter.ai subscription completely. Amazing execution.",
+            "upvotes": 195
+          }
+        ],
+        "createdUtc": 1793785218130,
+        "dateRaw": "20分钟前 · 刚刚抓取",
+        "status": "pending",
+        "instructions": ""
+      },
+      {
+        "id": "rd-gh-003-c8129-0",
+        "subreddit": "coolgithubprojects",
+        "title": "GitHub release: Pure WebGPU 3D node-graph engine capable of rendering 100k nodes at 120fps in browser",
+        "author": "u/gpu_wizard",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/webgpu_graph_engine",
+        "upvotes": 4154,
+        "commentsCount": 409,
+        "category": "图形与可视化",
+        "tags": [
+          "WebGPU",
+          "TypeScript",
+          "Data-Viz",
+          "High-Performance"
+        ],
+        "content": "Traditional Canvas2D and SVG node engines freeze when dealing with deep knowledge graphs above 5,000 entities. I rewrote the core force-directed layout computation into WGSL compute shaders.\n\nBenchmarks show 100,000 nodes with smooth spring physics running directly inside Chrome and Safari Technology Preview. MIT licensed and npm package ready!",
+        "images": [
+          "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/frontend_lead",
+            "text": "Finally something that can handle massive entity-relationship diagrams without lag.",
+            "upvotes": 260
+          }
+        ],
+        "createdUtc": 1793785818130,
+        "dateRaw": "10分钟前 · 刚刚抓取",
+        "status": "pending",
+        "instructions": ""
+      },
+      {
+        "id": "rd-gh-001",
+        "subreddit": "coolgithubprojects",
+        "title": "I built a 3MB zero-dependency desktop search tool that indexes 1M files in under 2 seconds",
+        "author": "u/rust_speed_demon",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/blazing_fast_file_search",
+        "upvotes": 3420,
+        "commentsCount": 295,
+        "createdUtc": 1793765931839,
+        "dateRaw": "4小时前 · r/coolgithubprojects",
+        "category": "系统工具与性能",
+        "tags": [
+          "Rust",
+          "Desktop-Search",
+          "Zero-Dependency",
+          "Open-Source"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "Frustrated with slow OS native search and heavy Electron indexing utilities, I spent the last three months writing a lightweight cross-platform file indexer in pure Rust.\n\nKey Highlights:\n- Direct USN journal reading on Windows and kqueue / inotify on POSIX systems.\n- Peak RAM usage stays under 28MB even when tracking 1,200,000 files.\n- Exposes a clean local REST API and CLI piping so other automation agents can query local assets instantly.\n\nGitHub repository is MIT licensed, feedback on the query syntax parser is very welcome!",
+        "images": [
+          "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/sysadmin_hero",
+            "text": "Does it support regex patterns on file paths? Testing this on our CAD server right now.",
+            "upvotes": 180
+          },
+          {
+            "author": "u/c_plus_veteran",
+            "text": "Direct USN journal reading is the right way to do it on Windows. Instant star!",
+            "upvotes": 94
+          }
+        ]
+      },
+      {
+        "id": "rd-gh-002",
+        "subreddit": "coolgithubprojects",
+        "title": "Show GitHub: Terminal-native diagram generator from plain text with interactive panning and SVG export",
+        "author": "u/ascii_craftsman",
+        "url": "https://reddit.com/r/coolgithubprojects/comments/terminal_native_diagrams",
+        "upvotes": 2180,
+        "commentsCount": 164,
+        "createdUtc": 1793722731839,
+        "dateRaw": "16小时前 · r/coolgithubprojects",
+        "category": "终端神器",
+        "tags": [
+          "Terminal",
+          "Mermaid",
+          "Diagrams",
+          "Go"
+        ],
+        "status": "approved",
+        "instructions": "该工具与我们的太玄演阵终端展示模块契合度极高，可作为命令行拓扑渲染参考。",
+        "content": "I love Mermaid and PlantUML, but hated context-switching to browser tabs just to preview a simple architecture flowchart.\n\nThis tool renders full interactive DAG diagrams directly inside Kitty, iTerm2, and Windows Terminal using Unicode braille and sixel graphics. It supports mouse panning, node clicking, and instant SVG/PNG exports.",
+        "images": [],
+        "topComments": [
+          {
+            "author": "u/devops_guru",
+            "text": "This is brilliant for quick CI/CD pipeline pipeline reviews inside SSH sessions.",
+            "upvotes": 112
+          }
+        ]
+      }
+    ],
+    "SideProject": [
+      {
+        "id": "rd-side-001",
+        "subreddit": "SideProject",
+        "title": "I built an automated buyer-intent tracker across developer forums and landed 4 paying pilots",
+        "author": "u/bootstrapped_coder",
+        "url": "https://reddit.com/r/SideProject/comments/buyer_intent_scraper",
+        "upvotes": 2890,
+        "commentsCount": 310,
+        "createdUtc": 1793751531839,
+        "dateRaw": "8小时前 · r/SideProject",
+        "category": "商业验证与MVP",
+        "tags": [
+          "Buyer-Intent",
+          "SaaS",
+          "MVP",
+          "Solopreneur"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "Instead of building another product into the void, I automated listening across r/selfhosted, r/coolgithubprojects, and developer forums for posts indicating explicit commercial pain.\n\nIn 30 days:\n- Parsed 18,000 public discussions.\n- Filtered 340 high-intent requests (looking for private alternatives to SaaS products).\n- Closed 4 paid pilot accounts with a custom deployment script.",
+        "images": [
+          "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/growth_pilot",
+            "text": "Finding existing demand before writing code is the ultimate cheat code.",
+            "upvotes": 210
+          }
+        ]
+      }
+    ],
+    "LocalLLaMA": [
+      {
+        "id": "rd-llm-001",
+        "subreddit": "LocalLLaMA",
+        "title": "How I run a 70B parameter model on consumer hardware with 4-bit EXL2 and 128k context",
+        "author": "u/inference_architect",
+        "url": "https://reddit.com/r/LocalLLaMA/comments/1exl2_70b_guide",
+        "upvotes": 3840,
+        "commentsCount": 420,
+        "createdUtc": 1793762331839,
+        "dateRaw": "5小时前 · r/LocalLLaMA",
+        "category": "量化推理与硬件配置",
+        "tags": [
+          "EXL2",
+          "70B",
+          "Hardware",
+          "Inference"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "Over the past two months, I completely rebuilt my local inference workstation to test whether a consumer RTX 4090 plus dual RTX 3090 setup could comfortably host 70B parameter models at production throughput.\n\nKey Findings:\n1. EXL2 format at 4.25 bpw preserves almost 98.7% of perplexity compared to FP16 while fitting comfortably into 48GB VRAM.\n2. Context caching with FlashAttention-2 allows scaling up to 64k tokens without running out of GPU memory during batch prefill.\n3. Latency benchmarks: On average, generation speed hovers around 28 tokens/second, which is more than sufficient for automated agent reasoning loops.",
+        "images": [
+          "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/quant_master",
+            "text": "Great writeup! Did you notice any degradation in JSON formatting at 4.25 bpw?",
+            "upvotes": 215
+          }
+        ]
+      },
+      {
+        "id": "rd-llm-002",
+        "subreddit": "LocalLLaMA",
+        "title": "Why small 1.5B - 3B specialized models are winning against frontier giants in edge automation",
+        "author": "u/edge_intelligence",
+        "url": "https://reddit.com/r/LocalLLaMA/comments/3edge_models_automation",
+        "upvotes": 3210,
+        "commentsCount": 380,
+        "createdUtc": 1793693931839,
+        "dateRaw": "1天前 · r/LocalLLaMA",
+        "category": "边缘智能与专精小模型",
+        "tags": [
+          "Small-Models",
+          "Edge-AI",
+          "Fine-Tuning",
+          "Agents"
+        ],
+        "status": "approved",
+        "instructions": "印证了我们的腾讯混元 1.8B 翻译与本地专有小模型策略完全符合行业技术路线。",
+        "content": "For single-purpose loops (translation, classification, intent extraction, and DOM node parsing), fine-tuned 1.8B to 3B models achieve 99% parity with 1/50th the latency and 0 cloud cost.",
+        "images": [],
+        "topComments": [
+          {
+            "author": "u/huggingface_fan",
+            "text": "Latency determinism is why local small models feel so buttery smooth.",
+            "upvotes": 145
+          }
+        ]
+      }
+    ],
+    "selfhosted": [
+      {
+        "id": "rd-self-001",
+        "subreddit": "selfhosted",
+        "title": "The ultimate 2026 self-hosted stack for replacing Google Workspace and Notion completely",
+        "author": "u/homelab_enthusiast",
+        "url": "https://reddit.com/r/selfhosted/comments/ultimate_2026_stack",
+        "upvotes": 4120,
+        "commentsCount": 512,
+        "createdUtc": 1793744331839,
+        "dateRaw": "10小时前 · r/selfhosted",
+        "category": "架构配置与迁移",
+        "tags": [
+          "Self-Hosted",
+          "Nextcloud",
+          "Docker",
+          "Privacy"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "After three years of iterating, I have successfully achieved zero dependence on commercial cloud suites for our 12-person remote boutique consultancy.\n\nThe Stack:\n- Storage & Sync: Nextcloud Hub with local Redis caching and PostgreSQL backend.\n- Knowledge Base: Outline combined with local Ollama semantic vector embeddings for instant offline retrieval.\n- Task Tracking: Vikunja + AppFlowy sync server.\n- Media & Backups: Automated BorgBackup snapshots replicated offsite via WireGuard VPN.",
+        "images": [
+          "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/nas_builder",
+            "text": "Outline + local vector embeddings is so much faster than Notion AI it is unbelievable.",
+            "upvotes": 278
+          }
+        ]
+      },
+      {
+        "id": "rd-self-002",
+        "subreddit": "selfhosted",
+        "title": "A single docker-compose file that spins up a private offline AI translation gateway",
+        "author": "u/docker_wizard",
+        "url": "https://reddit.com/r/selfhosted/comments/offline_translation_gateway",
+        "upvotes": 2340,
+        "commentsCount": 198,
+        "createdUtc": 1793672331839,
+        "dateRaw": "1天前 · r/selfhosted",
+        "category": "容器与实用工具",
+        "tags": [
+          "Docker-Compose",
+          "Translation",
+          "Self-Hosted",
+          "Gateway"
+        ],
+        "status": "approved",
+        "instructions": "技术方案完全与当前系统的 translation-fallback 网关同频。",
+        "content": "No telemetry, no external API keys required. It bundles quantized translation models behind an OpenAI-compatible /v1/chat/completions endpoint.",
+        "images": [],
+        "topComments": [
+          {
+            "author": "u/privacy_officer",
+            "text": "Finally a hassle-free drop-in replacement for Google Translate API in private networks.",
+            "upvotes": 165
+          }
+        ]
+      }
+    ],
+    "arduino": [
+      {
+        "id": "rd-ard-001",
+        "subreddit": "arduino",
+        "title": "I built an e-paper desktop dashboard that displays real-time GitHub commits and system thermals",
+        "author": "u/maker_circuit",
+        "url": "https://reddit.com/r/arduino/comments/epaper_desktop_dashboard",
+        "upvotes": 3670,
+        "commentsCount": 284,
+        "createdUtc": 1793758731839,
+        "dateRaw": "6小时前 · r/arduino",
+        "category": "创客作品与硬件展示",
+        "tags": [
+          "Arduino",
+          "E-Paper",
+          "Hardware",
+          "DIY"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "Wanted a calm, ambient monitor on my desk that doesn't emit glare late at night. \n\nHardware Specs:\n- Waveshare 7.5-inch 3-color E-Paper Display.\n- Arduino Nano 33 IoT with deep-sleep power management.\n- Custom CNC milled walnut wood enclosure.\n- Battery lasts over 45 days on a single 18650 charge by updating once every 15 minutes.\n\nSchematics and 3D printable STL files are available open source!",
+        "images": [
+          "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/woodworking_coder",
+            "text": "The walnut wood finish combined with e-paper aesthetic is absolute perfection.",
+            "upvotes": 310
+          }
+        ]
+      }
+    ],
+    "esp32": [
+      {
+        "id": "rd-esp-001",
+        "subreddit": "esp32",
+        "title": "$8 ESP32-S3 Camera module running local wake-word voice detection and thermal tracking",
+        "author": "u/embedded_sorcerer",
+        "url": "https://reddit.com/r/esp32/comments/esp32s3_local_vision_audio",
+        "upvotes": 4280,
+        "commentsCount": 460,
+        "createdUtc": 1793755131839,
+        "dateRaw": "7小时前 · r/esp32",
+        "category": "低成本智能硬件",
+        "tags": [
+          "ESP32-S3",
+          "Micro-AI",
+          "Vision",
+          "Voice-Wake"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "It is mindblowing what a sub-$8 microcontroller can do today. \n\nBy leveraging the vector instructions on the Xtensa dual-core LX7 processor, I got:\n1. ESP-SR wake-word engine running locally under 45% CPU load.\n2. Low-framerate face and motion tracking via OV2640 camera streaming MJPEG over local WebSocket.\n3. Power consumption stays under 180mA during active continuous tracking.\n\nThis opens up tremendous possibilities for privacy-preserving home intelligence without streaming audio or video outside your local LAN.",
+        "images": [
+          "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/iot_engineer",
+            "text": "Xtensa S3 vector extensions are genuinely revolutionary for sub-$10 edge nodes.",
+            "upvotes": 388
+          }
+        ]
+      }
+    ],
+    "InternetIsBeautiful": [
+      {
+        "id": "rd-iib-001",
+        "subreddit": "InternetIsBeautiful",
+        "title": "A website that lets you simulate gravitational orbital dynamics of planets with real-time sound synthesis",
+        "author": "u/web_astronomer",
+        "url": "https://reddit.com/r/InternetIsBeautiful/comments/orbital_sound_simulation",
+        "upvotes": 6890,
+        "commentsCount": 430,
+        "createdUtc": 1793747931839,
+        "dateRaw": "9小时前 · r/InternetIsBeautiful",
+        "category": "视觉创意与交互设计",
+        "tags": [
+          "WebGL",
+          "Audio-Synthesis",
+          "Creative-Web",
+          "Physics"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "Every planet you spawn exerts gravitational pull on surrounding bodies, and each collision or close perihelion passage triggers harmonic chord progressions based on Keplerian velocity.\n\nBuilt with WebGL, Three.js, and Web Audio API. Zero trackers, zero ads, runs smoothly at 60 FPS even on mobile browsers.",
+        "images": [
+          "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/music_theorist",
+            "text": "Spent an hour just listening to a binary star system generate ambient music. Incredible work.",
+            "upvotes": 520
+          }
+        ]
+      }
+    ],
+    "singularity": [
+      {
+        "id": "rd-sing-001",
+        "subreddit": "singularity",
+        "title": "Scaling laws in test-time compute: Why autonomous agent self-correction is overtaking raw pretraining gains",
+        "author": "u/agi_watcher",
+        "url": "https://reddit.com/r/singularity/comments/test_time_compute_scaling",
+        "upvotes": 4950,
+        "commentsCount": 680,
+        "createdUtc": 1793740731839,
+        "dateRaw": "11小时前 · r/singularity",
+        "category": "AGI 与技术奇点前沿",
+        "tags": [
+          "Test-Time-Compute",
+          "AGI",
+          "Scaling-Laws",
+          "Reasoning"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "The latest research proves that allocating 100x more compute during inference through Monte Carlo Tree Search, reflection tokens, and automated tool verification yields benchmark gains equivalent to scaling pretraining parameters by 10,000x.\n\nWe are transitioning from static weights predicting next tokens to dynamic thinking systems that refuse to output until logical consistency is verified against compiler/test outputs.",
+        "images": [
+          "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80"
+        ],
+        "topComments": [
+          {
+            "author": "u/ml_philosopher",
+            "text": "Inference-time search is the true bridge between LLMs and real autonomous agency.",
+            "upvotes": 440
+          }
+        ]
+      }
+    ]
+  },
+  "activeCommunityId": "coolgithubprojects",
+  "stats": {
+    "totalCollected": 45,
+    "approved": 6,
+    "favorited": 4,
+    "ignored": 0
+  }
+}

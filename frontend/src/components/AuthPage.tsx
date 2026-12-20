@@ -114,9 +114,9 @@ export default function AuthPage({ onBack }: AuthPageProps) {
       <div className="w-full max-w-[420px] px-6 py-12 flex flex-col items-center justify-center relative bg-white sm:rounded-2xl sm:shadow-xl sm:border border-gray-100 mx-4">
         <div className="mb-10 flex flex-col items-center">
           <h1 className="font-display text-4xl sm:text-5xl font-black tracking-tighter text-gray-900 mb-1 select-none">
-            <span className="text-[#e50914]">迹</span>向
+            <span className="text-[#080F35]">迹</span>向
           </h1>
-          <div className="h-1 w-full bg-[#e50914]" />
+          <div className="h-1 w-full bg-[#080F35]" />
         </div>
 
         <div className="w-full">
@@ -125,7 +125,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
           </h2>
 
           {errorMsg && (
-            <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded border border-red-100 text-center">
+            <div className="mb-4 p-3 bg-[#E8EFFF] text-[#080F35] text-sm rounded border border-[#080F35] text-center">
               {errorMsg}
             </div>
           )}
@@ -139,7 +139,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-black font-medium focus:outline-none focus:ring-2 focus:ring-[#e50914]/50 focus:border-[#e50914] transition-colors"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-black font-medium focus:outline-none focus:ring-2 focus:ring-[#080F35]/50 focus:border-[#080F35] transition-colors"
                 />
               </div>
             )}
@@ -151,7 +151,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-black font-medium focus:outline-none focus:ring-2 focus:ring-[#e50914]/50 focus:border-[#e50914] transition-colors"
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-black font-medium focus:outline-none focus:ring-2 focus:ring-[#080F35]/50 focus:border-[#080F35] transition-colors"
               />
             </div>
 
@@ -164,7 +164,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
                     required
                     value={verificationCode}
                     onChange={(e) => setVerificationCode(e.target.value)}
-                    className="flex-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-black font-medium focus:outline-none focus:ring-2 focus:ring-[#e50914]/50 focus:border-[#e50914] transition-colors"
+                    className="flex-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-black font-medium focus:outline-none focus:ring-2 focus:ring-[#080F35]/50 focus:border-[#080F35] transition-colors"
                   />
                   <button
                     type="button"
@@ -185,7 +185,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-black font-medium focus:outline-none focus:ring-2 focus:ring-[#e50914]/50 focus:border-[#e50914] transition-colors"
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-black font-medium focus:outline-none focus:ring-2 focus:ring-[#080F35]/50 focus:border-[#080F35] transition-colors"
               />
             </div>
 
@@ -197,7 +197,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-black font-medium focus:outline-none focus:ring-2 focus:ring-[#e50914]/50 focus:border-[#e50914] transition-colors"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-black font-medium focus:outline-none focus:ring-2 focus:ring-[#080F35]/50 focus:border-[#080F35] transition-colors"
                 />
               </div>
             )}
@@ -205,7 +205,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 bg-[#e50914] hover:bg-[#d40812] text-white font-bold rounded-lg transition-colors mt-2 disabled:opacity-70 disabled:cursor-not-allowed shadow-md shadow-[#e50914]/20"
+              className="w-full py-3.5 bg-[#080F35] hover:bg-[#080F35] text-white font-bold rounded-lg transition-colors mt-2 disabled:opacity-70 disabled:cursor-not-allowed shadow-md shadow-[#080F35]/20"
             >
               {isLoading ? "请稍候..." : (isLogin ? "登录" : "注册")}
             </button>
@@ -219,7 +219,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
                   setIsLogin(!isLogin);
                   setErrorMsg("");
                 }}
-                className="text-[#e50914] hover:underline"
+                className="text-[#080F35] hover:underline"
               >
                 {isLogin ? "去注册" : "去登录"}
               </button>

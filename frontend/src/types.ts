@@ -16,11 +16,11 @@ export interface RadarDimensions {
 
 /** 雷达维度配置常量（标签 + 颜色） */
 export const RADAR_DIMS: { key: keyof RadarDimensions; label: string; color: string }[] = [
-  { key: 'concept',    label: '核心概念',   color: '#d0bcff' },
-  { key: 'research',   label: '深度调研',   color: '#4cd7f6' },
-  { key: 'planning',   label: '方案规划',   color: '#fbabff' },
-  { key: 'extension',  label: '拓展与延伸', color: '#4ade80' },
-  { key: 'evaluation', label: '价值与评估', color: '#f59e0b' },
+  { key: 'concept',    label: '核心概念',   color: '#C9C5FF' },
+  { key: 'research',   label: '深度调研',   color: '#0131CD' },
+  { key: 'planning',   label: '方案规划',   color: '#C9C5FF' },
+  { key: 'extension',  label: '拓展与延伸', color: '#B9FC01' },
+  { key: 'evaluation', label: '价值与评估', color: '#C9C5FF' },
 ];
 
 /** 计算雷达图总分（五维平均值） */

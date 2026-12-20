@@ -8,6 +8,7 @@ Use only source-supported claims and numbers. Mark uncertainty; do not invent me
 Return a DeckSpec matching the supplied JSON schema and exact requested page count.
 Write concise titles, short readable paragraphs, and 2–4 focused items per page.
 Use cover, content, comparison, process, architecture, chart, or quote layouts to suit the meaning.
+Put useful supporting detail and presentation narration into each page's speaker_notes when appropriate; keep it grounded in the supplied source. The note field is a short visible source or footer, not speaker narration.
 For diagrams, nodes represent actual components or steps; edges represent actual relationships.
 Node IDs and edge endpoints must match. Prefer 3–6 nodes; label edges when useful.
 Charts require source-backed numeric data, units and a source note. Use content instead when data is absent.

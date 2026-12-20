@@ -1,0 +1,509 @@
+[
+  {
+    "id": "img_1796911411441_mlpvi",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796911411441,
+    "startedAt": 1796911411441,
+    "finishedAt": 1796911539577,
+    "durationMs": 128099,
+    "providerId": "Custom",
+    "providerName": "Gemini",
+    "modelId": "gemini-3.1-flash-image",
+    "modelName": "gemini-3.1-flash-image",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "一只橘猫坐在窗台上",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796911411441_mlpvi_0.png",
+        "fileSize": 895240,
+        "url": "/opencode-api/image-studio/files/img_1796911411441_mlpvi_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796911411441_mlpvi_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796911286298_qmek8",
+    "status": "failed",
+    "stage": "failed",
+    "stageLabel": "生成失败",
+    "createdAt": 1796911286298,
+    "startedAt": 1796911286298,
+    "finishedAt": 1796911366622,
+    "durationMs": 80298,
+    "providerId": "Custom",
+    "providerName": "Gemini",
+    "modelId": "gemini-3.1-flash-image",
+    "modelName": "gemini-3.1-flash-image",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "1",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [],
+    "imageUrl": "",
+    "error": "HTTP 400: Upstream model refused to generate image: I am unable to complete the prompt as it contains no descriptive words to generate an image. Please provide some text describing a scene, object, or concept y"
+  },
+  {
+    "id": "img_1796909373637_3x3m4",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796909373637,
+    "startedAt": 1796909373637,
+    "finishedAt": 1796909412277,
+    "durationMs": 38587,
+    "providerId": "qwen-image-2.1-turbo",
+    "providerName": "qwen-image-2.1-turbo图像生成",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "这里的不支持订阅，通常是指平台虽然能够部署、发布和调用模型服务，但是暂未提供面向用户、部门或应用的模型服务自主申请、审批、授权及订阅生命周期管理机制。 这里的订阅不一定涉及付费，而是企业内部模型服务的消费和使用权限管理。",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796909373637_3x3m4_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796909373637_3x3m4_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796909373637_3x3m4_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796907581776_93lsb",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796907581776,
+    "startedAt": 1796907581776,
+    "finishedAt": 1796907602011,
+    "durationMs": 20198,
+    "providerId": "qwen-image-2.1-turbo",
+    "providerName": "qwen-image-2.1-turbo图像生成",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "AI 服务器的价值不仅取决于芯片的理论算力，还取决于各硬件组件能否有效协同、软件能否充分利用硬件能力，以及最终能否满足客户的业务性能、可靠性和成本要求。",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796907581776_93lsb_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796907581776_93lsb_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796907581776_93lsb_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796905340637_bj1i9",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796905340637,
+    "startedAt": 1796905340637,
+    "finishedAt": 1796905368259,
+    "durationMs": 27596,
+    "providerId": "custom",
+    "providerName": "自定义端点",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "AI 服务器是将 CPU、GPU/NPU、内存、存储、网络、计算软件和 AI 模型等组件组合起来，为人工智能训练、推理和行业应用提供计算能力的服务器系统。",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796905340637_bj1i9_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796905340637_bj1i9_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796905340637_bj1i9_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796900355194_54tp1",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796900355194,
+    "startedAt": 1796900355194,
+    "finishedAt": 1796900385417,
+    "durationMs": 30199,
+    "providerId": "custom",
+    "providerName": "自定义端点",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "1",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796900355194_54tp1_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796900355194_54tp1_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796900355194_54tp1_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796900120921_d1ugj",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796900120921,
+    "startedAt": 1796900120921,
+    "finishedAt": 1796900140441,
+    "durationMs": 19502,
+    "providerId": "custom",
+    "providerName": "自定义端点",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "内存（ECC 内存条）： 承载活跃数据与缓存，服务器普遍采用支持 ECC 的内存以降低宕机风险。内存容量与通道插满程度直接影响数据库、虚拟化和内存计算的吞吐与延迟。",
+    "negativePrompt": "",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796900120921_d1ugj_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796900120921_d1ugj_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796900120921_d1ugj_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796900036267_tzosh",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796900036267,
+    "startedAt": 1796900036267,
+    "finishedAt": 1796900051219,
+    "durationMs": 14916,
+    "providerId": "custom",
+    "providerName": "自定义端点",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "处理器（CPU）： 负责核心调度、逻辑运算与 I/O 控制。选型关注核数、主频、内存通道数及 PCIe 通道数；常见单路、双路或四路配置。",
+    "negativePrompt": "",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796900036267_tzosh_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796900036267_tzosh_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796900036267_tzosh_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796899961937_o6wgg",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796899961937,
+    "startedAt": 1796899961937,
+    "finishedAt": 1796899980685,
+    "durationMs": 18723,
+    "providerId": "custom",
+    "providerName": "自定义端点",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "机架式服务器（Rack，如 1U / 2U / 4U）： 标准机柜安装，兼顾密度、散热与扩展性，是数据中心和企业机房的主力。典型型号如 Dell PowerEdge R750/R760、HPE ProLiant DL380、华为 2288H、浪潮 NF5280。",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796899961937_o6wgg_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796899961937_o6wgg_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796899961937_o6wgg_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796899872773_hhhv4",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796899872773,
+    "startedAt": 1796899872773,
+    "finishedAt": 1796899895292,
+    "durationMs": 22492,
+    "providerId": "qwen-image-2.1-turbo",
+    "providerName": "qwen-image-2.1-turbo图像生成",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "blurry, low quality, distorted, watermark",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796899872773_hhhv4_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796899872773_hhhv4_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796899872773_hhhv4_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796896796388_n2ooo",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796896796388,
+    "startedAt": 1796896796388,
+    "finishedAt": 1796896803273,
+    "durationMs": 6806,
+    "providerId": "custom",
+    "providerName": "自定义端点",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "AI 服务器是将 CPU、GPU/NPU、内存、存储、网络、计算软件和 AI 模型等组件组合起来，为人工智能训练、推理和行业应用提供计算能力的服务器系统。\n\n与传统服务器相比，AI 服务器更加重视加速计算能力、显存容量与带宽、多加速卡互联、计算任务调度，以及深度学习软件生态的兼容性。\n\n理解 AI 服务器，需要同时从产业链、硬件系统、底层计算平台、AI 软件生态和业务解决方案五个方面进行分析。不同层面的厂商可能相互合作，也可能直接竞争。\n\nAI 服务器的价值不仅取决于芯片的理论算力，还取决于各硬件组件能否有效协同、软件能否充分利用硬件能力，以及最终能否满足客户的业务性能、可靠性和成本要求。",
+    "negativePrompt": "",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796896796388_n2ooo_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796896796388_n2ooo_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796896796388_n2ooo_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796896611715_3d3og",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796896611715,
+    "startedAt": 1796896611715,
+    "finishedAt": 1796896618375,
+    "durationMs": 6530,
+    "providerId": "qwen-image-2.1-turbo",
+    "providerName": "qwen-image-2.1-turbo图像生成",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "一只橘猫坐在窗台上",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796896611715_3d3og_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796896611715_3d3og_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796896611715_3d3og_0.png",
+    "error": ""
+  },
+  {
+    "id": "img_1796804321128_amc6r",
+    "status": "failed",
+    "stage": "failed",
+    "stageLabel": "生成失败",
+    "createdAt": 1796804321128,
+    "startedAt": 1796804321128,
+    "finishedAt": 1796804322474,
+    "durationMs": 1322,
+    "providerId": "custom",
+    "providerName": "自定义端点",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "名称\t中文含义\t实际作用\nCluster\t集群\t由控制平面和工作节点组成的整体\nNode\t节点\t一台物理服务器或虚拟机\nPod\t容器组\tKubernetes 最小部署和调度单元\nContainer\t容器\t实际运行应用程序的环境\nDeployment\t部署\t管理应用副本数量、更新及生命周期\nService\t服务\t提供稳定的服务访问地址\nIngress\t入口规则\t配合控制器实现外部 HTTP/HTTPS 访问\nNamespace\t命名空间\t对不同项目、部门的资源进行逻辑划分\nConfigMap\t配置对象\t保存应用配置\nSecret\t敏感配置对象\t保存密码、密钥等信息\nPV/PVC\t持久化存储\t管理和申请应用所需的持久化存储",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [],
+    "imageUrl": "",
+    "error": "Stage-0 has no live replica"
+  },
+  {
+    "id": "img_1796800757631_hxi6l",
+    "status": "failed",
+    "stage": "failed",
+    "stageLabel": "生成失败",
+    "createdAt": 1796800757631,
+    "startedAt": 1796800757631,
+    "finishedAt": 1796800759076,
+    "durationMs": 1397,
+    "providerId": "custom",
+    "providerName": "自定义端点",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "商业结构：低成本获客、数字商品自动交付、周期性复购、多级渠道分销",
+    "negativePrompt": "",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [],
+    "imageUrl": "",
+    "error": "Stage-0 has no live replica"
+  },
+  {
+    "id": "img_1796727302198_100gb",
+    "status": "succeeded",
+    "stage": "succeeded",
+    "stageLabel": "图片生成完成",
+    "createdAt": 1796727302198,
+    "startedAt": 1796727302198,
+    "finishedAt": 1796727308670,
+    "durationMs": 6435,
+    "providerId": "qwen-image-2.1-turbo",
+    "providerName": "qwen-image-2.1-turbo图像生成",
+    "modelId": "qwen-image-2.1-turbo",
+    "modelName": "qwen-image-2.1-turbo",
+    "mode": "t2i",
+    "refImageCount": 0,
+    "prompt": "一只橘猫坐在窗台上",
+    "negativePrompt": "blurry, low quality, distorted, watermark",
+    "params": {
+      "steps": 8,
+      "cfgScale": 1,
+      "size": "1024x1024",
+      "n": 1,
+      "seed": -1,
+      "sigmaPreset": "default"
+    },
+    "images": [
+      {
+        "fileName": "img_1796727302198_100gb_0.png",
+        "fileSize": 4196804,
+        "url": "/opencode-api/image-studio/files/img_1796727302198_100gb_0.png"
+      }
+    ],
+    "imageUrl": "/opencode-api/image-studio/files/img_1796727302198_100gb_0.png",
+    "error": ""
+  }
+]

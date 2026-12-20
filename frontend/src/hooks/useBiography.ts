@@ -141,7 +141,7 @@ export function useBiography() {
           },
           serviceInfo: {
             rankOrTitle: params.rankOrTitle || '名士',
-            rankBadgeColor: '#f59e0b',
+            rankBadgeColor: '#C9C5FF',
           },
           background: {
             education: params.education || '博覽群書，明曉事理',

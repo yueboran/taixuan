@@ -5,20 +5,19 @@ document.querySelector('#online-tab').after(bqgTab);
 const bqgPanel=document.createElement('div');
 bqgPanel.id='bqg-panel';bqgPanel.setAttribute('role','tabpanel');bqgPanel.setAttribute('aria-labelledby','bqg-tab');bqgPanel.hidden=true;
 bqgPanel.innerHTML=`<form id="bqg-form">
-<label for="bqg-url">笔趣阁作品或章节网址</label>
-<input id="bqg-url" type="url" required placeholder="https://www.bqg308.xyz/#/book/30132/5.html" autocomplete="off" aria-describedby="bqg-url-hint">
-<p class="hint" id="bqg-url-hint">支持 bqg308.xyz、bqg726.xyz 及已配置的同协议镜像。章节链接会自动填写起始章，作品链接从第 1 章开始。</p>
-<div class="buttons"><button type="button" id="bqg-catalog" class="button secondary">读取目录</button></div>
-<p class="login-tip">直接读取章节接口返回的标题与正文，无需打开阅读浏览器或设置正文选择器。</p>
+<label for="bqg-url">笔趣阁作品或章节网址 <button type="button" class="ps-info-tip" title="支持 bqg308.xyz、bqg726.xyz 及已配置的同协议镜像。章节链接会自动填写起始章，作品链接从第 1 章开始。直接读取接口正文，无需登录。" aria-label="笔趣阁网址说明">ⓘ</button></label>
+<div class="bqg-url-row">
+  <input id="bqg-url" type="url" required placeholder="https://www.bqg308.xyz/#/book/30132/5.html" autocomplete="off">
+  <button type="button" id="bqg-catalog" class="button secondary">读取目录</button>
+</div>
 <p id="bqg-feedback" class="login-tip" role="status" aria-live="polite" hidden></p>
 <div class="fields"><div><label for="bqg-title">电子书名</label><input id="bqg-title" placeholder="留空则从作品信息读取" maxlength="120"></div><div class="range"><label for="bqg-start">起始章 a</label><input id="bqg-start" type="number" min="1" max="10000" value="1" required></div><div class="range"><label for="bqg-end">结束章 b</label><input id="bqg-end" type="number" min="1" max="10000" value="1" required></div></div>
-<div class="format-note"><span class="format-icon">EPUB</span><div><strong>章节正文电子书</strong><p>保留章节标题与段落，正文可复制、搜索和调整字号。自动识别异常正文并尝试纠错，可暂停后继续。</p></div></div>
 <button class="button primary wide" id="bqg-submit" type="submit">加入执行队列 <span aria-hidden="true">→</span></button>
 </form>`;
 document.querySelector('#online-panel').after(bqgPanel);
 let bqgReading=false,bqgSubmitting=false,bqgInputRevision=0;
 function bqgFeedback(text){const element=$('bqg-feedback');element.textContent=text;element.hidden=false;}
-tab=function(name){for(const key of ['online','bqg']){const on=key===name;$(key+'-tab').classList.toggle('selected',on);$(key+'-tab').setAttribute('aria-selected',String(on));$(key+'-tab').tabIndex=on?0:-1;$(key+'-panel').hidden=!on;}};
+tab=function(name){for(const key of ['online','bqg']){const on=key===name;$(key+'-tab').classList.toggle('selected',on);$(key+'-tab').setAttribute('aria-selected',String(on));$(key+'-tab').tabIndex=on?0:-1;$(key+'-panel').hidden=!on;}const authRow=document.querySelector('.reader-controls');if(authRow)authRow.hidden=name!=='online';};
 for(const name of ['online','bqg']){
  $(name+'-tab').onclick=()=>tab(name);
  $(name+'-tab').onkeydown=event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const next=event.key==='Home'?'online':event.key==='End'?'bqg':name==='online'?'bqg':'online';tab(next);$(next+'-tab').focus();}};
@@ -45,7 +44,7 @@ $('bqg-form').onsubmit=async event=>{
  const start=Number($('bqg-start').value),end=Number($('bqg-end').value);
  if(end<start||end-start>1999){bqgFeedback('请核对章节范围，结束章不能小于起始章，每次最多 2000 章。');return;}
  bqgSubmitting=true;$('bqg-submit').disabled=true;$('bqg-submit').textContent='正在加入队列…';
- try{const job=await api('start',{kind:'bqg',url:$('bqg-url').value.trim(),title:$('bqg-title').value.trim(),start,end});selectedId=job.id;lastDetail='';bqgFeedback('笔趣阁任务已加入执行队列。');await refresh();}
+ try{const job=await api('start',{kind:'bqg',url:$('bqg-url').value.trim(),title:$('bqg-title').value.trim(),start,end});selectedId=job.id;lastDetail='';bqgFeedback(job.reused?'已有相同书籍和章节范围的任务，已切换至该任务。':'笔趣阁任务已加入执行队列。');await refresh();}
  catch(error){bqgFeedback(error.message);}
  finally{bqgSubmitting=false;$('bqg-submit').disabled=false;$('bqg-submit').textContent='加入执行队列';}
 };

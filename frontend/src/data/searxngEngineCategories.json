@@ -1,0 +1,937 @@
+{
+  "360search": [
+    "general"
+  ],
+  "360search videos": [
+    "videos"
+  ],
+  "500px": [
+    "images"
+  ],
+  "9gag": [
+    "social media"
+  ],
+  "abcnyheter": [
+    "general"
+  ],
+  "acfun": [
+    "videos"
+  ],
+  "adobe stock": [
+    "images"
+  ],
+  "adobe stock video": [
+    "videos"
+  ],
+  "adobe stock audio": [
+    "music"
+  ],
+  "alpine linux packages": [
+    "packages",
+    "it"
+  ],
+  "annas archive": [
+    "files",
+    "books"
+  ],
+  "ansa": [
+    "news"
+  ],
+  "apk mirror": [
+    "files",
+    "apps"
+  ],
+  "apple app store": [
+    "files",
+    "apps"
+  ],
+  "anaconda": [
+    "it"
+  ],
+  "arch linux wiki": [
+    "it",
+    "software wikis"
+  ],
+  "nixos wiki": [
+    "it",
+    "software wikis"
+  ],
+  "artic": [
+    "images"
+  ],
+  "artstation": [
+    "images"
+  ],
+  "arxiv": [
+    "science",
+    "scientific publications"
+  ],
+  "ayo": [
+    "general"
+  ],
+  "bandcamp": [
+    "music"
+  ],
+  "baidu": [
+    "general"
+  ],
+  "baidu images": [
+    "images"
+  ],
+  "baidu kaifa": [
+    "it"
+  ],
+  "wikipedia": [
+    "general"
+  ],
+  "bilibili": [
+    "videos"
+  ],
+  "bing": [
+    "general",
+    "web"
+  ],
+  "bing images": [
+    "images",
+    "web"
+  ],
+  "bing news": [
+    "news"
+  ],
+  "bing videos": [
+    "videos",
+    "web"
+  ],
+  "bitchute": [
+    "videos"
+  ],
+  "bitbucket": [
+    "it",
+    "repos"
+  ],
+  "boardreader": [
+    "general",
+    "social media"
+  ],
+  "bpb": [
+    "general"
+  ],
+  "btdigg": [
+    "files"
+  ],
+  "openverse": [
+    "images"
+  ],
+  "media.ccc.de": [
+    "videos"
+  ],
+  "cachy os packages": [
+    "packages",
+    "it"
+  ],
+  "cara": [
+    "images"
+  ],
+  "chefkoch": [
+    "other"
+  ],
+  "crossref": [
+    "science",
+    "scientific publications"
+  ],
+  "crowdview": [
+    "general"
+  ],
+  "yep": [
+    "general"
+  ],
+  "currency": [
+    "currency",
+    "general"
+  ],
+  "deezer": [
+    "music"
+  ],
+  "destatis": [
+    "other"
+  ],
+  "deviantart": [
+    "images"
+  ],
+  "devicons": [
+    "images",
+    "icons"
+  ],
+  "ddg definitions": [
+    "general"
+  ],
+  "docker hub": [
+    "it",
+    "packages"
+  ],
+  "encyclosearch": [
+    "general"
+  ],
+  "erowid": [
+    "other"
+  ],
+  "wikidata": [
+    "general"
+  ],
+  "dogpile": [
+    "general"
+  ],
+  "dogpile images": [
+    "images"
+  ],
+  "dogpile videos": [
+    "videos"
+  ],
+  "dogpile news": [
+    "news"
+  ],
+  "duckduckgo": [
+    "general",
+    "web"
+  ],
+  "duckduckgo web": [
+    "general"
+  ],
+  "duckduckgo images": [
+    "images"
+  ],
+  "duckduckgo videos": [
+    "videos"
+  ],
+  "duckduckgo news": [
+    "news"
+  ],
+  "duckduckgo weather": [
+    "weather",
+    "other"
+  ],
+  "apple maps": [
+    "map"
+  ],
+  "emojipedia": [
+    "other"
+  ],
+  "tineye": [
+    "general"
+  ],
+  "etymonline": [
+    "dictionaries",
+    "other"
+  ],
+  "1x": [
+    "images"
+  ],
+  "fastbot": [
+    "general"
+  ],
+  "fdroid": [
+    "files",
+    "apps"
+  ],
+  "findfiles": [
+    "files"
+  ],
+  "findfiles images": [
+    "images"
+  ],
+  "findfiles videos": [
+    "videos"
+  ],
+  "findfiles music": [
+    "music"
+  ],
+  "findthatmeme": [
+    "images"
+  ],
+  "fireball": [
+    "general"
+  ],
+  "fireball news": [
+    "news"
+  ],
+  "fireball videos": [
+    "videos"
+  ],
+  "flaticon": [
+    "images",
+    "icons"
+  ],
+  "flickr": [
+    "images"
+  ],
+  "free software directory": [
+    "it",
+    "software wikis"
+  ],
+  "frinkiac": [
+    "images"
+  ],
+  "fynd": [
+    "general"
+  ],
+  "fyyd": [
+    "other"
+  ],
+  "gabanza": [
+    "general"
+  ],
+  "geizhals": [
+    "shopping",
+    "other"
+  ],
+  "genius": [
+    "music",
+    "lyrics"
+  ],
+  "gentoo": [
+    "it",
+    "software wikis"
+  ],
+  "giphy": [
+    "images"
+  ],
+  "gitlab": [
+    "it",
+    "repos"
+  ],
+  "github": [
+    "it",
+    "repos"
+  ],
+  "codeberg": [
+    "it",
+    "repos"
+  ],
+  "gitea.com": [
+    "it",
+    "repos"
+  ],
+  "gmx": [
+    "general"
+  ],
+  "goodreads": [
+    "other"
+  ],
+  "google news": [
+    "news"
+  ],
+  "google cse": [
+    "general",
+    "web"
+  ],
+  "google cse images": [
+    "images",
+    "web"
+  ],
+  "google scholar": [
+    "science",
+    "scientific publications"
+  ],
+  "google play apps": [
+    "files",
+    "apps"
+  ],
+  "google play movies": [
+    "videos"
+  ],
+  "material icons": [
+    "images",
+    "icons"
+  ],
+  "habrahabr": [
+    "it"
+  ],
+  "hackernews": [
+    "it"
+  ],
+  "hex": [
+    "it",
+    "packages"
+  ],
+  "crates.io": [
+    "it",
+    "packages",
+    "cargo"
+  ],
+  "hoogle": [
+    "it",
+    "packages"
+  ],
+  "il post": [
+    "news"
+  ],
+  "huggingface": [
+    "it",
+    "repos"
+  ],
+  "huggingface datasets": [
+    "it",
+    "repos"
+  ],
+  "huggingface spaces": [
+    "it",
+    "repos"
+  ],
+  "imdb": [
+    "movies",
+    "other"
+  ],
+  "imgur": [
+    "images"
+  ],
+  "ina": [
+    "videos"
+  ],
+  "ipernity": [
+    "images"
+  ],
+  "iqiyi": [
+    "videos"
+  ],
+  "jisho": [
+    "dictionaries",
+    "other"
+  ],
+  "kickass": [
+    "files"
+  ],
+  "lemmy communities": [
+    "social media"
+  ],
+  "lemmy users": [
+    "social media"
+  ],
+  "lemmy posts": [
+    "social media"
+  ],
+  "lemmy comments": [
+    "social media"
+  ],
+  "library genesis": [
+    "files"
+  ],
+  "library of congress": [
+    "images"
+  ],
+  "lingva": [
+    "general",
+    "translate"
+  ],
+  "lobste.rs": [
+    "it"
+  ],
+  "lucide": [
+    "images",
+    "icons"
+  ],
+  "magnific": [
+    "images"
+  ],
+  "mastodon users": [
+    "social media"
+  ],
+  "mastodon hashtags": [
+    "social media"
+  ],
+  "mdn": [
+    "it"
+  ],
+  "metacpan": [
+    "it",
+    "packages"
+  ],
+  "microsoft learn": [
+    "it"
+  ],
+  "mixcloud": [
+    "music"
+  ],
+  "mozhi": [
+    "general",
+    "translate"
+  ],
+  "mwmbl": [
+    "general"
+  ],
+  "niconico": [
+    "videos"
+  ],
+  "npm": [
+    "it",
+    "packages"
+  ],
+  "nyaa": [
+    "files"
+  ],
+  "mankier": [
+    "it"
+  ],
+  "odysee": [
+    "videos"
+  ],
+  "ollama": [
+    "it",
+    "repos"
+  ],
+  "openairedatasets": [
+    "science"
+  ],
+  "openairepublications": [
+    "science"
+  ],
+  "openalex": [
+    "science",
+    "scientific publications"
+  ],
+  "openlibrary": [
+    "general",
+    "books"
+  ],
+  "openmeteo": [
+    "weather",
+    "other"
+  ],
+  "openstreetmap": [
+    "map"
+  ],
+  "openrepos": [
+    "files"
+  ],
+  "packagist": [
+    "it",
+    "packages"
+  ],
+  "pdbe": [
+    "science"
+  ],
+  "pexels": [
+    "images"
+  ],
+  "photon": [
+    "map"
+  ],
+  "picjumbo": [
+    "images"
+  ],
+  "pinterest": [
+    "images"
+  ],
+  "piratebay": [
+    "files"
+  ],
+  "pixabay images": [
+    "images"
+  ],
+  "pixabay videos": [
+    "videos"
+  ],
+  "podchaser": [
+    "other"
+  ],
+  "pub.dev": [
+    "packages",
+    "it"
+  ],
+  "public domain image archive": [
+    "images"
+  ],
+  "pubmed": [
+    "science",
+    "scientific publications"
+  ],
+  "pypi": [
+    "it",
+    "packages"
+  ],
+  "quark": [
+    "general"
+  ],
+  "quark images": [
+    "images"
+  ],
+  "qwant": [
+    "general",
+    "web"
+  ],
+  "qwant news": [
+    "news"
+  ],
+  "qwant images": [
+    "images",
+    "web"
+  ],
+  "qwant videos": [
+    "videos",
+    "web"
+  ],
+  "radio browser": [
+    "music",
+    "radio"
+  ],
+  "reuters": [
+    "news"
+  ],
+  "rottentomatoes": [
+    "movies",
+    "other"
+  ],
+  "searchmysite": [
+    "general",
+    "blogs"
+  ],
+  "selfhst icons": [
+    "images",
+    "icons"
+  ],
+  "sepiasearch": [
+    "videos"
+  ],
+  "shopify stock": [
+    "images"
+  ],
+  "sogou": [
+    "general"
+  ],
+  "sogou images": [
+    "images"
+  ],
+  "sogou videos": [
+    "videos"
+  ],
+  "sogou wechat": [
+    "news"
+  ],
+  "soundcloud": [
+    "music"
+  ],
+  "stackoverflow": [
+    "it",
+    "q&a"
+  ],
+  "stocksnap": [
+    "images"
+  ],
+  "askubuntu": [
+    "it",
+    "q&a"
+  ],
+  "superuser": [
+    "it",
+    "q&a"
+  ],
+  "discuss.python": [
+    "it",
+    "q&a"
+  ],
+  "caddy.community": [
+    "it",
+    "q&a"
+  ],
+  "pi-hole.community": [
+    "it",
+    "q&a"
+  ],
+  "privacywall": [
+    "general"
+  ],
+  "privacywall images": [
+    "images"
+  ],
+  "privacywall videos": [
+    "videos"
+  ],
+  "semantic scholar": [
+    "science",
+    "scientific publications"
+  ],
+  "startpage": [
+    "general",
+    "web"
+  ],
+  "startpage news": [
+    "news",
+    "web"
+  ],
+  "startpage images": [
+    "images",
+    "web"
+  ],
+  "steam": [
+    "other"
+  ],
+  "tokyotoshokan": [
+    "files"
+  ],
+  "solidtorrents": [
+    "files"
+  ],
+  "tagesschau": [
+    "general",
+    "news"
+  ],
+  "tmdb": [
+    "movies",
+    "other"
+  ],
+  "tusksearch": [
+    "general"
+  ],
+  "tusksearch images": [
+    "images"
+  ],
+  "tusksearch videos": [
+    "videos"
+  ],
+  "tusksearch news": [
+    "news"
+  ],
+  "unsplash": [
+    "images"
+  ],
+  "yandex": [
+    "general"
+  ],
+  "yandex images": [
+    "images"
+  ],
+  "yandex music": [
+    "music"
+  ],
+  "yahoo": [
+    "general",
+    "web"
+  ],
+  "youtube": [
+    "videos",
+    "music"
+  ],
+  "dailymotion": [
+    "videos"
+  ],
+  "vimeo": [
+    "videos"
+  ],
+  "wiby": [
+    "general",
+    "blogs"
+  ],
+  "wikibooks": [
+    "general",
+    "wikimedia"
+  ],
+  "wikinews": [
+    "news",
+    "wikimedia"
+  ],
+  "wikiquote": [
+    "general",
+    "wikimedia"
+  ],
+  "wikisource": [
+    "general",
+    "wikimedia"
+  ],
+  "wikispecies": [
+    "general",
+    "science",
+    "wikimedia"
+  ],
+  "wiktionary": [
+    "dictionaries",
+    "wikimedia",
+    "other"
+  ],
+  "wikiversity": [
+    "general",
+    "wikimedia"
+  ],
+  "wikivoyage": [
+    "general",
+    "wikimedia"
+  ],
+  "wikicommons.images": [
+    "images"
+  ],
+  "wikicommons.videos": [
+    "videos"
+  ],
+  "wikicommons.audio": [
+    "music"
+  ],
+  "wikicommons.files": [
+    "files"
+  ],
+  "wolframalpha": [
+    "general"
+  ],
+  "dictzone": [
+    "general",
+    "translate"
+  ],
+  "mymemory translated": [
+    "general",
+    "translate"
+  ],
+  "1337x": [
+    "files"
+  ],
+  "duden": [
+    "dictionaries",
+    "other"
+  ],
+  "seznam": [
+    "general",
+    "web"
+  ],
+  "mojeek": [
+    "general",
+    "web"
+  ],
+  "mojeek images": [
+    "images",
+    "web"
+  ],
+  "mojeek news": [
+    "news",
+    "web"
+  ],
+  "moviepilot": [
+    "movies",
+    "other"
+  ],
+  "national vulnerability database": [
+    "it"
+  ],
+  "naver": [
+    "general",
+    "web"
+  ],
+  "naver images": [
+    "images"
+  ],
+  "naver news": [
+    "news"
+  ],
+  "naver videos": [
+    "videos"
+  ],
+  "rubygems": [
+    "it",
+    "packages"
+  ],
+  "peertube": [
+    "videos"
+  ],
+  "mediathekviewweb": [
+    "videos"
+  ],
+  "yacy": [
+    "general"
+  ],
+  "yacy images": [
+    "images"
+  ],
+  "rumble": [
+    "videos"
+  ],
+  "reloado": [
+    "general"
+  ],
+  "resulthunter": [
+    "general"
+  ],
+  "resulthunter images": [
+    "images"
+  ],
+  "searchch": [
+    "general"
+  ],
+  "wordnik": [
+    "dictionaries",
+    "define",
+    "other"
+  ],
+  "woxikon.de synonyme": [
+    "dictionaries",
+    "other"
+  ],
+  "tootfinder": [
+    "social media"
+  ],
+  "uxwing": [
+    "images",
+    "icons"
+  ],
+  "voidlinux": [
+    "packages",
+    "it"
+  ],
+  "vuhuv": [
+    "general"
+  ],
+  "vuhuv images": [
+    "images"
+  ],
+  "vuhuv videos": [
+    "videos"
+  ],
+  "wikimini": [
+    "general"
+  ],
+  "wttr.in": [
+    "weather",
+    "other"
+  ],
+  "zapmeta": [
+    "general"
+  ],
+  "brave": [
+    "general",
+    "web"
+  ],
+  "brave.images": [
+    "images",
+    "web"
+  ],
+  "brave.videos": [
+    "videos",
+    "web"
+  ],
+  "brave.news": [
+    "news"
+  ],
+  "lib.rs": [
+    "it",
+    "packages"
+  ],
+  "sourcehut": [
+    "it",
+    "repos"
+  ],
+  "bt4g": [
+    "files"
+  ],
+  "pkg.go.dev": [
+    "packages",
+    "it"
+  ],
+  "senscritique": [
+    "movies",
+    "other"
+  ],
+  "minecraft wiki": [
+    "software wikis",
+    "other"
+  ],
+  "searchtoday": [
+    "general"
+  ],
+  "infospace": [
+    "general"
+  ]
+}

@@ -13,9 +13,9 @@ let queueTab = null;
 let activityTab = null;
 
 if (activitySection) {
-  // 修改卡片标题为“执行与校验”
+  // 修改卡片标题为“任务执行”
   const heading = activitySection.querySelector('.panel-heading h2');
-  if (heading) heading.textContent = '执行与校验';
+  if (heading) heading.textContent = '任务执行';
 
   // 创建与来源选择一致的 Tab 切换栏
   const tabsContainer = document.createElement('div');
@@ -34,7 +34,10 @@ if (activitySection) {
   queuePanel.setAttribute('aria-labelledby', 'queue-tab');
   queuePanel.innerHTML = `
     <div class="queue-toolbar">
-      <p id="queue-status" role="status" class="hint"></p>
+      <div class="queue-status-wrap">
+        <p id="queue-status" role="status" class="hint"></p>
+        <button type="button" class="ps-info-tip" title="任务按顺序逐个执行；暂停队列只停止后续调度，当前任务继续。暂停当前任务会暂停整个队列。失败后队列暂停，等待处理。重启后需手动运行队列。" aria-label="队列调度说明">ⓘ</button>
+      </div>
       <div class="buttons">
         <button type="button" id="queue-run" class="button secondary">运行队列</button>
         <button type="button" id="queue-pause" class="button secondary">暂停队列</button>
@@ -42,7 +45,6 @@ if (activitySection) {
     </div>
     <div id="queue-active"></div>
     <ol id="queue-list" class="queue-list"></ol>
-    <p class="hint">任务按顺序逐个执行；暂停队列只停止后续调度，当前任务继续。暂停当前任务会暂停整个队列。失败后队列暂停，等待处理。重启后需手动运行队列。</p>
   `;
 
   // 创建抓取校验面板，并将原有的空状态、任务详情、校验提示收纳进该面板
@@ -271,7 +273,7 @@ if (captureForm) {
         const job = await api('start', config());
         selectedId = job.id;
         lastDetail = '';
-        notice('任务已加入执行队列。');
+        notice(job.reused?'已定位已有任务，不会重复创建。需要续抓请点击继续任务。':'任务已加入执行队列。');
         await refresh();
       } catch (error) {
         notice(error.message);

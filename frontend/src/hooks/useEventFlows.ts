@@ -19,10 +19,33 @@ import type {
   FlowBranchItem,
   FlowNodeType,
   EventFlowFolder,
+  EventRelation,
+  EventRelationType,
+  CanvasPosition,
 } from '../types/eventFlow';
 
 const STORAGE_KEY = 'hk_event_flows_v1';
 const FOLDER_STORAGE_KEY = 'hk_event_folders_v1';
+const RELATION_STORAGE_KEY = 'hk_event_relations_v1';
+const CANVAS_POS_STORAGE_KEY = 'hk_event_canvas_positions_v1';
+
+// 初始示范跨事件关系（帮助用户一打开画布就能直观看到事件之间的箭头连线）
+const DEFAULT_EVENT_RELATIONS: EventRelation[] = [
+  {
+    id: 'rel-default-001',
+    sourceEventId: 'evt-20261010-003',
+    targetEventId: 'evt-20261012-001',
+    relationType: 'triggers',
+    createdAt: '2026-10-12T16:10:00.000Z',
+  },
+  {
+    id: 'rel-default-002',
+    sourceEventId: 'evt-20261012-001',
+    targetEventId: 'evt-20261011-002',
+    relationType: 'triggers',
+    createdAt: '2026-10-12T17:00:00.000Z',
+  },
+];
 
 export const DEFAULT_EVENT_FOLDERS: EventFlowFolder[] = [
   { id: 'folder-biz', name: '业务攻坚与工程交付', parentId: null, isExpanded: true, createdAt: 1 },
@@ -35,7 +58,7 @@ export const DEFAULT_EVENT_FOLDERS: EventFlowFolder[] = [
 const DEFAULT_EVENT_FLOWS: EventFlow[] = [
   {
     id: 'evt-20261012-001',
-    title: '璀璨星图前端工程重构与事件流系统建设',
+    title: '太玄前端工程重构与事件流系统建设',
     status: 'in_progress',
     category: '业务攻坚',
     priority: 'high',
@@ -235,6 +258,50 @@ export function useEventFlows() {
   const [activeEventId, setActiveEventId] = useState<string | null>(() => {
     return DEFAULT_EVENT_FLOWS[0]?.id || null;
   });
+
+  // 跨事件关系连线状态（持久化至 localStorage）
+  const [relations, setRelations] = useState<EventRelation[]>(() => {
+    try {
+      const stored = localStorage.getItem(RELATION_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {
+      console.error('Failed to parse event relations:', e);
+    }
+    return DEFAULT_EVENT_RELATIONS;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(RELATION_STORAGE_KEY, JSON.stringify(relations));
+    } catch (e) {
+      console.error('Failed to save event relations:', e);
+    }
+  }, [relations]);
+
+  // 无限画布节点自定义坐标映射（key 为事件 ID 或 folder:<folderId>）
+  const [canvasPositions, setCanvasPositions] = useState<Record<string, CanvasPosition>>(() => {
+    try {
+      const stored = localStorage.getItem(CANVAS_POS_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {
+      console.error('Failed to parse canvas positions:', e);
+    }
+    return {};
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CANVAS_POS_STORAGE_KEY, JSON.stringify(canvasPositions));
+    } catch (e) {
+      console.error('Failed to save canvas positions:', e);
+    }
+  }, [canvasPositions]);
 
   const activeEvent = useMemo(() => {
     if (!events.length) return null;
@@ -551,9 +618,83 @@ export function useEventFlows() {
     );
   }, []);
 
-  // 7. 删除事件
+  // 7. 删除事件（同步清理关联的跨事件关系与画布坐标）
   const deleteEvent = useCallback((eventId: string) => {
     setEvents((prev) => prev.filter((e) => e.id !== eventId));
+    setRelations((prev) =>
+      prev.filter((r) => r.sourceEventId !== eventId && r.targetEventId !== eventId)
+    );
+    setCanvasPositions((prev) => {
+      if (!(eventId in prev)) return prev;
+      const next = { ...prev };
+      delete next[eventId];
+      return next;
+    });
+  }, []);
+
+  // 11. 创建跨事件关系
+  const addRelation = useCallback(
+    (params: {
+      sourceEventId: string;
+      targetEventId: string;
+      relationType: EventRelationType;
+      label?: string;
+      description?: string;
+      sourceHandle?: string;
+      targetHandle?: string;
+    }): { created: EventRelation | null; reason?: string } => {
+      if (!params.sourceEventId || !params.targetEventId) {
+        return { created: null, reason: '请选择有效的源事件与目标事件' };
+      }
+      if (params.sourceEventId === params.targetEventId) {
+        return { created: null, reason: '不能将事件与自身建立关系' };
+      }
+      const newRel: EventRelation = {
+        id: `rel-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        sourceEventId: params.sourceEventId,
+        targetEventId: params.targetEventId,
+        sourceHandle: params.sourceHandle,
+        targetHandle: params.targetHandle,
+        relationType: params.relationType,
+        label: params.label?.trim() || undefined,
+        description: params.description?.trim() || undefined,
+        createdAt: new Date().toISOString(),
+      };
+      setRelations((prev) => {
+        const duplicate = prev.some(
+          (r) =>
+            r.sourceEventId === newRel.sourceEventId &&
+            r.targetEventId === newRel.targetEventId &&
+            r.relationType === newRel.relationType
+        );
+        if (duplicate) return prev;
+        return [...prev, newRel];
+      });
+      return { created: newRel };
+    },
+    []
+  );
+
+  // 12. 更新跨事件关系（类型、标签、备注或反转方向）
+  const updateRelation = useCallback((relationId: string, partial: Partial<EventRelation>) => {
+    setRelations((prev) =>
+      prev.map((rel) => (rel.id === relationId ? { ...rel, ...partial } : rel))
+    );
+  }, []);
+
+  // 13. 删除跨事件关系
+  const deleteRelation = useCallback((relationId: string) => {
+    setRelations((prev) => prev.filter((rel) => rel.id !== relationId));
+  }, []);
+
+  // 14. 批量更新画布节点坐标
+  const updateCanvasPositions = useCallback((updates: Record<string, CanvasPosition>) => {
+    setCanvasPositions((prev) => ({ ...prev, ...updates }));
+  }, []);
+
+  // 15. 重置所有画布坐标（恢复默认按左侧列表结构自动排版）
+  const resetCanvasPositions = useCallback(() => {
+    setCanvasPositions({});
   }, []);
 
   // 8. 从大模型生成的 JSON 一键导入新事件
@@ -647,5 +788,12 @@ export function useEventFlows() {
     deleteNode,
     deleteEvent,
     importEventFromJson,
+    relations,
+    addRelation,
+    updateRelation,
+    deleteRelation,
+    canvasPositions,
+    updateCanvasPositions,
+    resetCanvasPositions,
   };
 }

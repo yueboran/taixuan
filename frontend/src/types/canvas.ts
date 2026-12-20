@@ -102,3 +102,83 @@ export interface CanvasDocument {
   updatedAt: number;
   state: CanvasState;
 }
+
+/** 画布展示与嵌入模式 */
+export type CanvasEmbedMode = 'fullscreen' | 'embedded' | 'modal' | 'card';
+
+/** 画布实例命令式控制器句柄 (Ref Handle) */
+export interface CanvasHandle {
+  /** 获取当前画布完整状态 */
+  getState: () => CanvasState;
+  /** 加载/覆盖画布状态 */
+  setState: (state: CanvasState) => void;
+  /** 动态向画布中添加一个元素块，返回生成的元素 ID */
+  addItem: (item: Partial<CanvasItem>) => string;
+  /** 根据 ID 删除画布元素 */
+  deleteItem: (id: string) => void;
+  /** 清空画布中的所有图元与连线 */
+  clearCanvas: () => void;
+  /** 重置视口缩放 (100%) 与平移坐标 (0, 0) */
+  resetView: () => void;
+  /** 导出当前画布内容为 PNG 图片 DataURL */
+  exportAsPng: () => Promise<string>;
+  /** 放大画布 */
+  zoomIn: () => void;
+  /** 缩小画布 */
+  zoomOut: () => void;
+}
+
+/** 可复用画布主组件属性规范 */
+export interface ReusableCanvasProps {
+  /** 嵌入模式：fullscreen 全屏, embedded 容器嵌入, modal 弹窗模式, card 卡片模式 */
+  mode?: CanvasEmbedMode;
+  /** 容器自定义样式名 */
+  className?: string;
+  /** 容器内联样式 */
+  style?: React.CSSProperties;
+  /** 初始画布数据（非受控） */
+  initialState?: CanvasState;
+  /** 实时画布数据（受控模式） */
+  value?: CanvasState;
+  /** 画布数据变更回调 */
+  onChange?: (state: CanvasState) => void;
+  /** 触发手动保存时的回调 */
+  onSave?: (state: CanvasState) => void;
+  /** 画布业务 ID（用于隔离多画布本地缓存） */
+  canvasId?: string;
+  /** 本地缓存自定义 Key，如传入则优先使用此 Key 持久化 */
+  storageKey?: string;
+  /** 是否开启只读模式（禁用编辑、拖拽移动与添加图元） */
+  readOnly?: boolean;
+  /** 是否显示底部悬浮工具栏 */
+  showToolbar?: boolean;
+  /** 是否显示缩放/对齐辅助控制器 */
+  showZoomControls?: boolean;
+  /** 启用的工具模式子集，未传入则默认启用全部工具 */
+  enabledTools?: EdgelessToolMode[];
+  /** 自定义工具栏额外操作按钮（如“插入业务指标”、“生成商业模式”等） */
+  extraToolbarActions?: React.ReactNode;
+  /** 画布顶部标题（在 modal 或 card 模式下展示） */
+  title?: string;
+  /** 关闭画布回调（在 modal 或抽屉模式下使用） */
+  onClose?: () => void;
+  /** 日记列表（可选，用于插入日记卡片） */
+  journalEntries?: JournalEntry[];
+  /** 打开添加日记的回调 */
+  onOpenAddJournal?: () => void;
+}
+
+/** 弹窗画板组件属性规范 */
+export interface CanvasModalProps extends Omit<ReusableCanvasProps, 'mode'> {
+  /** 弹窗显隐状态 */
+  isOpen: boolean;
+  /** 关闭弹窗 */
+  onClose: () => void;
+  /** 弹窗标题 */
+  title?: string;
+  /** 弹窗宽度，默认 90vw 或 1200px */
+  width?: string | number;
+  /** 弹窗高度，默认 85vh */
+  height?: string | number;
+}
+

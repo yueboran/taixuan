@@ -61,21 +61,21 @@ export const GlobalCommandModal: React.FC<GlobalCommandModalProps> = ({
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="xl">
       <div className="flex flex-col gap-4 -m-2">
         {/* 搜索输入 */}
-        <div className="relative flex items-center border-b border-[#e2e8f0] pb-3 px-1">
-          <Search size={18} className="text-[#94a3b8] absolute left-3" />
+        <div className="relative flex items-center border-b border-[#C9C5FF] pb-3 px-1">
+          <Search size={18} className="text-[#080F35]/45 absolute left-3" />
           <input
             autoFocus
             type="text"
             placeholder="输入关键词跳转页面或搜索项目/知识..."
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-sm bg-transparent border-none outline-none text-[#0f172a] placeholder-[#94a3b8]"
+            className="w-full pl-10 pr-4 py-2 text-sm bg-transparent border-none outline-none text-[#080F35] placeholder-[#080F35]"
           />
         </div>
 
         {/* 快速导航分组 */}
         <div className="flex flex-col gap-2">
-          <span className="text-[11px] font-bold tracking-wider text-[#94a3b8] uppercase px-2">
+          <span className="text-[11px] font-bold tracking-wider text-[#080F35]/45 uppercase px-2">
             页面导航
           </span>
           <div className="grid grid-cols-2 gap-1.5">
@@ -89,7 +89,7 @@ export const GlobalCommandModal: React.FC<GlobalCommandModalProps> = ({
                     onNavigate(nav.key);
                     onClose();
                   }}
-                  className="flex items-center gap-2.5 p-2 px-3 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#f1f5f9] hover:text-[#2b5aed] transition-colors text-left cursor-pointer border border-transparent hover:border-[#e2e8f0]"
+                  className="flex items-center gap-2.5 p-2 px-3 rounded-lg text-xs font-medium text-[#080F35]/86 hover:bg-[#E8EFFF] hover:text-[#0131CD] transition-colors text-left cursor-pointer border border-transparent hover:border-[#C9C5FF]"
                 >
                   <Icon size={15} />
                   <span>{nav.label}</span>

@@ -10,7 +10,7 @@ test('AI search shows live trace in third tab and fills QQ URL without changing 
   const html=await(await fetch(base+'/studio-app/')).text(),token=html.match(/name="studio-token" content="([a-f0-9]+)"/)[1];
   const invalid=await fetch(base+'/studio-app/api/agent-search',{method:'POST',headers:{'x-studio-token':token},body:JSON.stringify({title:''})});assert.equal(invalid.status,400);
   browser=await chromium.launch({executablePath:await browserPath(),headless:true});const page=await browser.newPage({viewport:{width:1440,height:1100}});page.setDefaultTimeout(8000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'/studio-app/');await page.locator('#agent-heading').waitFor();assert.equal(await page.locator('#agent-heading').innerText(),'AI代理搜索');
+  await page.goto(base+'/studio-app/?view=capture');await page.locator('#agent-heading').waitFor();assert.equal(await page.locator('#agent-heading').innerText(),'AI代理搜索');
   assert.ok(await page.evaluate(()=>document.querySelector('#agent-heading').compareDocumentPosition(document.querySelector('#url'))&Node.DOCUMENT_POSITION_FOLLOWING));
   assert.equal(await page.locator('#activity-tabs [role=tab]').count(),3);assert.equal(await page.locator('#bqg-tab').count(),1);
   await page.locator('#activity-tab').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#agent-tab').getAttribute('aria-selected'),'true');assert.equal(await page.locator('#activity-panel').isVisible(),false);

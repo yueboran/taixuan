@@ -125,7 +125,7 @@ export const PRESET_AGENTS: AgentInfo[] = [
   {
     id: 'knowledge-graph-agent',
     name: '知识图谱多跳推理 Agent',
-    description: '穿透璀璨星图知识库，进行多跳实体关系抽取与证据链溯源',
+    description: '穿透太玄知识库，进行多跳实体关系抽取与证据链溯源',
     avatarIcon: 'Compass',
     difyWorkflowKey: 'dify_kg_rag_flow',
     category: 'analysis',
@@ -182,7 +182,7 @@ export const AVAILABLE_CHAT_MODELS: ChatModelOption[] = [
     name: 'OpenCode · 架构与研发助理',
     provider: 'DeepSeek',
     tag: '本地+算力连通',
-    badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    badgeColor: 'bg-[#B9FC01] text-[#080F35] border-[#080F35]/25',
     description: '接入本地 OpenCode 服务与 SiliconFlow，专精代码审查、重构与架构推演',
     contextWindow: '128K',
     isRecommended: true,
@@ -192,7 +192,7 @@ export const AVAILABLE_CHAT_MODELS: ChatModelOption[] = [
     name: '星图智言 · DeepSeek-V3',
     provider: 'DeepSeek',
     tag: '旗舰通用',
-    badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    badgeColor: 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF]',
     description: '综合理解敏锐，长文本业务提炼与结构化组件格式化首选',
     contextWindow: '128K',
   },
@@ -201,7 +201,7 @@ export const AVAILABLE_CHAT_MODELS: ChatModelOption[] = [
     name: '星图智言 · DeepSeek-R1',
     provider: 'DeepSeek',
     tag: '深度思考',
-    badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
+    badgeColor: 'bg-[#C9C5FF] text-[#0131CD] border-[#C9C5FF]',
     description: '具备完整思维链 (CoT)，擅长复杂系统架构、算法推演与严密逻辑',
     contextWindow: '128K',
   },
@@ -210,7 +210,7 @@ export const AVAILABLE_CHAT_MODELS: ChatModelOption[] = [
     name: 'Gemini 2.5 Pro',
     provider: 'Google',
     tag: '超长上下文',
-    badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
+    badgeColor: 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF]',
     description: '多模态感知与百万 Token 吞吐，多篇超长文档综合检索与关联分析',
     contextWindow: '1000K',
   },
@@ -219,7 +219,7 @@ export const AVAILABLE_CHAT_MODELS: ChatModelOption[] = [
     name: 'Claude 3.7 Sonnet',
     provider: 'Anthropic',
     tag: '编程大师',
-    badgeColor: 'bg-amber-50 text-amber-800 border-amber-200',
+    badgeColor: 'bg-[#C9C5FF] text-[#080F35] border-[#C9C5FF]',
     description: '全栈工程化代码设计与交互式组件生成大师，遵循规范极其严谨',
     contextWindow: '200K',
   },
@@ -228,9 +228,53 @@ export const AVAILABLE_CHAT_MODELS: ChatModelOption[] = [
     name: 'GPT-4o 全球基座',
     provider: 'OpenAI',
     tag: '全能平衡',
-    badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    badgeColor: 'bg-[#B9FC01] text-[#080F35] border-[#080F35]/25',
     description: '响应敏捷的高情商通用大模型，擅长开放式头脑风暴与跨领域对话',
     contextWindow: '128K',
   },
 ];
+
+/** 对话智能体展示与嵌入模式 */
+export type AgentChatEmbedMode = 'fullscreen' | 'embedded' | 'modal' | 'card' | 'drawer';
+
+/** 可复用对话智能体主组件属性规范 */
+export interface ReusableAgentChatProps {
+  /** 嵌入模式：fullscreen 全屏, embedded 容器嵌入, modal 弹窗模式, card 卡片模式, drawer 抽屉 */
+  mode?: AgentChatEmbedMode;
+  /** 容器自定义类名 */
+  className?: string;
+  /** 容器内联样式 */
+  style?: React.CSSProperties;
+  /** 窗口/卡片标题 */
+  title?: string;
+  /** 默认选中的会话 ID */
+  defaultSessionId?: string;
+  /** 是否隐藏左侧会话侧栏（适合窄屏或紧凑卡片） */
+  hideSidebar?: boolean;
+  /** 是否显示关闭按钮 */
+  showClose?: boolean;
+  /** 关闭回调 */
+  onClose?: () => void;
+  /** 页面路由导航回调 */
+  onNavigate?: (tabName: string) => void;
+  /** 初始化输入框提示词（可选） */
+  initialPrompt?: string;
+  /** 当前登录用户信息（用于消息气泡展示用户名称等） */
+  currentUser?: any;
+}
+
+/** 弹窗对话智能体组件属性规范 */
+export interface AgentChatModalProps extends Omit<ReusableAgentChatProps, 'mode'> {
+  /** 弹窗显隐状态 */
+  isOpen: boolean;
+  /** 关闭弹窗 */
+  onClose: () => void;
+  /** 弹窗标题 */
+  title?: string;
+  /** 弹窗宽度，默认 90vw 或 1200px */
+  width?: string | number;
+  /** 弹窗高度，默认 86vh */
+  height?: string | number;
+}
+
 

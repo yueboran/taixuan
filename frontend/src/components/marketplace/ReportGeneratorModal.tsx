@@ -230,7 +230,7 @@ ${highlights}${suppText}
         // 周报模板生成
         const weeklyItems = chosenSources.length > 0
           ? chosenSources.map((s, idx) => `#### ${idx + 1}. 《${s.title}》（${s.sourceLabel} · ${s.date}）\n- **交付成果**：${s.summary || s.content.slice(0, 100)}\n- **价值落地**：形成长期知识积累，为团队协同与工程演进提供底座支撑。`).join('\n\n')
-          : `#### 1. 前端现代化工程演进与架构解耦\n- **交付成果**：完成璀璨星图整体中枢重构，打通模型对话、知识库与应用广场。\n#### 2. AI 智能意图流转中枢落成\n- **交付成果**：实现自然语言输入智能分类，附带格式化组件直接无缝流转至知识库。`;
+          : `#### 1. 前端现代化工程演进与架构解耦\n- **交付成果**：完成太玄整体中枢重构，打通模型对话、知识库与应用广场。\n#### 2. AI 智能意图流转中枢落成\n- **交付成果**：实现自然语言输入智能分类，附带格式化组件直接无缝流转至知识库。`;
 
         const suppText = supplementNotes.trim() ? `\n\n> 本周补充要点：${supplementNotes.trim()}` : '';
 
@@ -337,11 +337,11 @@ ${weeklyItems}${suppText}
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5E7EB] w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-2xl shadow-2xl border border-[#E8EFFF] w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
         {/* 头部标题栏 */}
-        <div className="px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between bg-linear-to-r from-indigo-50/70 via-white to-purple-50/50">
+        <div className="px-6 py-4 border-b border-[#E8EFFF] flex items-center justify-between bg-linear-to-r from-[#E8EFFF]/70 via-white to-[#C9C5FF]/50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#5146D8] to-indigo-500 text-white flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0131CD] to-[#0131CD] text-white flex items-center justify-center shadow-xs">
               <FileText size={20} />
             </div>
             <div>
@@ -352,8 +352,8 @@ ${weeklyItems}${suppText}
                 <span
                   className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
                     isDaily
-                      ? 'bg-amber-50 text-amber-700 border-amber-200'
-                      : 'bg-indigo-50 text-[#5146D8] border-indigo-200'
+                      ? 'bg-[#C9C5FF] text-[#080F35] border-[#C9C5FF]'
+                      : 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF]'
                   }`}
                 >
                   {isDaily ? '📅 当前模式：工作日报' : '📊 当前模式：工作周报'}
@@ -375,14 +375,14 @@ ${weeklyItems}${suppText}
         </div>
 
         {/* 主体分栏内容 */}
-        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-[#F7F8FA]">
+        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-[#E8EFFF]">
           {/* 左侧控制区：时间选择与知识库素材勾选（占 5 栏） */}
           <div className="lg:col-span-5 space-y-5 flex flex-col">
             {/* 1. 时间范围选择卡片 */}
-            <div className="bg-white p-4.5 rounded-xl border border-[#E5E7EB] shadow-2xs space-y-3.5">
+            <div className="bg-white p-4.5 rounded-xl border border-[#E8EFFF] shadow-2xs space-y-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <Calendar size={14} className="text-[#5146D8]" />
+                  <Calendar size={14} className="text-[#0131CD]" />
                   <span>选择时间范围</span>
                 </span>
                 <span className="text-[11px] text-slate-400 font-medium">
@@ -397,7 +397,7 @@ ${weeklyItems}${suppText}
                   onClick={() => setQuickRange('today')}
                   className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-all cursor-pointer ${
                     isDaily && startDate === getTodayStr()
-                      ? 'bg-[#5146D8] text-white shadow-2xs'
+                      ? 'bg-[#0131CD] text-white shadow-2xs'
                       : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'
                   }`}
                 >
@@ -415,7 +415,7 @@ ${weeklyItems}${suppText}
                   onClick={() => setQuickRange('thisWeek')}
                   className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-all cursor-pointer ${
                     !isDaily
-                      ? 'bg-[#5146D8] text-white shadow-2xs'
+                      ? 'bg-[#0131CD] text-white shadow-2xs'
                       : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'
                   }`}
                 >
@@ -447,7 +447,7 @@ ${weeklyItems}${suppText}
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full text-xs p-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#5146D8] font-medium text-slate-800"
+                    className="w-full text-xs p-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0131CD] font-medium text-slate-800"
                   />
                 </div>
                 <div>
@@ -458,17 +458,17 @@ ${weeklyItems}${suppText}
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full text-xs p-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#5146D8] font-medium text-slate-800"
+                    className="w-full text-xs p-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0131CD] font-medium text-slate-800"
                   />
                 </div>
               </div>
             </div>
 
             {/* 2. 个人知识库素材检索与勾选 */}
-            <div className="bg-white p-4.5 rounded-xl border border-[#E5E7EB] shadow-2xs space-y-3 flex-1 flex flex-col">
+            <div className="bg-white p-4.5 rounded-xl border border-[#E8EFFF] shadow-2xs space-y-3 flex-1 flex flex-col">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <BookOpen size={14} className="text-[#5146D8]" />
+                  <BookOpen size={14} className="text-[#0131CD]" />
                   <span>检索个人知识库内容</span>
                   <span className="text-[11px] font-normal text-slate-400">
                     ({selectedItemIds.length}/{retrievedItems.length} 项)
@@ -479,7 +479,7 @@ ${weeklyItems}${suppText}
                   <button
                     type="button"
                     onClick={toggleSelectAll}
-                    className="text-[11px] text-[#5146D8] hover:underline cursor-pointer font-medium"
+                    className="text-[11px] text-[#0131CD] hover:underline cursor-pointer font-medium"
                   >
                     {selectedItemIds.length === retrievedItems.length ? '取消全选' : '全选'}
                   </button>
@@ -505,7 +505,7 @@ ${weeklyItems}${suppText}
                         onClick={() => toggleItemSelect(item.id)}
                         className={`p-2.5 rounded-xl border text-xs transition-all cursor-pointer flex items-start gap-2.5 ${
                           isSelected
-                            ? 'bg-indigo-50/50 border-indigo-200'
+                            ? 'bg-[#E8EFFF]/50 border-[#C9C5FF]'
                             : 'bg-slate-50/60 border-slate-200 opacity-60 hover:opacity-100'
                         }`}
                       >
@@ -513,7 +513,7 @@ ${weeklyItems}${suppText}
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => {}}
-                          className="mt-0.5 rounded text-[#5146D8] focus:ring-[#5146D8] cursor-pointer"
+                          className="mt-0.5 rounded text-[#0131CD] focus:ring-[#0131CD] cursor-pointer"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
@@ -547,7 +547,7 @@ ${weeklyItems}${suppText}
                   value={supplementNotes}
                   onChange={(e) => setSupplementNotes(e.target.value)}
                   placeholder="在此输入知识库未记录的其他重要推进事项..."
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#5146D8] placeholder:text-slate-400 resize-none text-slate-800"
+                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0131CD] placeholder:text-slate-400 resize-none text-slate-800"
                 />
               </div>
 
@@ -556,7 +556,7 @@ ${weeklyItems}${suppText}
                 type="button"
                 onClick={handleGenerateReport}
                 disabled={isGenerating}
-                className="w-full py-2.5 px-4 rounded-xl bg-linear-to-r from-[#5146D8] to-indigo-600 hover:from-[#4338CA] hover:to-indigo-700 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50 active:scale-98"
+                className="w-full py-2.5 px-4 rounded-xl bg-linear-to-r from-[#0131CD] to-[#0131CD] hover:from-[#0131CD] hover:to-[#0131CD] text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50 active:scale-98"
               >
                 {isGenerating ? (
                   <>
@@ -574,16 +574,16 @@ ${weeklyItems}${suppText}
           </div>
 
           {/* 右侧展示区：生成的报告结果与操作（占 7 栏） */}
-          <div className="lg:col-span-7 bg-white rounded-xl border border-[#E5E7EB] shadow-2xs flex flex-col overflow-hidden">
+          <div className="lg:col-span-7 bg-white rounded-xl border border-[#E8EFFF] shadow-2xs flex flex-col overflow-hidden">
             {/* 结果标题工具栏 */}
-            <div className="px-5 py-3 border-b border-[#E5E7EB] bg-slate-50/70 flex items-center justify-between">
+            <div className="px-5 py-3 border-b border-[#E8EFFF] bg-slate-50/70 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <FileText size={14} className="text-[#5146D8]" />
+                  <FileText size={14} className="text-[#0131CD]" />
                   <span>报告成果预览</span>
                 </span>
                 {generatedReport && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#B9FC01] text-[#080F35] border border-[#080F35]/25 font-medium">
                     已生成完毕
                   </span>
                 )}
@@ -599,8 +599,8 @@ ${weeklyItems}${suppText}
                   >
                     {isCopied ? (
                       <>
-                        <Check size={12} className="text-emerald-600" />
-                        <span className="text-emerald-600">已复制</span>
+                        <Check size={12} className="text-[#080F35]" />
+                        <span className="text-[#080F35]">已复制</span>
                       </>
                     ) : (
                       <>
@@ -614,12 +614,12 @@ ${weeklyItems}${suppText}
                     type="button"
                     onClick={handleSaveToJournal}
                     disabled={isSavedToJournal}
-                    className="px-2.5 py-1 text-xs rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-[#5146D8] font-medium flex items-center gap-1 transition-colors cursor-pointer"
+                    className="px-2.5 py-1 text-xs rounded-lg border border-[#C9C5FF] bg-[#E8EFFF] hover:bg-[#E8EFFF] text-[#0131CD] font-medium flex items-center gap-1 transition-colors cursor-pointer"
                     title="沉淀至个人知识库·工作日记"
                   >
                     {isSavedToJournal ? (
                       <>
-                        <CheckCircle2 size={12} className="text-emerald-600" />
+                        <CheckCircle2 size={12} className="text-[#080F35]" />
                         <span>已沉淀入库</span>
                       </>
                     ) : (
@@ -647,7 +647,7 @@ ${weeklyItems}${suppText}
             <div className="flex-1 p-6 overflow-y-auto scrollbar-refined">
               {!generatedReport ? (
                 <div className="h-full min-h-[360px] flex flex-col items-center justify-center text-center p-8 text-slate-400 space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-[#5146D8] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-[#E8EFFF] text-[#0131CD] flex items-center justify-center">
                     <Sparkles size={24} />
                   </div>
                   <div>

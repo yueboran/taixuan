@@ -14,7 +14,6 @@ import {
   Code2,
   FileText,
   BarChart2,
-  StickyNote,
   ExternalLink,
 } from 'lucide-react';
 import type { CanvasItem, CanvasItemData } from '../../types/canvas';
@@ -27,7 +26,7 @@ interface CanvasItemRendererProps {
   onUpdateData: (id: string, newData: Partial<CanvasItemData>) => void;
 }
 
-export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
+export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = React.memo(({
   item,
   isSelected,
   onUpdateData,
@@ -39,7 +38,7 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
     const {
       text = '点击双击编辑文本内容...',
       fontSize = 14,
-      fontColor = '#1e293b',
+      fontColor = '#080F35',
       bgColor = 'transparent',
       textAlign = 'left',
       isBold = false,
@@ -47,13 +46,14 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
 
     if (isEditingText) {
       return (
-        <div className="w-full h-full p-2 flex flex-col">
+        <div className="w-full h-full p-2 flex flex-col select-text" data-canvas-text-area="true">
           <textarea
             autoFocus
             value={text}
             onChange={(e) => onUpdateData(item.id, { text: e.target.value })}
             onBlur={() => setIsEditingText(false)}
-            className="w-full h-full p-2 bg-white/90 border border-blue-400 rounded-lg outline-none resize-none text-xs leading-relaxed font-sans shadow-inner"
+            onMouseDown={(e) => e.stopPropagation()}
+            className="w-full h-full p-2 bg-white/90 border border-[#0131CD] rounded-lg outline-none resize-none leading-relaxed font-sans shadow-inner select-text cursor-text"
             style={{ fontSize: `${fontSize}px`, color: fontColor }}
           />
         </div>
@@ -63,15 +63,16 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
     return (
       <div
         onDoubleClick={() => setIsEditingText(true)}
-        className="w-full h-full p-3 select-none flex flex-col justify-start overflow-hidden rounded-xl cursor-text"
+        className="w-full h-full p-3 select-text flex flex-col justify-start overflow-hidden rounded-xl cursor-text"
+        data-canvas-text-area="true"
         style={{
           backgroundColor: bgColor,
           textAlign,
         }}
-        title="双击进行编辑"
+        title="双击进入文本编辑"
       >
         <p
-          className="whitespace-pre-line leading-relaxed m-0 break-words"
+          className="whitespace-pre-line leading-relaxed m-0 break-words select-text"
           style={{
             fontSize: `${fontSize}px`,
             color: fontColor,
@@ -95,10 +96,10 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
 
     if (!imageUrl) {
       return (
-        <div className="w-full h-full flex flex-col items-center justify-center bg-stone-100/80 border-2 border-dashed border-stone-300 rounded-xl p-4 text-stone-400">
-          <ImageIcon size={28} className="mb-1 text-stone-400" />
+        <div className="w-full h-full flex flex-col items-center justify-center bg-[#E8EFFF]/80 border-2 border-dashed border-[#C9C5FF] rounded-xl p-4 text-[#080F35]/45">
+          <ImageIcon size={28} className="mb-1 text-[#080F35]/45" />
           <span className="text-xs font-medium">暂无图片</span>
-          <span className="text-[10px] text-stone-400 mt-0.5">请在工具栏上传或输入图片链接</span>
+          <span className="text-[10px] text-[#080F35]/45 mt-0.5">请在工具栏上传或输入图片链接</span>
         </div>
       );
     }
@@ -124,7 +125,7 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
     const entry = item.data.journalEntry;
     if (!entry) {
       return (
-        <div className="w-full h-full p-4 bg-white/80 rounded-2xl border border-stone-200 flex items-center justify-center text-xs text-stone-400">
+        <div className="w-full h-full p-4 bg-white/80 rounded-2xl border border-[#C9C5FF] flex items-center justify-center text-xs text-[#080F35]/45">
           未关联有效日记卡片
         </div>
       );
@@ -136,15 +137,15 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
     const weatherObj = WEATHER_CONFIGS.find((w) => w.id === entry.weather);
 
     return (
-      <div className="w-full h-full bg-white/95 backdrop-blur-md rounded-2xl border border-stone-200/90 shadow-sm flex flex-col justify-between overflow-hidden select-none">
+      <div className="w-full h-full bg-white/95 backdrop-blur-md rounded-2xl border border-[#C9C5FF]/90 shadow-sm flex flex-col justify-between overflow-hidden select-none">
         {/* 卡片顶端色彩指示条 */}
         <div
           className="h-1.5 w-full shrink-0"
-          style={{ backgroundColor: entry.isPinned ? '#f59e0b' : catConfig.color }}
+          style={{ backgroundColor: entry.isPinned ? '#C9C5FF' : catConfig.color }}
         />
 
         {/* 头部元信息 */}
-        <div className="p-3.5 pb-2 flex items-center justify-between gap-2 border-b border-stone-100 shrink-0">
+        <div className="p-3.5 pb-2 flex items-center justify-between gap-2 border-b border-[#E8EFFF] shrink-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span
               className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${catConfig.badgeClass}`}
@@ -152,8 +153,8 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
               {catConfig.label}
             </span>
 
-            <span className="text-[10px] font-medium text-stone-500 bg-stone-50 border border-stone-200/70 px-1.5 py-0.2 rounded-full flex items-center gap-0.5">
-              <Calendar size={10} className="text-stone-400" />
+            <span className="text-[10px] font-medium text-[#080F35]/58 bg-[#E8EFFF] border border-[#C9C5FF]/70 px-1.5 py-0.2 rounded-full flex items-center gap-0.5">
+              <Calendar size={10} className="text-[#080F35]/45" />
               {entry.date}
             </span>
 
@@ -171,8 +172,8 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
           </div>
 
           {entry.isPinned && (
-            <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded-full flex items-center gap-0.5">
-              <Pin size={9} className="fill-amber-600" />
+            <span className="text-[10px] font-bold text-[#080F35] bg-[#C9C5FF] border border-[#C9C5FF] px-1.5 py-0.2 rounded-full flex items-center gap-0.5">
+              <Pin size={9} className="fill-[#0131CD]" />
               置顶
             </span>
           )}
@@ -207,38 +208,42 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
         </div>
 
         {/* 底部信息条 */}
-        <div className="px-3.5 py-1.5 bg-stone-50/80 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-400 shrink-0">
+        <div className="px-3.5 py-1.5 bg-[#E8EFFF]/80 border-t border-[#E8EFFF] flex items-center justify-between text-[10px] text-[#080F35]/45 shrink-0">
           <span>工作日记同步卡片</span>
-          <span className="text-blue-600 font-medium flex items-center gap-0.5">
-            璀璨星图 <Sparkles size={10} />
+          <span className="text-[#0131CD] font-medium flex items-center gap-0.5">
+            太玄 <Sparkles size={10} />
           </span>
         </div>
       </div>
     );
   }
 
-  // 4. 渲染便签贴纸 (Sticky Note)
+  // 4. 渲染便签贴纸 (Sticky Note - 纯净便签，移除灵感便签标题并支持字号与划词拖选)
   if (item.type === 'sticky') {
-    const { noteText = '随手记录闪光灵感...', noteColor = '#fef08a' } = item.data;
+    const {
+      noteText = '随手记录闪光灵感...',
+      noteColor = '#C9C5FF',
+      fontSize = 14,
+    } = item.data;
 
     return (
       <div
-        className="w-full h-full p-4 shadow-md rounded-2xl flex flex-col justify-between select-none relative overflow-hidden transition-transform"
+        className="w-full h-full p-3.5 pt-4 shadow-md rounded-2xl flex flex-col justify-between select-text relative overflow-hidden"
         style={{
           backgroundColor: noteColor,
-          color: '#422006',
+          color: '#080F35',
         }}
+        data-canvas-text-area="true"
       >
-        <div className="absolute top-0 left-0 right-0 h-4 bg-black/5" />
-        <div className="flex items-center gap-1 text-[11px] font-bold opacity-60 mb-1">
-          <StickyNote size={12} />
-          <span>灵感便签</span>
-        </div>
+        {/* 顶部便签压条质感 */}
+        <div className="absolute top-0 left-0 right-0 h-3 bg-black/5 pointer-events-none" />
+
         <textarea
           value={noteText}
           onChange={(e) => onUpdateData(item.id, { noteText: e.target.value })}
           onWheel={(e) => e.stopPropagation()}
-          className="w-full flex-1 bg-transparent border-none outline-none resize-none text-xs leading-relaxed font-sans font-medium text-amber-950 overscroll-contain"
+          className="w-full flex-1 bg-transparent border-none outline-none resize-none leading-relaxed font-sans font-medium text-[#080F35] overscroll-contain select-text cursor-text"
+          style={{ fontSize: `${fontSize}px` }}
           placeholder="在此输入便签内容..."
         />
       </div>
@@ -265,7 +270,7 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
         return {
           title: {
             text: chartTitle,
-            textStyle: { fontSize: 13, color: '#1e293b', fontWeight: 'bold' },
+            textStyle: { fontSize: 13, color: '#080F35', fontWeight: 'bold' },
             left: 10,
             top: 8,
           },
@@ -274,12 +279,12 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
           xAxis: {
             type: 'category',
             data: chartData.categories,
-            axisLabel: { fontSize: 10, color: '#64748b' },
+            axisLabel: { fontSize: 10, color: 'rgba(8, 15, 53, 0.58)' },
           },
           yAxis: {
             type: 'value',
-            axisLabel: { fontSize: 10, color: '#64748b' },
-            splitLine: { lineStyle: { stroke: '#f1f5f9' } },
+            axisLabel: { fontSize: 10, color: 'rgba(8, 15, 53, 0.58)' },
+            splitLine: { lineStyle: { stroke: '#E8EFFF' } },
           },
           series: chartData.series.map((s, idx) => ({
             name: s.name,
@@ -287,7 +292,7 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
             data: s.data,
             itemStyle: {
               borderRadius: [4, 4, 0, 0],
-              color: idx === 0 ? '#4f46e5' : '#06b6d4',
+              color: idx === 0 ? '#0131CD' : '#0131CD',
             },
           })),
         };
@@ -297,7 +302,7 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
         return {
           title: {
             text: chartTitle,
-            textStyle: { fontSize: 13, color: '#1e293b', fontWeight: 'bold' },
+            textStyle: { fontSize: 13, color: '#080F35', fontWeight: 'bold' },
             left: 10,
             top: 8,
           },
@@ -323,7 +328,7 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
       return {
         title: {
           text: chartTitle,
-          textStyle: { fontSize: 13, color: '#1e293b', fontWeight: 'bold' },
+          textStyle: { fontSize: 13, color: '#080F35', fontWeight: 'bold' },
           left: 10,
           top: 8,
         },
@@ -332,32 +337,32 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
         xAxis: {
           type: 'category',
           data: chartData.categories,
-          axisLabel: { fontSize: 10, color: '#64748b' },
+          axisLabel: { fontSize: 10, color: 'rgba(8, 15, 53, 0.58)' },
         },
         yAxis: {
           type: 'value',
-          axisLabel: { fontSize: 10, color: '#64748b' },
-          splitLine: { lineStyle: { stroke: '#f1f5f9' } },
+          axisLabel: { fontSize: 10, color: 'rgba(8, 15, 53, 0.58)' },
+          splitLine: { lineStyle: { stroke: '#E8EFFF' } },
         },
         series: chartData.series.map((s, idx) => ({
           name: s.name,
           type: 'line',
           smooth: true,
           data: s.data,
-          lineStyle: { width: 3, color: idx === 0 ? '#4f46e5' : '#8b5cf6' },
-          itemStyle: { color: idx === 0 ? '#4f46e5' : '#8b5cf6' },
+          lineStyle: { width: 3, color: idx === 0 ? '#0131CD' : '#C9C5FF' },
+          itemStyle: { color: idx === 0 ? '#0131CD' : '#C9C5FF' },
           areaStyle: {
             color:
               idx === 0
-                ? 'rgba(79, 70, 229, 0.12)'
-                : 'rgba(139, 92, 246, 0.08)',
+                ? 'rgba(1, 49, 205, 0.12)'
+                : 'rgba(1, 49, 205, 0.08)',
           },
         })),
       };
     };
 
     return (
-      <div className="w-full h-full bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/90 shadow-sm p-2 flex flex-col justify-between overflow-hidden select-none">
+      <div className="w-full h-full bg-white/90 backdrop-blur-md rounded-2xl border border-[#C9C5FF]/90 shadow-sm p-2 flex flex-col justify-between overflow-hidden select-none">
         <div className="flex-1 w-full h-full min-h-0">
           <ReactECharts
             option={getOption()}
@@ -372,17 +377,17 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
   // 6. 渲染代码块组件 (Code Editor Block)
   if (item.type === 'code') {
     const {
-      codeContent = `// 璀璨星图 · 核心流水线初始化\nconst pipeline = new StarmapPipeline({\n  canvasMode: "freeform",\n  snapToGrid: true,\n  theme: "light-glass",\n});\nawait pipeline.start();`,
+      codeContent = `// 太玄 · 核心流水线初始化\nconst pipeline = new StarmapPipeline({\n  canvasMode: "freeform",\n  snapToGrid: true,\n  theme: "light-glass",\n});\nawait pipeline.start();`,
       codeLanguage = 'typescript',
     } = item.data;
 
     return (
-      <div className="w-full h-full bg-[#1e1e2e] text-[#cdd6f4] rounded-2xl border border-[#313244] shadow-md flex flex-col overflow-hidden select-none font-mono text-xs">
-        <div className="px-3 py-1.5 bg-[#181825] border-b border-[#313244] flex items-center justify-between text-[10px] text-[#a6adc8]">
+      <div className="w-full h-full bg-[#080F35] text-[#E8EFFF] rounded-2xl border border-[#080F35] shadow-md flex flex-col overflow-hidden select-none font-mono text-xs">
+        <div className="px-3 py-1.5 bg-[#080F35] border-b border-[#080F35] flex items-center justify-between text-[10px] text-[#0131CD]">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#f38ba8] inline-block" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#f9e2af] inline-block" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#a6e3a1] inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#080F35] inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#C9C5FF] inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#B9FC01] inline-block" />
             <span className="ml-2 font-bold uppercase">{codeLanguage}</span>
           </div>
           <Code2 size={12} />
@@ -391,7 +396,7 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
           value={codeContent}
           onChange={(e) => onUpdateData(item.id, { codeContent: e.target.value })}
           onWheel={(e) => e.stopPropagation()}
-          className="w-full flex-1 p-3 bg-transparent border-none outline-none resize-none text-[11px] font-mono leading-relaxed text-[#cdd6f4] overscroll-contain"
+          className="w-full flex-1 p-3 bg-transparent border-none outline-none resize-none text-[11px] font-mono leading-relaxed text-[#E8EFFF] overscroll-contain"
           spellCheck={false}
         />
       </div>
@@ -400,7 +405,7 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
 
   // 7. 渲染自由画笔轨迹 (Pen / Freehand Stroke)
   if (item.type === 'pen') {
-    const { pathPoints = [], strokeColor = '#4f46e5', strokeWidth = 3 } = item.data;
+    const { pathPoints = [], strokeColor = '#0131CD', strokeWidth = 3 } = item.data;
     if (pathPoints.length < 2) return null;
 
     const pathD = pathPoints.reduce(
@@ -423,8 +428,18 @@ export const CanvasItemRenderer: React.FC<CanvasItemRendererProps> = ({
   }
 
   return (
-    <div className="w-full h-full p-2 bg-stone-100 rounded-xl flex items-center justify-center text-xs text-stone-500">
+    <div className="w-full h-full p-2 bg-[#E8EFFF] rounded-xl flex items-center justify-center text-xs text-[#080F35]/58">
       未知组件类型: {item.type}
     </div>
   );
-};
+}, (prev, next) => {
+  return (
+    prev.isSelected === next.isSelected &&
+    prev.item.id === next.item.id &&
+    prev.item.type === next.item.type &&
+    prev.item.width === next.item.width &&
+    prev.item.height === next.item.height &&
+    prev.item.zIndex === next.item.zIndex &&
+    prev.item.data === next.item.data
+  );
+});

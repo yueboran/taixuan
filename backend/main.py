@@ -6,7 +6,7 @@ import uuid
 from PIL import Image
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from typing import List, Optional
+from typing import List, Optional, Dict
 
 import models, schemas, crud, knowledge
 from database import engine, get_db
@@ -14,7 +14,7 @@ from database import engine, get_db
 # 创建数据库表
 models.Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="璀璨星图 (迹向) - Backend API", description="由 FastAPI 提供的高性能接口", version="1.0.0")
+app = FastAPI(title="太玄 - Backend API", description="由 FastAPI 提供的高性能接口", version="1.0.0")
 
 os.makedirs("data/avatars", exist_ok=True)
 os.makedirs("data/images/uploads", exist_ok=True)
@@ -113,8 +113,8 @@ def send_verification_code(request: schemas.SendCodeRequest, db: Session = Depen
         "expires_at": datetime.utcnow() + timedelta(minutes=5)
     }
     
-    msg = MIMEText(f"【迹向】您的注册验证码是：{code}。该验证码 5 分钟内有效。请勿泄露给他人。", 'plain', 'utf-8')
-    msg['Subject'] = "迹向 - 注册验证码"
+    msg = MIMEText(f"【太玄】您的注册验证码是：{code}。该验证码 5 分钟内有效。请勿泄露给他人。", 'plain', 'utf-8')
+    msg['Subject'] = "太玄 - 注册验证码"
     msg['From'] = SMTP_USER
     msg['To'] = request.email
     
@@ -345,10 +345,66 @@ def get_timeline():
     # 临时返回空列表或Mock数据，防止前端报错
     return make_response([])
 
-@app.post("/api/feedback", response_model=schemas.ApiResponse)
+# ==================== 用户反馈与信息收集 ====================
+@app.post("/api/feedback", response_model=schemas.ApiResponse, summary="提交用户反馈与痛点吐槽")
 def create_feedback(feedback: schemas.FeedbackCreate, db: Session = Depends(get_db)):
+    """接收C端用户反馈、评分、Bug及留资联系方式"""
     db_feedback = crud.create_feedback(db=db, feedback=feedback)
-    return make_response(schemas.FeedbackResponse.model_validate(db_feedback))
+    return make_response(schemas.FeedbackResponse.model_validate(db_feedback).model_dump(), message="反馈已收悉，感谢您的支持！")
+
+@app.get("/api/feedback/stats", response_model=schemas.ApiResponse, summary="获取反馈与愿望池生态统计")
+def get_feedback_stats(db: Session = Depends(get_db)):
+    """返回用户参与度、已采纳愿望数与共创热力指标"""
+    crud.init_default_wishes_if_empty(db)
+    wishes_count = db.query(models.IdeaWish).count()
+    launched_count = db.query(models.IdeaWish).filter(models.IdeaWish.status == "launched").count()
+    in_dev_count = db.query(models.IdeaWish).filter(models.IdeaWish.status == "in_dev").count()
+    feedback_count = db.query(models.Feedback).count()
+    return make_response({
+        "total_wishes": wishes_count,
+        "launched_wishes": launched_count,
+        "in_dev_wishes": in_dev_count,
+        "feedback_count": feedback_count,
+        "community_members": 1520 + feedback_count * 3
+    })
+
+# ==================== 创意许愿池 (Idea Wish Pool) ====================
+@app.get("/api/wishes", response_model=schemas.ApiResponse, summary="获取创意愿望池列表")
+def list_idea_wishes(
+    category: str = Query(default="全部"),
+    status: str = Query(default="all"),
+    sort_by: str = Query(default="hot"),
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=30, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    """查询愿望列表，支持分类、状态和热度排序"""
+    crud.init_default_wishes_if_empty(db)
+    items, total = crud.get_idea_wishes(
+        db, category=category, status=status, sort_by=sort_by, skip=skip, limit=limit
+    )
+    res_list = [schemas.IdeaWishResponse.model_validate(w).model_dump() for w in items]
+    return make_response({"list": res_list, "total": total})
+
+@app.post("/api/wishes", response_model=schemas.ApiResponse, summary="提交新奇脑洞与愿望")
+def submit_idea_wish(payload: schemas.IdeaWishCreate, db: Session = Depends(get_db)):
+    """用户发起新奇小工具想法，进入大众投票与排期池"""
+    wish = crud.create_idea_wish(db, payload)
+    return make_response(
+        schemas.IdeaWishResponse.model_validate(wish).model_dump(),
+        message="愿望已成功投入许愿池，快喊好友来点赞吧！"
+    )
+
+@app.post("/api/wishes/{wish_id}/vote", response_model=schemas.ApiResponse, summary="为心仪愿望点赞投票")
+def vote_wish(wish_id: str, db: Session = Depends(get_db)):
+    """为创意点子点赞加权"""
+    wish = crud.vote_idea_wish(db, wish_id)
+    if not wish:
+        raise HTTPException(status_code=404, detail="未找到该愿望条目")
+    return make_response(
+        schemas.IdeaWishResponse.model_validate(wish).model_dump(),
+        message="投票成功！您的支持将加速该功能排期。"
+    )
 
 @app.post("/api/knowledge/classify", response_model=schemas.ApiResponse)
 def classify_knowledge_item(payload: schemas.KnowledgeClassifyRequest):
@@ -582,4 +638,276 @@ def inspect_book_url(payload: BookInspectRequest):
     })
 
 
+# ==========================================
+# 4. GitHub 涨星排行榜与动量探测 (百猎罗捕数据源)
+# 集成 github-discover 与 gh-momentum 双引擎
+# ==========================================
+import github_ranking
 
+@app.get("/api/github/ranking")
+def get_github_ranking_api(
+    tool: str = Query("github-discover", description="工具类型: github-discover 或 gh-momentum"),
+    period: str = Query("weekly", description="周期: daily, weekly, monthly"),
+    days: int = Query(7, description="回溯天数"),
+    min_velocity: Optional[float] = Query(None, description="最低日均星数增长速度"),
+    max_velocity: Optional[float] = Query(None, description="最高日均星数增长速度"),
+    min_stars: int = Query(20, description="最低Star总数"),
+    language: Optional[str] = Query(None, description="编程语言"),
+    page: int = Query(1, ge=1, description="当前页码"),
+    per_page: int = Query(100, ge=1, le=100, description="每页返回数量"),
+    limit: Optional[int] = Query(None, description="兼容旧版返回数量"),
+    token: Optional[str] = Query(None, description="GitHub Token"),
+    force_refresh: bool = Query(False, description="是否强制刷新")
+):
+    ranking_data = github_ranking.get_github_rankings(
+        tool=tool,
+        period=period,
+        days=days,
+        min_velocity=min_velocity,
+        max_velocity=max_velocity,
+        min_stars=min_stars,
+        language=language,
+        page=page,
+        per_page=per_page,
+        limit=limit,
+        token=token,
+        force_refresh=force_refresh
+    )
+    return make_response(data=ranking_data)
+
+
+# ==========================================
+# 4.1 GitHub 涨星排行榜 V2 (多周期历史统计、快照深度分页与导出)
+# ==========================================
+from fastapi.responses import Response
+import github_ranking_v2
+
+@app.get("/api/github/rankings")
+def get_github_rankings_v2_api(
+    period: str = Query("7d", description="周期: 1d, 3d, 7d, 15d, 30d, 60d, 90d, 180d, 365d 或任意天数"),
+    sort: str = Query("avg_daily_stars", description="排序字段: stars_gained, avg_daily_stars, acceleration"),
+    page: int = Query(1, ge=1, description="页码"),
+    page_size: int = Query(100, ge=10, le=500, description="每页数量(100~200)"),
+    snapshot_id: Optional[str] = Query(None, description="固定快照 ID"),
+    language: Optional[str] = Query(None, description="编程语言过滤"),
+    topic: Optional[str] = Query(None, description="Topic 过滤"),
+    min_stars: Optional[int] = Query(None, description="最低累计星数"),
+    max_stars: Optional[int] = Query(None, description="最高累计星数"),
+    created_days: Optional[str] = Query(None, description="建仓时间区间: <7, 7-30, 30-180, 180-365, >365"),
+    calendar_day: bool = Query(False, description="单日按北京时间自然日统计"),
+    published_within_days: Optional[int] = Query(None, ge=0, description="限制发布天数以内(0或不传表示不限)"),
+    force_refresh: bool = Query(False, description="是否强制重建快照"),
+    token: Optional[str] = Query(None, description="可选 GitHub Token"),
+    db: Session = Depends(get_db)
+):
+    data = github_ranking_v2.query_ranking_snapshot(
+        db=db,
+        period=period,
+        sort_by=sort,
+        page=page,
+        page_size=page_size,
+        snapshot_id=snapshot_id,
+        language=language,
+        topic=topic,
+        min_stars=min_stars,
+        max_stars=max_stars,
+        created_days=created_days,
+        calendar_day=calendar_day,
+        published_within_days=published_within_days,
+        force_refresh=force_refresh,
+        token=token,
+    )
+    return make_response(data=data)
+
+
+@app.post("/api/github/crawl/start")
+def start_github_crawl_api(
+    target_count: int = Query(1000, ge=100, le=10000, description="目标采集候选仓库总数"),
+    token: Optional[str] = Query(None, description="可选 GitHub Token"),
+    db: Session = Depends(get_db)
+):
+    task = github_ranking_v2.start_crawl_task(db=db, target_count=target_count, token=token)
+    return make_response(data={
+        "task_id": task.id,
+        "status": task.status,
+        "target_count": task.target_count,
+        "processed_count": task.processed_count,
+    })
+
+
+@app.get("/api/github/crawl/status")
+def get_github_crawl_status_api(db: Session = Depends(get_db)):
+    return make_response(data=github_ranking_v2.get_crawl_status(db))
+
+
+@app.get("/api/github/rankings/export")
+def export_github_rankings_api(
+    format: str = Query("csv", description="导出格式: csv 或 json"),
+    period: str = Query("7d", description="周期"),
+    sort: str = Query("avg_daily_stars", description="排序字段"),
+    snapshot_id: Optional[str] = Query(None, description="快照 ID"),
+    language: Optional[str] = Query(None, description="编程语言过滤"),
+    topic: Optional[str] = Query(None, description="Topic 过滤"),
+    min_stars: Optional[int] = Query(None, description="最低累计星数"),
+    max_stars: Optional[int] = Query(None, description="最高累计星数"),
+    calendar_day: bool = Query(False, description="单日按北京时间自然日统计"),
+    published_within_days: Optional[int] = Query(None, ge=0, description="限制发布天数以内"),
+    limit: int = Query(1000, ge=1, le=5000, description="导出条数上限"),
+    db: Session = Depends(get_db)
+):
+    content, media_type, filename = github_ranking_v2.export_ranking_data(
+        db=db,
+        fmt=format,
+        period=period,
+        sort_by=sort,
+        snapshot_id=snapshot_id,
+        language=language,
+        topic=topic,
+        min_stars=min_stars,
+        max_stars=max_stars,
+        calendar_day=calendar_day,
+        published_within_days=published_within_days,
+        limit=limit,
+    )
+    return Response(
+        content=content.encode("utf-8-sig") if format.lower() == "csv" else content.encode("utf-8"),
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+# ----------------------------------------------------
+# 混元翻译模型 (Hy-MT2-1.8B) 智能翻译接口
+# ----------------------------------------------------
+from translation_service import translator_service
+
+@app.on_event("startup")
+def _startup_preload_translation():
+    """后端启动时在后台异步预热混元翻译模型"""
+    if hasattr(translator_service, "start_background_preload"):
+        translator_service.start_background_preload()
+
+class TranslateRequest(BaseModel):
+    text: str
+    target_lang: str = "zh"
+    source_lang: Optional[str] = None
+    terms: Optional[Dict[str, str]] = None
+    max_new_tokens: Optional[int] = 512
+
+class BatchTranslateRequest(BaseModel):
+    texts: List[str]
+    target_lang: str = "zh"
+    terms: Optional[Dict[str, str]] = None
+    max_new_tokens: Optional[int] = 1024
+
+@app.post("/api/translate", summary="通用文本智能翻译 (Hy-MT2-1.8B)")
+def api_translate(req: TranslateRequest):
+    """调用本地部署的 Hy-MT2-1.8B 模型进行单段文本高保真翻译"""
+    try:
+        res = translator_service.translate(
+            text=req.text,
+            target_lang=req.target_lang,
+            source_lang=req.source_lang,
+            terms=req.terms,
+            max_new_tokens=req.max_new_tokens or 512
+        )
+        return make_response(data=res)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/translate/batch", summary="批量文本智能翻译 (Hy-MT2-1.8B)")
+def api_batch_translate(req: BatchTranslateRequest):
+    """批量翻译多个短文本 (如项目列表摘要、标题等)"""
+    try:
+        res = translator_service.batch_translate(
+            texts=req.texts,
+            target_lang=req.target_lang,
+            terms=req.terms,
+            max_new_tokens=req.max_new_tokens or 1024
+        )
+        return make_response(data={"items": res, "total": len(res)})
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/translate/status", summary="查询翻译模型与显存运行时状态")
+def api_translate_status():
+    """获取翻译模型加载状态、当前加速设备 (RTX 4060 GPU) 与显存使用详情"""
+    return make_response(data=translator_service.get_status())
+
+@app.get("/api/health", summary="健康检查接口")
+def api_health():
+    return {"status": "ok"}
+
+@app.get("/v1/models", summary="兼容OpenAI模型的列表探针接口")
+def api_v1_models():
+    return {"object": "list", "data": []}
+
+@app.post("/api/translate/preload", summary="预热加载翻译模型至GPU显存")
+def api_translate_preload():
+    """手动预热加载 Hy-MT2-1.8B 模型进入显存"""
+    success = translator_service.load_model()
+    return make_response(
+        data=translator_service.get_status(),
+        message="模型加载成功" if success else "模型加载失败"
+    )
+
+
+
+
+
+
+
+# ==========================================
+# 真实A股与多市场股票行情路由
+# ==========================================
+import stock_service
+
+@app.get("/api/stocks/a-share/catalog", summary="沪深京 A 股目录")
+def api_a_share_catalog():
+    try:
+        return make_response(data=stock_service.get_a_share_catalog())
+    except (OSError, ValueError, KeyError, TypeError):
+        stock_service.logger.warning("获取 A 股目录失败", exc_info=True)
+        raise HTTPException(status_code=502, detail="A 股目录暂不可用")
+
+
+@app.get("/api/stocks/a-share/classification/{ticker}", summary="A 股所属板块和概念")
+def api_a_share_classification(ticker: str):
+    code, _, exchange = ticker.partition(".")
+    if len(code) != 6 or not code.isascii() or not code.isdecimal() or exchange not in ("SH", "SZ", "BJ"):
+        raise HTTPException(status_code=400, detail="无效的 A 股代码")
+    try:
+        return make_response(data=stock_service.get_a_share_classification(ticker))
+    except (OSError, ValueError, KeyError, TypeError):
+        stock_service.logger.warning("获取 %s 的板块概念失败", ticker, exc_info=True)
+        raise HTTPException(status_code=502, detail="板块概念暂不可用")
+
+@app.get("/api/stocks/search", summary="搜索匹配真实股票标的")
+def api_search_stocks(q: str = Query(..., description="股票代码、拼音或中文简称")):
+    """搜索A股/港美股标的，返回智能联想匹配建议"""
+    try:
+        results = stock_service.search_stocks(q)
+        return make_response(data=results)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/stocks/quotes", summary="批量获取股票实时行情")
+def api_get_stock_quotes(codes: str = Query(..., description="逗号分隔的股票代码，如 600519,300750,000001")):
+    """批量获取A股等标的的实时行情（最新价、涨跌幅、市值、PE等）"""
+    try:
+        code_list = [c.strip() for c in codes.split(",") if c.strip()]
+        quotes = stock_service.get_stock_quotes(code_list)
+        return make_response(data=quotes)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/stocks/quote/{code}", summary="获取单只股票实时行情")
+def api_get_single_stock_quote(code: str):
+    """获取单只股票的实时详细行情"""
+    try:
+        quotes = stock_service.get_stock_quotes([code])
+        if not quotes:
+            return make_response(data=None, message="未找到该股票行情", code=404)
+        return make_response(data=quotes[0])
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

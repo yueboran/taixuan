@@ -1,0 +1,244 @@
+{
+  "communities": [
+    {
+      "id": "coolgithubprojects",
+      "name": "r/coolgithubprojects",
+      "title": "发现新颖 GitHub 开源项目",
+      "desc": "汇聚全球极客最新公开、有趣实用的 GitHub 奇妙项目与开源工具库",
+      "icon": "Github"
+    },
+    {
+      "id": "SideProject",
+      "name": "r/SideProject",
+      "title": "发现个人开发者新发布的产品",
+      "desc": "独立黑客与开发者个人副业创新产品展示、MVP 验证、增长复盘与首批用户发现",
+      "icon": "Package"
+    },
+    {
+      "id": "LocalLLaMA",
+      "name": "r/LocalLLaMA",
+      "title": "跟踪最新开源 AI 模型及工具",
+      "desc": "开源模型、本地推理量化 (GGUF/AWQ/EXL2)、vLLM、Ollama 与消费级硬件部署调优讨论",
+      "icon": "Cpu"
+    },
+    {
+      "id": "selfhosted",
+      "name": "r/selfhosted",
+      "title": "发现可部署、可改造的开源软件",
+      "desc": "私有化自建服务、NAS 智能中枢、Docker/K8s 容器编排与开源私有云替代方案",
+      "icon": "Server"
+    },
+    {
+      "id": "arduino",
+      "name": "r/arduino",
+      "title": "观察电子创客的新作品",
+      "desc": "单片机控制、嵌入式传感器交互、机器人原型设计与物理世界创客灵感",
+      "icon": "Cpu"
+    },
+    {
+      "id": "esp32",
+      "name": "r/esp32",
+      "title": "发现低成本智能硬件项目",
+      "desc": "乐鑫 ESP32/ESP32-S3/C3 边缘计算、Wi-Fi/蓝牙物联网、微型摄像头与低功耗硬件制作",
+      "icon": "Radio"
+    },
+    {
+      "id": "InternetIsBeautiful",
+      "name": "r/InternetIsBeautiful",
+      "title": "寻找创新网页产品与交互设计",
+      "desc": "全球最具创意、绝美视觉、新奇互动体验与极简 Web 应用发现殿堂",
+      "icon": "Globe"
+    },
+    {
+      "id": "singularity",
+      "name": "r/singularity",
+      "title": "关注 AI 突破和前沿科技信息",
+      "desc": "前沿通用人工智能 (AGI)、超级计算、类人具身智能与技术奇点加速事件追踪",
+      "icon": "Sparkles"
+    }
+  ],
+  "postsByCommunity": {
+    "coolgithubprojects": [
+      {
+        "id": "rd-1xmn75f",
+        "subreddit": "coolgithubprojects",
+        "title": "openDJ is a fast and modern open-source DJing and mixing software",
+        "author": "u/seba_cruz",
+        "url": "https://www.reddit.com/r/coolgithubprojects/comments/1xmn75f/opendj_is_a_fast_and_modern_opensource_djing_and/",
+        "upvotes": 208,
+        "commentsCount": 31,
+        "createdUtc": 1793693095000,
+        "dateRaw": "2026/11/3 16:04:55",
+        "category": "",
+        "tags": [
+          "coolgithubprojects"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "",
+        "externalUrl": "https://i.redd.it/3xyi8xpbtczh1.jpeg",
+        "images": [],
+        "topComments": [],
+        "source": "reddit-html",
+        "sourceUrl": "https://old.reddit.com/r/coolgithubprojects/hot/?after=t3_1xnyp2b",
+        "fetchedAt": "2026-11-05T03:35:48.095Z"
+      },
+      {
+        "id": "rd-1xmp42d",
+        "subreddit": "coolgithubprojects",
+        "title": "Open-source design tool",
+        "author": "u/AR13X_0",
+        "url": "https://www.reddit.com/r/coolgithubprojects/comments/1xmp42d/opensource_design_tool/",
+        "upvotes": 70,
+        "commentsCount": 11,
+        "createdUtc": 1793700364000,
+        "dateRaw": "2026/11/3 18:06:04",
+        "category": "",
+        "tags": [
+          "coolgithubprojects"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "",
+        "externalUrl": "https://i.redd.it/vnp8bg7vfdzh1.png",
+        "images": [],
+        "topComments": [],
+        "source": "reddit-html",
+        "sourceUrl": "https://old.reddit.com/r/coolgithubprojects/hot/?after=t3_1xnlj7l",
+        "fetchedAt": "2026-11-05T03:36:14.133Z"
+      },
+      {
+        "id": "rd-1xm14a2",
+        "subreddit": "coolgithubprojects",
+        "title": "Awesome Reverse Engineer Anything:",
+        "author": "u/endless90",
+        "url": "https://www.reddit.com/r/coolgithubprojects/comments/1xm14a2/awesome_reverse_engineer_anything/",
+        "upvotes": 214,
+        "commentsCount": 18,
+        "createdUtc": 1793635306000,
+        "dateRaw": "2026/11/3 00:01:46",
+        "category": "",
+        "tags": [
+          "coolgithubprojects"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "",
+        "externalUrl": "https://github.com/maluramichael/awesome-reverse-engineer-anything",
+        "images": [],
+        "topComments": [],
+        "source": "reddit-html",
+        "sourceUrl": "https://old.reddit.com/r/coolgithubprojects/hot/?after=t3_1xnbc1e",
+        "fetchedAt": "2026-11-05T03:36:42.042Z"
+      },
+      {
+        "id": "rd-1xp4eoj",
+        "subreddit": "coolgithubprojects",
+        "title": "I got tired of missing and forgetting good repos so I built a list that updates itself every 2 days (3k+ repos so far)",
+        "author": "u/boffti_",
+        "url": "https://www.reddit.com/r/coolgithubprojects/comments/1xp4eoj/i_got_tired_of_missing_and_forgetting_good_repos/",
+        "upvotes": 231,
+        "commentsCount": 35,
+        "createdUtc": 1793941418000,
+        "dateRaw": "2026/11/6 13:03:38",
+        "category": "",
+        "tags": [
+          "coolgithubprojects"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "",
+        "externalUrl": "https://www.reddit.com/gallery/1xp4eoj",
+        "images": [],
+        "topComments": [],
+        "source": "reddit-html",
+        "sourceUrl": "https://old.reddit.com/r/coolgithubprojects/hot/",
+        "fetchedAt": "2026-11-06T16:21:43.134Z"
+      },
+      {
+        "id": "rd-1xopurr",
+        "subreddit": "coolgithubprojects",
+        "title": "I spent my evenings building a free, open-source IDM alternative. It now runs on Mac, Windows, Linux, Android and iPhone, with torrents built in",
+        "author": "u/Illustrious_Hope_672",
+        "url": "https://www.reddit.com/r/coolgithubprojects/comments/1xopurr/i_spent_my_evenings_building_a_free_opensource/",
+        "upvotes": 61,
+        "commentsCount": 11,
+        "createdUtc": 1793902357000,
+        "dateRaw": "2026/11/6 02:12:37",
+        "category": "",
+        "tags": [
+          "coolgithubprojects"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "",
+        "externalUrl": "https://i.redd.it/0po66w0p4uzh1.png",
+        "images": [],
+        "topComments": [],
+        "source": "reddit-html",
+        "sourceUrl": "https://old.reddit.com/r/coolgithubprojects/hot/",
+        "fetchedAt": "2026-11-06T16:21:43.135Z"
+      },
+      {
+        "id": "rd-1xocrqt",
+        "subreddit": "coolgithubprojects",
+        "title": "I made an app to restore old VHS tapes, animations, and progressive videos",
+        "author": "u/munit42069",
+        "url": "https://www.reddit.com/r/coolgithubprojects/comments/1xocrqt/i_made_an_app_to_restore_old_vhs_tapes_animations/",
+        "upvotes": 57,
+        "commentsCount": 25,
+        "createdUtc": 1793864463000,
+        "dateRaw": "2026/11/5 15:41:03",
+        "category": "",
+        "tags": [
+          "coolgithubprojects"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "",
+        "externalUrl": "https://i.redd.it/hms11c1yzqzh1.png",
+        "images": [],
+        "topComments": [],
+        "source": "reddit-html",
+        "sourceUrl": "https://old.reddit.com/r/coolgithubprojects/hot/?after=t3_1xpb32z",
+        "fetchedAt": "2026-11-06T16:21:53.715Z"
+      },
+      {
+        "id": "rd-1xnrgeg",
+        "subreddit": "coolgithubprojects",
+        "title": "USB-less instant ISO booting tool made using ventoy as the backbone.",
+        "author": "u/0xArima57",
+        "url": "https://www.reddit.com/r/coolgithubprojects/comments/1xnrgeg/usbless_instant_iso_booting_tool_made_using/",
+        "upvotes": 53,
+        "commentsCount": 10,
+        "createdUtc": 1793806953000,
+        "dateRaw": "2026/11/4 23:42:33",
+        "category": "",
+        "tags": [
+          "coolgithubprojects"
+        ],
+        "status": "pending",
+        "instructions": "",
+        "content": "",
+        "externalUrl": "https://github.com/UsurperProject/YoRBo",
+        "images": [],
+        "topComments": [],
+        "source": "reddit-html",
+        "sourceUrl": "https://old.reddit.com/r/coolgithubprojects/hot/?after=t3_1xoeoou",
+        "fetchedAt": "2026-11-06T16:22:13.446Z"
+      }
+    ],
+    "SideProject": [],
+    "LocalLLaMA": [],
+    "selfhosted": [],
+    "arduino": [],
+    "esp32": [],
+    "InternetIsBeautiful": [],
+    "singularity": []
+  },
+  "activeCommunityId": "coolgithubprojects",
+  "migration": {
+    "removed": 21,
+    "backup": "reddit-unverified-backup-1793848645717.json"
+  }
+}

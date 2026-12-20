@@ -33,7 +33,7 @@ export const INITIAL_BIOGRAPHIES: BiographyProfile[] = [
         enlistDate: '大中元年二月',
         battalionOrAffiliation: '归义军左厢第三伍',
         rankOrTitle: '队正',
-        rankBadgeColor: '#f59e0b',
+        rankBadgeColor: '#C9C5FF',
       },
       background: {
         education: '幼习《论语》《千字文》，后从军中教授习算术文书',
@@ -253,7 +253,7 @@ export const INITIAL_BIOGRAPHIES: BiographyProfile[] = [
         enlistDate: '咸丰二年奉旨办团练',
         battalionOrAffiliation: '钦差大臣·协办大学士·两江总督',
         rankOrTitle: '武英殿大学士·一等毅勇侯',
-        rankBadgeColor: '#b91c1c',
+        rankBadgeColor: '#080F35',
       },
       background: {
         education: '道光十八年进士，入翰林院，师从倭仁、唐鉴研习程朱理学',
@@ -490,7 +490,7 @@ export const INITIAL_BIOGRAPHIES: BiographyProfile[] = [
         enlistDate: '1976年创立苹果电脑',
         battalionOrAffiliation: 'Apple Inc. / Pixar Animation Studios',
         rankOrTitle: '苹果公司首席执行官 (CEO)',
-        rankBadgeColor: '#0284c7',
+        rankBadgeColor: '#0131CD',
       },
       background: {
         education: '里德学院辍学，旁听字体书法设计与东方禅宗修炼',
@@ -699,7 +699,7 @@ export const INITIAL_BIOGRAPHIES: BiographyProfile[] = [
         enlistDate: '嘉祐二年进士及第',
         battalionOrAffiliation: '翰林院·礼部·杭州府·密州府',
         rankOrTitle: '端明殿学士·礼部尚书',
-        rankBadgeColor: '#059669',
+        rankBadgeColor: '#080F35',
       },
       background: {
         education: '家学渊源，母程氏教读《后汉书》，博览儒释道三教典籍',

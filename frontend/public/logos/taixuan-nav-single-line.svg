@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 120" width="100%" height="100%">
+  <title>太玄 (TAIXUAN) 品牌标准组合标 - 高定大气版</title>
+  <defs>
+    <!-- 主弧翼：冰川纯白高光渐变 -->
+    <linearGradient id="l-arc-white" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#F0F6FF" />
+      <stop offset="100%" stop-color="#C9C5FF" />
+    </linearGradient>
+
+    <!-- 副弧翼：薰衣草紫至透亮天青渐变 -->
+    <linearGradient id="l-arc-cyan" x1="85%" y1="100%" x2="15%" y2="0%">
+      <stop offset="0%" stop-color="#C9C5FF" stop-opacity="0.95" />
+      <stop offset="55%" stop-color="#93C5FD" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- 倾斜星轨渐变 -->
+    <linearGradient id="l-orbit-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="30%" stop-color="#C9C5FF" stop-opacity="0.7" />
+      <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- 定制字标高光渐变 -->
+    <linearGradient id="l-word-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="78%" stop-color="#F1F6FF" />
+      <stop offset="100%" stop-color="#D4D9FF" />
+    </linearGradient>
+
+    <!-- 竖向微光分割线 -->
+    <linearGradient id="l-divider" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="50%" stop-color="#E8EFFF" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <filter id="l-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#030A24" flood-opacity="0.28" />
+    </filter>
+
+    <filter id="l-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- 左侧：太玄星门徽标（饱满占满高度，无外圆套框） -->
+  <g transform="translate(56, 60) scale(0.47)">
+    <g transform="rotate(-26)">
+      <ellipse cx="0" cy="0" rx="108" ry="34" fill="none" stroke="url(#l-orbit-grad)" stroke-width="2.2" />
+      <circle cx="98" cy="-14" r="3.8" fill="#FFFFFF" filter="url(#l-glow)" />
+    </g>
+
+    <g filter="url(#l-shadow)">
+      <path d="M -74,54 C -106,8 -98,-58 -52,-90 C -12,-116 44,-108 74,-74 C 46,-90 4,-92 -28,-72 C -66,-48 -76,6 -56,46 C -64,50 -70,53 -74,54 Z"
+            fill="url(#l-arc-white)" />
+      <path d="M 74,-54 C 106,-8 98,58 52,90 C 12,116 -44,108 -74,74 C -46,90 -4,92 28,72 C 66,48 76,-6 56,-46 C 64,-50 70,-53 74,-54 Z"
+            fill="url(#l-arc-cyan)" />
+    </g>
+
+    <g filter="url(#l-glow)">
+      <polygon points="0,-42 0,0 -42,0 -11,-11" fill="#FFFFFF" />
+      <polygon points="0,42 0,0 42,0 11,11" fill="#E8EFFF" />
+      <polygon points="0,-42 11,-11 42,0 0,0" fill="#C9C5FF" />
+      <polygon points="-42,0 -11,11 0,42 0,0" fill="#93C5FD" />
+      <circle cx="0" cy="0" r="5" fill="#FFFFFF" />
+      <circle cx="0" cy="0" r="2.2" fill="#0131CD" />
+    </g>
+  </g>
+
+  <!-- 中间：极细渐变分割线 -->
+  <line x1="128" y1="20" x2="128" y2="100" stroke="url(#l-divider)" stroke-width="1.5" />
+
+  <!-- 右侧：定制东方几何字标“太玄” + 宽字距英文副标“TAIXUAN” -->
+  <g transform="translate(154, 14)">
+    <!-- 定制矢量汉字：太玄（比例 0.58，占高度 0..58） -->
+    <g transform="scale(0.58)">
+      <!-- “太”字（坐标框 0..104 × 0..96） -->
+      <g fill="url(#l-word-grad)">
+        <!-- 横画（带微切角） -->
+        <path d="M 8,24 L 96,24 C 98,24 100,26 100,28 L 96,36 C 95,37 93,38 91,38 L 8,38 C 5,38 4,36 4,34 L 4,28 C 4,26 6,24 8,24 Z" />
+        <!-- 竖撇（顶部出头，顺滑撇出） -->
+        <path d="M 44,4 L 58,4 L 58,34 C 58,60 44,82 14,96 L 6,84 C 31,73 44,54 44,34 Z" />
+        <!-- 捺画（利落舒展） -->
+        <path d="M 54,42 L 66,42 L 100,86 L 92,96 C 72,78 60,60 54,42 Z" />
+        <!-- 太字核心菱形星点 -->
+        <polygon points="48,66 57,77 48,88 39,77" fill="#7DD3FC" />
+      </g>
+
+      <!-- “玄”字（坐标框 136..244 × 0..96） -->
+      <g transform="translate(136, 0)" fill="url(#l-word-grad)">
+        <!-- 顶点呼应菱形星点 -->
+        <polygon points="52,0 60,9 52,18 44,9" fill="#7DD3FC" />
+        <!-- 长横 -->
+        <path d="M 6,24 L 98,24 C 100,24 102,26 102,28 L 98,36 C 97,37 95,38 93,38 L 6,38 C 3,38 2,36 2,34 L 2,28 C 2,26 4,24 6,24 Z" />
+        <!-- 上部折笔（撇折） -->
+        <path d="M 44,38 L 58,38 L 36,56 L 74,56 L 66,68 L 22,68 C 16,68 13,61 18,56 Z" />
+        <!-- 下部折笔（长撇托底） -->
+        <path d="M 74,44 L 86,52 L 42,82 L 84,82 L 88,94 L 22,94 C 15,94 12,86 18,81 Z" />
+        <!-- 右下点顿笔 -->
+        <path d="M 80,68 L 92,66 L 104,92 L 91,96 Z" />
+      </g>
+    </g>
+
+    <!-- 英文副标 TAIXUAN：极简高级宽字距排版 -->
+    <text
+      x="3"
+      y="90"
+      font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif"
+      font-size="18.5"
+      font-weight="600"
+      letter-spacing="8.2"
+      fill="#C9C5FF"
+    >TAI<tspan fill="#FFFFFF" font-weight="700">X</tspan>UAN</text>
+  </g>
+</svg>

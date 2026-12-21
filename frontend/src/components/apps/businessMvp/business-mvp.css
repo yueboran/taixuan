@@ -1,0 +1,505 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ * 太玄 - 个人 AI 商业探索与产品孵化工作台专用样式表
+ * Linear / Attio 经典设计语言：极简中性灰阶、高信息密度、交互清晰、信息三层级
+ */
+
+.business-mvp-container {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 64px);
+  background-color: transparent;
+  color: #080F35;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.011em;
+  position: relative;
+}
+
+/* 顶部概览仪表盘区域 */
+.mvp-overview-header {
+  padding: 20px 32px 16px 32px;
+  background: #ffffff;
+  border-bottom: 1px solid #C9C5FF;
+}
+
+.mvp-breadcrumb {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(8, 15, 53, 0.58);
+  margin-bottom: 6px;
+}
+
+.mvp-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.mvp-page-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #080F35;
+  margin: 0;
+}
+
+/* 4大核心统计指标卡 */
+.mvp-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.mvp-metric-card {
+  background: #ffffff;
+  border: 1px solid #C9C5FF;
+  border-radius: 8px;
+  padding: 12px 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mvp-metric-card:hover {
+  border-color: #C9C5FF;
+  box-shadow: 0 1px 3px rgba(8, 15, 53, 0.04);
+}
+
+.mvp-metric-label {
+  font-size: 12px;
+  color: rgba(8, 15, 53, 0.58);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.mvp-metric-value {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #080F35;
+  letter-spacing: -0.03em;
+}
+
+/* 工作台主导航栏 (Linear / Attio 经典圆角胶囊药丸) */
+.mvp-nav-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 32px;
+  background: #ffffff;
+  border-bottom: 1px solid #C9C5FF;
+}
+
+.mvp-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  color: rgba(8, 15, 53, 0.72);
+  background: #E8EFFF;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.mvp-pill-btn:hover {
+  color: #080F35;
+  background: #C9C5FF;
+}
+
+.mvp-pill-btn.active {
+  background: #080F35;
+  color: #ffffff;
+  border-color: #080F35;
+  box-shadow: 0 1px 2px rgba(8, 15, 53, 0.12);
+}
+
+/* 主内容主体：与顶部导航栏同宽对称，舒展对齐 */
+.mvp-main-content {
+  flex: 1;
+  padding: 12px 0 48px 0;
+  max-width: 1680px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* 统一全站白色圆角 Tab 导航栏规范 */
+.business-mvp-container .social-platform-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 54px;
+  padding: 8px 16px;
+  border: 1px solid #C9C5FF;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 20px -4px rgba(8, 15, 53, 0.05);
+  box-sizing: border-box;
+  margin-bottom: 4px;
+}
+
+.business-mvp-container .social-platform-tab-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(8, 15, 53, 0.72);
+  background: transparent;
+  box-shadow: none;
+  transition: all 0.18s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.business-mvp-container .social-platform-tab-item:hover {
+  background: #E8EFFF;
+  border-color: #C9C5FF;
+  color: #0131CD;
+}
+
+.business-mvp-container .social-platform-tab-item.is-active,
+.business-mvp-container .social-platform-tabs button[aria-selected="true"] {
+  border-color: #0131CD;
+  background: #0131CD;
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(1, 49, 205, 0.22);
+}
+
+.business-mvp-container .social-platform-tab-item.is-active svg,
+.business-mvp-container .social-platform-tabs button[aria-selected="true"] svg {
+  color: #B9FC01;
+}
+
+.business-mvp-container .platform-badge {
+  background: #E8EFFF;
+  color: #080F35;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  padding: 1.5px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.business-mvp-container .social-platform-tab-item.is-active .platform-badge,
+.business-mvp-container .social-platform-tabs button[aria-selected="true"] .platform-badge {
+  background: #B9FC01;
+  color: #080F35;
+  border-color: #B9FC01;
+}
+
+/* 右侧新建商业项目按钮：与左侧 Tab 高度 38px 与 12px 圆角绝对平齐 */
+.business-mvp-create-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #C9C5FF;
+  background: #ffffff;
+  color: rgba(8, 15, 53, 0.86);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(8, 15, 53, 0.02);
+  transition: all 0.18s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.business-mvp-create-btn:hover {
+  background: #E8EFFF;
+  border-color: #C9C5FF;
+  color: #0131CD;
+  box-shadow: 0 0 0 2px rgba(1, 49, 205, 0.08);
+}
+
+/* 按钮通用风格 (Linear 质感) */
+.mvp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+}
+
+.mvp-btn-primary {
+  background: #080F35;
+  color: #ffffff;
+  border-color: #080F35;
+}
+
+.mvp-btn-primary:hover {
+  background: #080F35;
+  border-color: #080F35;
+}
+
+.mvp-btn-secondary {
+  background: #ffffff;
+  color: #080F35;
+  border-color: #C9C5FF;
+}
+
+.mvp-btn-secondary:hover {
+  background: #E8EFFF;
+  border-color: #C9C5FF;
+}
+
+.mvp-btn-sm {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 5px;
+}
+
+/* 卡片通用 */
+.mvp-card {
+  background: #ffffff;
+  border: 1px solid #C9C5FF;
+  border-radius: 8px;
+  padding: 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mvp-card:hover {
+  border-color: #C9C5FF;
+  box-shadow: 0 2px 6px rgba(8, 15, 53, 0.03);
+}
+
+/* 关键信息三层级徽标 (Fact Level Badges) */
+.fact-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+.fact-badge-fact {
+  background-color: #B9FC01;
+  color: #080F35;
+  border-color: #B9FC01;
+}
+
+.fact-badge-speculation {
+  background-color: #C9C5FF;
+  color: #080F35;
+  border-color: #C9C5FF;
+}
+
+.fact-badge-question {
+  background-color: #E8EFFF;
+  color: #080F35;
+  border-color: #080F35;
+}
+
+/* 就地直接编辑文本框 */
+.mvp-editable-block {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #C9C5FF;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #080F35;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mvp-editable-block:focus {
+  border-color: #080F35;
+  box-shadow: 0 0 0 1px #080F35;
+}
+
+/* 右侧 AI 商业助手浮动抽屉 */
+.mvp-copilot-drawer {
+  position: fixed;
+  right: 0;
+  top: 64px;
+  bottom: 0;
+  width: 380px;
+  background: #ffffff;
+  border-left: 1px solid #C9C5FF;
+  box-shadow: -4px 0 16px rgba(8, 15, 53, 0.04);
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mvp-copilot-drawer.collapsed {
+  transform: translateX(100%);
+}
+
+.mvp-copilot-toggle-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 40;
+  background: #080F35;
+  color: #ffffff;
+  border-radius: 24px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(8, 15, 53, 0.15);
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.15s ease;
+}
+
+.mvp-copilot-toggle-btn:hover {
+  background: #080F35;
+  transform: translateY(-1px);
+}
+
+/* 响应式断点 */
+@media (max-width: 1024px) {
+  .mvp-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .mvp-overview-header,
+  .mvp-nav-pills,
+  .mvp-main-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .mvp-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  .mvp-copilot-drawer {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   二级工作区导航栏 (统一全站白色圆角 Tab 栏样式、配色、字体大小与上边距)
+   ========================================================================== */
+.business-subnav-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-height: 54px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #C9C5FF;
+  border-radius: 16px;
+  margin: 0 0 12px 0;
+  box-shadow: 0 4px 20px -4px rgba(8, 15, 53, 0.05);
+  box-sizing: border-box;
+}
+
+.business-subnav-tabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+}
+
+.business-subnav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  white-space: nowrap;
+  color: rgba(8, 15, 53, 0.72);
+  font-size: 14px;
+  font-weight: 600;
+  background: transparent;
+  transition: all 0.18s ease;
+  cursor: pointer;
+  flex-direction: row;
+  flex-shrink: 0;
+}
+
+.business-subnav-btn:hover {
+  color: #0131CD;
+  background: #E8EFFF;
+  border-color: #C9C5FF;
+}
+
+.business-subnav-btn.is-active {
+  color: #FFFFFF;
+  background: #0131CD;
+  border-color: #0131CD;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(1, 49, 205, 0.22);
+}
+
+.business-subnav-btn.is-active svg {
+  color: #B9FC01;
+}
+
+.business-subnav-btn small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 1.5px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 3px;
+  line-height: 1.3;
+}
+
+.business-subnav-btn.is-active small {
+  background: #B9FC01;
+  color: #080F35;
+  border: 1px solid #B9FC01;
+}
+
+.business-subnav-btn:not(.is-active) small {
+  background: #E8EFFF;
+  color: #080F35;
+}
+
+.business-subnav-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(1, 49, 205, 0.45);
+}
+

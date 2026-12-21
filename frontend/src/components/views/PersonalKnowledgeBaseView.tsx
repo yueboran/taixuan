@@ -1,256 +1,486 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 个人知识库核心中枢视图组件 (PersonalKnowledgeBaseView)
- * 聚合「工作日记」、「知识收集」、「商业分析」、「个人传记」、「刻意训练」五大认知库
- * 顶部集成可拓展 Tab 导航栏，支持快速横向拓展未来知识库分类
+ * 藏知核心中枢视图组件 (PersonalKnowledgeBaseView)
+ * 1. 取消工作日记、知识收集等固定硬编码分类，完全由用户按需「创建知识库」与自由组织
+ * 2. 顶部集成知识库动态 Tab 列表与「+ 创建知识库」一键入口，支持重命名与管理
+ * 3. 内部全幅复用 InternalEditorManager 通用编辑管理器（双栏多级目录树 + 卡片块级工作台）
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   PenLine,
+  BookOpen,
   BookmarkPlus,
-  TrendingUp,
-  Scroll,
   Sparkles,
+  Brain,
+  Code2,
+  Layers,
+  Scroll,
+  TrendingUp,
+  FolderTree,
+  Lightbulb,
+  Compass,
+  FileText,
   Plus,
+  MoreVertical,
+  Edit2,
+  Trash2,
+  Folder,
 } from 'lucide-react';
-import { JournalView } from './JournalView';
-import { KnowledgeCollectorView } from './KnowledgeCollectorView';
-import { BusinessAnalysisView } from './BusinessAnalysisView';
-import { BiographyView } from './BiographyView';
+import {
+  useKnowledgeBaseManager,
+  type KnowledgeBase,
+} from '../../hooks/useKnowledgeBase';
+import { InternalEditorManager } from '../knowledge/InternalEditorManager';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
+import '../../styles/notebook-theme.css';
+import '../../styles/notebook-layout.css';
 
-import { getPendingAiDraft, type PendingAiDraft } from '../../services/smartRouterService';
-
-export type KnowledgeTabKey =
-  | 'journal'
-  | 'knowledge-collector'
-  | 'business-analysis'
-  | 'biography';
-
-interface KnowledgeTabConfig {
-  key: KnowledgeTabKey;
-  label: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  badge: string;
-  description: string;
-}
-
-const KNOWLEDGE_TABS: KnowledgeTabConfig[] = [
-  {
-    key: 'journal',
-    label: '工作日记',
-    icon: PenLine,
-    badge: '记录复盘',
-    description: '日常工作日志、思维沉淀与即时灵感复盘',
-  },
-  {
-    key: 'knowledge-collector',
-    label: '知识收集',
-    icon: BookmarkPlus,
-    badge: '剪藏中枢',
-    description: '全网深度文章、文献剪藏与结构化卡片库',
-  },
-  {
-    key: 'business-analysis',
-    label: '商业分析',
-    icon: TrendingUp,
-    badge: '行业研报',
-    description: '产业格局、商业模式解构与单位经济学洞察',
-  },
-  {
-    key: 'biography',
-    label: '个人传记',
-    icon: Scroll,
-    badge: '先贤鉴戒',
-    description: '历史先贤志牒、心智模型与命运抉择推演',
-  },
+// 可选的知识库图标配置集
+export const SELECTABLE_KB_ICONS = [
+  { key: 'PenLine', label: '工作笔录', icon: PenLine },
+  { key: 'BookOpen', label: '经典知识', icon: BookOpen },
+  { key: 'BookmarkPlus', label: '深度剪藏', icon: BookmarkPlus },
+  { key: 'Code2', label: '技术架构', icon: Code2 },
+  { key: 'Brain', label: '心智认知', icon: Brain },
+  { key: 'Sparkles', label: '灵感创意', icon: Sparkles },
+  { key: 'TrendingUp', label: '商业研读', icon: TrendingUp },
+  { key: 'Layers', label: '系统架构', icon: Layers },
+  { key: 'FolderTree', label: '分类索引', icon: FolderTree },
+  { key: 'Lightbulb', label: '顿悟心得', icon: Lightbulb },
+  { key: 'Scroll', label: '人物传记', icon: Scroll },
+  { key: 'Compass', label: '方向洞察', icon: Compass },
 ];
 
-const STORAGE_ACTIVE_TAB_KEY = 'hk_personal_kb_active_tab';
+const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+  PenLine,
+  BookOpen,
+  BookmarkPlus,
+  Code2,
+  Brain,
+  Sparkles,
+  TrendingUp,
+  Layers,
+  FolderTree,
+  Lightbulb,
+  Scroll,
+  Compass,
+  FileText,
+};
+
+export type KnowledgeTabKey = string;
 
 interface PersonalKnowledgeBaseViewProps {
-  initialTab?: KnowledgeTabKey;
-  onTabChange?: (tab: KnowledgeTabKey) => void;
+  initialTab?: string;
+  onTabChange?: (tab: string) => void;
 }
 
 export const PersonalKnowledgeBaseView: React.FC<PersonalKnowledgeBaseViewProps> = ({
   initialTab,
   onTabChange,
 }) => {
-  const [pendingDraft, setPendingDraft] = useState<PendingAiDraft | null>(() => getPendingAiDraft());
+  const {
+    knowledgeBases,
+    activeKbId,
+    activeKb,
+    selectKnowledgeBase,
+    createKnowledgeBase,
+    updateKnowledgeBase,
+    deleteKnowledgeBase,
+  } = useKnowledgeBaseManager();
 
-  const [activeTab, setActiveTab] = useState<KnowledgeTabKey>(() => {
-    // 优先从待确认草稿中读取目标子模块
-    const draft = getPendingAiDraft();
-    if (draft?.targetSubTab && KNOWLEDGE_TABS.some((t) => t.key === draft.targetSubTab)) {
-      return draft.targetSubTab as KnowledgeTabKey;
-    }
-    if (initialTab && KNOWLEDGE_TABS.some((t) => t.key === initialTab)) {
-      return initialTab;
-    }
-    const saved = localStorage.getItem(STORAGE_ACTIVE_TAB_KEY) as KnowledgeTabKey;
-    if (saved && KNOWLEDGE_TABS.some((t) => t.key === saved)) {
-      return saved;
-    }
-    return 'journal';
-  });
+  // 创建知识库模态框状态
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [newKbName, setNewKbName] = useState('');
+  const [newKbIcon, setNewKbIcon] = useState('BookOpen');
+  const [newKbDesc, setNewKbDesc] = useState('');
 
-  const [isExpandModalOpen, setIsExpandModalOpen] = useState(false);
+  // 编辑知识库模态框状态
+  const [editingKb, setEditingKb] = useState<KnowledgeBase | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editIcon, setEditIcon] = useState('BookOpen');
+  const [editDesc, setEditDesc] = useState('');
 
-  // 监听待审阅 AI 草稿事件与跨页面变更
-  useEffect(() => {
-    const handleDraftChange = (e: Event) => {
-      const customEvent = e as CustomEvent<PendingAiDraft | null>;
-      const draft = customEvent.detail !== undefined ? customEvent.detail : getPendingAiDraft();
-      setPendingDraft(draft);
-      if (draft?.targetSubTab && KNOWLEDGE_TABS.some((t) => t.key === draft.targetSubTab)) {
-        setActiveTab(draft.targetSubTab as KnowledgeTabKey);
-      }
+  // 删除知识库确认弹窗
+  const [deletingKb, setDeletingKb] = useState<KnowledgeBase | null>(null);
+
+  // 更多操作下拉菜单状态
+  const [menuKbId, setMenuKbId] = useState<string | null>(null);
+  const [menuPosition, setMenuPosition] = useState<{ top: number; left: number } | null>(null);
+
+  // 监听窗口缩放与外部滚动，自动关闭下拉菜单
+  React.useEffect(() => {
+    const handleCloseMenu = () => {
+      setMenuKbId(null);
+      setMenuPosition(null);
     };
-    window.addEventListener('hk-pending-draft-change', handleDraftChange);
-    window.addEventListener('storage', handleDraftChange);
-    return () => {
-      window.removeEventListener('hk-pending-draft-change', handleDraftChange);
-      window.removeEventListener('storage', handleDraftChange);
-    };
-  }, []);
-
-  // 响应外部传入的 initialTab 变化
-  useEffect(() => {
-    if (initialTab && KNOWLEDGE_TABS.some((t) => t.key === initialTab)) {
-      setActiveTab(initialTab);
+    if (menuKbId) {
+      window.addEventListener('resize', handleCloseMenu);
+      window.addEventListener('scroll', handleCloseMenu, true);
+      return () => {
+        window.removeEventListener('resize', handleCloseMenu);
+        window.removeEventListener('scroll', handleCloseMenu, true);
+      };
     }
-  }, [initialTab]);
+  }, [menuKbId]);
 
-  const handleSelectTab = (tabKey: KnowledgeTabKey) => {
-    setActiveTab(tabKey);
-    localStorage.setItem(STORAGE_ACTIVE_TAB_KEY, tabKey);
-    onTabChange?.(tabKey);
+  // 全局 Toast 提示
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((cur) => (cur === msg ? null : cur));
+    }, 2500);
   };
 
-  const currentTabConfig = KNOWLEDGE_TABS.find((t) => t.key === activeTab) || KNOWLEDGE_TABS[0];
+  // 处理知识库选择
+  const handleSelectKb = (kbId: string) => {
+    selectKnowledgeBase(kbId);
+    onTabChange?.(kbId);
+  };
+
+  // 打开创建知识库弹窗
+  const handleOpenCreateModal = () => {
+    setNewKbName('');
+    setNewKbIcon('BookOpen');
+    setNewKbDesc('');
+    setIsCreateModalOpen(true);
+  };
+
+  // 提交创建知识库
+  const handleConfirmCreate = () => {
+    if (!newKbName.trim()) {
+      showToast('请输入知识库名称');
+      return;
+    }
+    const created = createKnowledgeBase({
+      name: newKbName,
+      iconName: newKbIcon,
+      description: newKbDesc,
+    });
+    if (created) {
+      setIsCreateModalOpen(false);
+      showToast(`知识库「${created.name}」创建成功！`);
+    }
+  };
+
+  // 打开编辑知识库弹窗
+  const handleOpenEditModal = (kb: KnowledgeBase) => {
+    setEditingKb(kb);
+    setEditName(kb.name);
+    setEditIcon(kb.iconName);
+    setEditDesc(kb.description || '');
+    setMenuKbId(null);
+  };
+
+  // 提交更新知识库
+  const handleConfirmEdit = () => {
+    if (!editingKb) return;
+    if (!editName.trim()) {
+      showToast('知识库名称不能为空');
+      return;
+    }
+    updateKnowledgeBase(editingKb.id, {
+      name: editName.trim(),
+      iconName: editIcon,
+      description: editDesc.trim(),
+    });
+    setEditingKb(null);
+    showToast(`知识库「${editName.trim()}」已更新！`);
+  };
+
+  // 提交删除知识库
+  const handleConfirmDelete = () => {
+    if (!deletingKb) return;
+    if (knowledgeBases.length <= 1) {
+      showToast('至少保留一个知识库');
+      setDeletingKb(null);
+      return;
+    }
+    const name = deletingKb.name;
+    deleteKnowledgeBase(deletingKb.id);
+    setDeletingKb(null);
+    setMenuKbId(null);
+    showToast(`知识库「${name}」已删除`);
+  };
 
   return (
-    <div className="h-[calc(100vh-3.5rem)] flex flex-col bg-[#F7F8FA] overflow-hidden p-3 md:p-4 gap-3 animate-in fade-in duration-200">
-      {/* 顶部顶级 Tab 栏：支持平滑切换与灵活横向扩展 */}
-      <header className="bg-white rounded-2xl border border-[#E5E7EB] px-3 py-2.5 shadow-2xs shrink-0 flex items-center justify-between gap-3">
-        {/* 左侧 Tab 列表 */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-1.5 p-1 bg-[#F7F8FA] rounded-xl border border-[#E5E7EB]/80">
-            {KNOWLEDGE_TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.key;
-              const hasDraft = pendingDraft?.targetSubTab === tab.key;
-
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => handleSelectTab(tab.key)}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all select-none whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? 'bg-white text-[#5146D8] font-semibold shadow-xs border border-[#E5E7EB]'
-                      : 'text-[#4B5563] hover:text-[#171A21] hover:bg-black/5 border border-transparent'
-                  }`}
-                  title={tab.description}
-                >
-                  <Icon
-                    size={14}
-                    className={isActive ? 'text-[#5146D8]' : 'text-[#6B7280]'}
-                  />
-                  <span>{tab.label}</span>
-                  {hasDraft && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-rose-500/10 text-rose-600 text-[10px] font-semibold animate-pulse border border-rose-200">
-                      AI待确认
-                    </span>
-                  )}
-                  {isActive && !hasDraft && (
-                    <span className="hidden sm:inline-block text-[10px] px-1.5 py-0.2 rounded-full bg-[#5146D8]/10 text-[#5146D8] font-normal">
-                      {tab.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 预留拓展新知识库按钮 */}
-          <button
-            type="button"
-            onClick={() => setIsExpandModalOpen(true)}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#6B7280] hover:text-[#5146D8] hover:bg-indigo-50/60 border border-dashed border-[#E5E7EB] hover:border-[#5146D8]/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            title="拓展新知识库分类"
-          >
-            <Plus size={13} />
-            <span className="hidden sm:inline">拓展知识库</span>
-          </button>
+    <div className="taixuan-notebook h-full flex flex-col overflow-hidden p-3.5 sm:p-4">
+      {/* 全局 Toast 提示 */}
+      {toastMessage && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-[#080F35]/90 text-white text-xs font-medium rounded-full shadow-lg backdrop-blur-sm flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+          <span>{toastMessage}</span>
         </div>
+      )}
 
-        {/* 右侧微提示信息 */}
-        <div className="hidden lg:flex items-center gap-2 text-xs text-[#6B7280] pl-2 border-l border-[#E5E7EB]">
-          <span className="truncate max-w-[280px]">
-            {currentTabConfig.description}
-          </span>
-        </div>
-      </header>
-
-      {/* 主体工作台：按需渲染当前选中的知识库子视图 */}
+      {/* 主体工作台：统一复用内部编辑管理器 InternalEditorManager（单行合并顶栏） */}
       <div className="flex-1 min-h-0 overflow-hidden relative">
-        {activeTab === 'journal' && <JournalView />}
-        {activeTab === 'knowledge-collector' && <KnowledgeCollectorView />}
-        {activeTab === 'business-analysis' && <BusinessAnalysisView />}
-        {activeTab === 'biography' && <BiographyView />}
+        {activeKb && (
+          <InternalEditorManager
+            key={activeKb.id}
+            knowledgeBase={activeKb}
+            allKnowledgeBases={knowledgeBases}
+            onSelectKnowledgeBase={handleSelectKb}
+            onCreateKnowledgeBase={handleOpenCreateModal}
+            onEditKnowledgeBase={handleOpenEditModal}
+            onDeleteKnowledgeBase={(kb) => setDeletingKb(kb)}
+            onToast={showToast}
+          />
+        )}
       </div>
 
-      {/* 知识库拓展模态框 */}
-      {isExpandModalOpen && (
+      {/* 创建知识库模态框 */}
+      {isCreateModalOpen && (
         <Modal
           isOpen={true}
-          onClose={() => setIsExpandModalOpen(false)}
-          title="拓展个人知识库"
-          maxWidth="max-w-md"
+          onClose={() => setIsCreateModalOpen(false)}
+          title="创建新知识库"
+          maxWidth="max-w-2xl"
+          className="notebook-library-dialog"
         >
-          <div className="space-y-4 text-xs text-[#4B5563]">
-            <div className="p-3 bg-indigo-50/60 border border-indigo-100 rounded-xl text-[#3730A3] flex items-start gap-2.5">
-              <Sparkles size={16} className="text-[#5146D8] shrink-0 mt-0.5" />
-              <p className="leading-relaxed">
-                个人知识库已支持组件化横向插拔架构。通过顶层配置即可随时挂载新的垂直知识库模块（如代码片段库、读书书摘、论文综述库等）。
-              </p>
+          <div className="notebook-library-form">
+            <div>
+              <label className="block font-medium text-slate-700 mb-1.5">
+                知识库名称 <span className="text-[#080F35]">*</span>
+              </label>
+              <input
+                type="text"
+                value={newKbName}
+                onChange={(e) => setNewKbName(e.target.value)}
+                placeholder="例如：技术架构设计、产品灵感、读书心得..."
+                className="w-full px-3 py-2 rounded-xl border border-stone-200 focus:border-[var(--notebook-accent,#0131CD)] focus:ring-2 focus:ring-[var(--notebook-accent,#0131CD)]/10 outline-hidden text-xs text-slate-800"
+                autoFocus
+              />
             </div>
 
-            <div className="space-y-2">
-              <h4 className="font-semibold text-[#171A21]">已挂载的 4 大核心库：</h4>
-              <div className="grid grid-cols-2 gap-2">
-                {KNOWLEDGE_TABS.map((t) => {
-                  const Icon = t.icon;
+            <div>
+              <label className="block font-medium text-slate-700 mb-1.5">
+                选择图标标识
+              </label>
+              <div className="notebook-library-icon-grid grid grid-cols-4 gap-2">
+                {SELECTABLE_KB_ICONS.map((item) => {
+                  const Icon = item.icon;
+                  const isSelected = newKbIcon === item.key;
                   return (
-                    <div
-                      key={t.key}
-                      className="p-2.5 rounded-lg border border-[#E5E7EB] bg-white flex items-center gap-2 text-[#171A21]"
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setNewKbIcon(item.key)}
+                      className={`p-2 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-[var(--notebook-accent,#0131CD)] bg-[#E8EFFF]/70 text-[var(--notebook-action,#0131CD)] ring-2 ring-[var(--notebook-accent,#0131CD)]/20 font-semibold'
+                          : 'border-stone-200 hover:border-slate-300 text-stone-600 bg-white'
+                      }`}
                     >
-                      <Icon size={14} className="text-[#5146D8]" />
-                      <span>{t.label}</span>
-                    </div>
+                      <Icon size={16} />
+                      <span className="text-[10px]">{item.label}</span>
+                    </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#E5E7EB] flex justify-end">
+
+            <div>
+              <label className="block font-medium text-slate-700 mb-1.5">
+                知识库描述说明 (选填)
+              </label>
+              <textarea
+                value={newKbDesc}
+                onChange={(e) => setNewKbDesc(e.target.value)}
+                placeholder="描述该知识库沉淀的业务范围与文档类型..."
+                rows={2}
+                className="w-full px-3 py-2 rounded-xl border border-stone-200 focus:border-[var(--notebook-accent,#0131CD)] focus:ring-2 focus:ring-[var(--notebook-accent,#0131CD)]/10 outline-hidden text-xs text-slate-800 resize-none"
+              />
+            </div>
+
+            <div className="pt-3 border-t border-stone-100 flex items-center justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsCreateModalOpen(false)}
+                className="text-xs"
+              >
+                取消
+              </Button>
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => setIsExpandModalOpen(false)}
-                className="text-xs bg-[#5146D8] hover:bg-[#4338CA] text-white"
+                onClick={handleConfirmCreate}
+                className="text-xs bg-[var(--notebook-action,#0131CD)] hover:bg-[var(--notebook-action-hover,#0131CD)] text-white"
               >
-                我知道了
+                立即创建
               </Button>
             </div>
           </div>
         </Modal>
+      )}
+
+      {/* 编辑知识库模态框 */}
+      {editingKb && (
+        <Modal
+          isOpen={true}
+          onClose={() => setEditingKb(null)}
+          title={`编辑知识库 · ${editingKb.name}`}
+          maxWidth="max-w-2xl"
+          className="notebook-library-dialog"
+        >
+          <div className="notebook-library-form">
+            <div>
+              <label className="block font-medium text-slate-700 mb-1.5">
+                知识库名称 <span className="text-[#080F35]">*</span>
+              </label>
+              <input
+                type="text"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-stone-200 focus:border-[var(--notebook-accent,#0131CD)] focus:ring-2 focus:ring-[var(--notebook-accent,#0131CD)]/10 outline-hidden text-xs text-slate-800"
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-700 mb-1.5">
+                选择图标标识
+              </label>
+              <div className="notebook-library-icon-grid grid grid-cols-4 gap-2">
+                {SELECTABLE_KB_ICONS.map((item) => {
+                  const Icon = item.icon;
+                  const isSelected = editIcon === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setEditIcon(item.key)}
+                      className={`p-2 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-[var(--notebook-accent,#0131CD)] bg-[#E8EFFF]/70 text-[var(--notebook-action,#0131CD)] ring-2 ring-[var(--notebook-accent,#0131CD)]/20 font-semibold'
+                          : 'border-stone-200 hover:border-slate-300 text-stone-600 bg-white'
+                      }`}
+                    >
+                      <Icon size={16} />
+                      <span className="text-[10px]">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+
+            <div>
+              <label className="block font-medium text-slate-700 mb-1.5">
+                知识库描述说明 (选填)
+              </label>
+              <textarea
+                value={editDesc}
+                onChange={(e) => setEditDesc(e.target.value)}
+                rows={2}
+                className="w-full px-3 py-2 rounded-xl border border-stone-200 focus:border-[var(--notebook-accent,#0131CD)] focus:ring-2 focus:ring-[var(--notebook-accent,#0131CD)]/10 outline-hidden text-xs text-slate-800 resize-none"
+              />
+            </div>
+
+            <div className="pt-3 border-t border-stone-100 flex items-center justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setEditingKb(null)}
+                className="text-xs"
+              >
+                取消
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleConfirmEdit}
+                className="text-xs bg-[var(--notebook-action,#0131CD)] hover:bg-[var(--notebook-action-hover,#0131CD)] text-white"
+              >
+                保存修改
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* 删除知识库确认弹窗 */}
+      {deletingKb && (
+        <Modal
+          isOpen={true}
+          onClose={() => setDeletingKb(null)}
+          title="删除知识库确认"
+          maxWidth="max-w-sm"
+        >
+          <div className="space-y-4 text-xs text-slate-600">
+            <p className="leading-relaxed">
+              确定要删除知识库「<span className="font-semibold text-slate-900">{deletingKb.name}</span>」吗？删除后该知识库内的所有文档与多级目录将被清除且无法恢复。
+            </p>
+            <div className="pt-3 border-t border-stone-100 flex items-center justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setDeletingKb(null)}
+                className="text-xs"
+              >
+                取消
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleConfirmDelete}
+                className="text-xs bg-[#080F35] hover:bg-[#080F35] text-white"
+              >
+                确定删除
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* 知识库操作下拉菜单（使用 fixed 定位与透明全屏遮罩，彻底杜绝任何祖先容器 overflow 裁切） */}
+      {menuKbId && menuPosition && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-transparent"
+            onClick={() => {
+              setMenuKbId(null);
+              setMenuPosition(null);
+            }}
+          />
+          <div
+            className="fixed z-50 w-36 bg-white rounded-xl shadow-xl border border-[var(--notebook-border,#E8EFFF)] py-1 text-xs text-slate-700 divide-y divide-slate-100 animate-in fade-in zoom-in-95 duration-100"
+            style={{ top: `${menuPosition.top}px`, left: `${menuPosition.left}px` }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                const target = knowledgeBases.find((k) => k.id === menuKbId);
+                if (target) handleOpenEditModal(target);
+                setMenuKbId(null);
+                setMenuPosition(null);
+              }}
+              className="w-full px-3 py-2 flex items-center gap-2 hover:bg-[#E8EFFF]/80 hover:text-[var(--notebook-action,#0131CD)] text-left transition-colors cursor-pointer"
+            >
+              <Edit2 size={13} className="text-[var(--notebook-action,#0131CD)]" />
+              <span>编辑知识库</span>
+            </button>
+            {knowledgeBases.length > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const target = knowledgeBases.find((k) => k.id === menuKbId);
+                  if (target) setDeletingKb(target);
+                  setMenuKbId(null);
+                  setMenuPosition(null);
+                }}
+                className="w-full px-3 py-2 flex items-center gap-2 hover:bg-[#E8EFFF] hover:text-[#080F35] text-left transition-colors cursor-pointer text-[#080F35]"
+              >
+                <Trash2 size={13} />
+                <span>删除知识库</span>
+              </button>
+            )}
+          </div>
+        </>
       )}
     </div>
   );

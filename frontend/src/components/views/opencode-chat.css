@@ -1,0 +1,1604 @@
+/*
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ * 太玄·玄门问道 AI 对话工作台核心视觉样式 (Cyber-Daoism Sky & Slate Theme)
+ * 深度对齐太玄手记规范：极夜玄玺 (#080F35) + 灵动天青 (#0131CD) + 天青晶芒 (#C9C5FF) + 板岩深墨 (rgba(8, 15, 53, 0.86)) + 板岩冷灰 (rgba(8, 15, 53, 0.58)) + 微冷白底 (#E8EFFF) + 冷灰画布 (#E8EFFF) + 冷灰边框 (#C9C5FF / #C9C5FF)
+ */
+
+/* 1. 对话主容器与浮岛双卡片布局规范 */
+.oc-chat {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: transparent;
+  color: #080F35;
+  font-size: 14px;
+  gap: 14px;
+}
+
+/* 非全屏（如弹窗 modal 或卡片 card）模式下恢复一体紧凑容器 */
+.oc-chat:not(.fullscreen) {
+  gap: 0;
+  background: #FFFFFF;
+}
+
+:where(.oc-chat button, .oc-chat select, .oc-chat textarea) {
+  font-family: inherit;
+}
+
+.oc-chat button {
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.oc-chat button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.oc-chat button:focus-visible,
+.oc-chat select:focus-visible,
+.oc-chat a:focus-visible {
+  outline: 2px solid #0131CD;
+  outline-offset: 2px;
+}
+
+/* 彻底禁用输入框内部的原生直角轮廓与蓝色方框 */
+.oc-chat textarea:focus,
+.oc-chat textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* 2. 二级会话列表侧边栏 (1:1 对齐太玄手记左侧：独立圆角卡片、柔和微阴影与浅蓝边框) */
+.oc-sessions {
+  width: 272px;
+  flex-shrink: 0;
+  border: 1px solid #E8EFFF;
+  border-radius: 15px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  box-shadow: 0 4px 18px rgba(8, 15, 53, 0.035);
+  min-height: 0;
+  transition: all 0.2s ease;
+}
+
+.oc-chat:not(.fullscreen) .oc-sessions {
+  border-radius: 0;
+  border: 0;
+  border-right: 1px solid #E8EFFF;
+  background: #FFFFFF;
+  box-shadow: none;
+}
+
+/* 顶栏操作行：新建对话与收起侧边栏并排布局 */
+.oc-new-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+/* 新建对话主按钮：1:1 对齐太玄手记左侧（36px 高、9px 圆角、亮宝蓝->午夜蓝渐变 + 14px 字体 + #B9FC01 图标点缀） */
+.oc-new {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  min-height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: linear-gradient(135deg, #0131CD 0%, #080F35 100%);
+  color: #FFFFFF;
+  border-radius: 9px;
+  padding: 0 14px;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(8, 15, 53, 0.22);
+  transition: all 0.15s ease-out;
+  white-space: nowrap;
+}
+
+.oc-new svg {
+  color: #B9FC01;
+  stroke: #B9FC01;
+}
+
+.oc-new:hover:not(:disabled) {
+  background: #0131CD;
+  box-shadow: 0 4px 14px rgba(1, 49, 205, 0.28);
+  transform: translateY(-1px);
+}
+
+.oc-new:active:not(:disabled) {
+  background: #080F35;
+  transform: translateY(0);
+}
+
+/* 收起会话列表按钮：对齐太玄手记 36px 高、9px 圆角、白底淡紫边框 */
+.oc-collapse-sidebar-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid #C9C5FF;
+  background: #FFFFFF;
+  color: rgba(8, 15, 53, 0.72);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.oc-collapse-sidebar-btn:hover {
+  background: #E8EFFF;
+  color: #0131CD;
+  border-color: #0131CD;
+  transform: translateY(-1px);
+}
+
+.oc-collapse-sidebar-btn:active {
+  transform: translateY(0);
+}
+
+/* 侧边栏收起时的浮动呼出按钮 */
+.oc-floating-expand-bar {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 20;
+}
+
+.oc-expand-sidebar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: #FFFFFF;
+  border: 1px solid #C9C5FF;
+  border-radius: 9999px;
+  color: rgba(8, 15, 53, 0.86);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(8, 15, 53, 0.06);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.oc-expand-sidebar-btn:hover {
+  background: #E8EFFF;
+  border-color: #C9C5FF;
+  color: #0131CD;
+}
+
+.oc-section-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(8, 15, 53, 0.58);
+  margin: 16px 8px 8px;
+  text-transform: none;
+}
+
+.oc-session-list {
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+}
+
+/* 会话条目：1:1 对齐太玄手记左侧（38px 高度、7px 圆角、13.5px 字体、左 3px 宝蓝竖线选中态） */
+.oc-session {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  border-radius: 7px;
+  margin: 2px 0;
+  padding: 2px 4px;
+  transition: all 0.15s ease-out;
+  border: 1px solid transparent;
+}
+
+.oc-session:hover {
+  background: #E8EFFF;
+}
+
+.oc-session.selected,
+.oc-legacy.selected {
+  background: #E8EFFF;
+  box-shadow: inset 3px 0 0 #0131CD;
+  position: relative;
+}
+
+.oc-session.selected::before {
+  display: none;
+}
+
+.oc-session-name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  padding: 6px 8px;
+  background: none;
+  border: 0;
+  color: #080F35;
+  font-weight: 500;
+  font-size: 13.5px;
+  line-height: 1.38;
+}
+
+.oc-session.selected .oc-session-name {
+  color: #0131CD;
+  font-weight: 600;
+}
+
+.oc-session-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oc-session-name svg {
+  flex-shrink: 0;
+  color: rgba(8, 15, 53, 0.58);
+  transition: color 0.15s;
+}
+
+.oc-session.selected .oc-session-name svg {
+  color: #0131CD;
+}
+
+.oc-icon {
+  background: none;
+  border: 0;
+  color: rgba(8, 15, 53, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.oc-icon:hover {
+  background: #E8EFFF;
+  color: #080F35;
+}
+
+.oc-legacy {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  background: none;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: rgba(8, 15, 53, 0.58);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oc-legacy:hover {
+  background: #E8EFFF;
+  color: #080F35;
+}
+
+.oc-legacy.selected {
+  background: #E8EFFF;
+  border-color: #C9C5FF;
+  color: #0131CD;
+  font-weight: 600;
+}
+
+/* 侧边栏底部状态栏：手记规范对齐 */
+.oc-sidebar-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 6px 2px;
+  border-top: 1px solid #C9C5FF;
+  font-size: 12px;
+  color: rgba(8, 15, 53, 0.58);
+  margin-top: auto;
+}
+
+/* 3. 对话主内容区 (对齐太玄手记右侧工作区：与左侧一体式衔接，无多余独立外框) */
+.oc-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(180deg, #E8EFFF 0%, #FFFFFF 30%, #FFFFFF 68%, #E8EFFF 100%);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.oc-chat:not(.fullscreen) .oc-main {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.oc-header {
+  height: 52px;
+  flex-shrink: 0;
+  padding: 0 20px;
+  border-bottom: 1px solid #C9C5FF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #FFFFFF;
+}
+
+.oc-header > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.oc-header strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 360px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #080F35;
+}
+
+.oc-status {
+  font-size: 11px;
+  color: rgba(8, 15, 53, 0.58);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.oc-status i {
+  height: 7px;
+  width: 7px;
+  border-radius: 100%;
+  background: #C9C5FF;
+}
+
+.oc-status i.connected {
+  background: #B9FC01;
+  box-shadow: 0 0 8px rgba(8, 15, 53, 0.4);
+}
+
+.oc-search-status {
+  font-size: 11px;
+  color: rgba(8, 15, 53, 0.58);
+  white-space: nowrap;
+}
+
+.oc-error {
+  margin: 12px 24px 0;
+  background: #E8EFFF;
+  color: #080F35;
+  border: 1px solid #080F35;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.oc-error button {
+  margin-left: 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* 消息流与居中空状态 */
+.oc-messages {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 24px max(24px, calc((100% - 850px) / 2));
+  scroll-behavior: smooth;
+  font-size: 15.5px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 空状态欢迎区：无外框自由悬浮亮宝蓝星门 Logo + 呼吸层次感 */
+.oc-welcome {
+  text-align: center;
+  padding: 0 16px;
+  color: rgba(8, 15, 53, 0.58);
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.oc-welcome-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: radial-gradient(circle, rgba(201, 197, 255, 0.36) 0%, rgba(232, 239, 255, 0) 72%);
+  border: none;
+  border-radius: 9999px;
+  margin-bottom: 14px;
+  box-shadow: none;
+  filter: drop-shadow(0 12px 24px rgba(1, 49, 205, 0.14));
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.oc-welcome-icon:hover {
+  transform: scale(1.05);
+}
+
+.oc-welcome h2 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #080F35;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.oc-welcome-sub {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(8, 15, 53, 0.58);
+  letter-spacing: 0.02em;
+}
+
+/* 消息气泡美化与字体尺寸优化 */
+.oc-message {
+  margin: 0 0 26px;
+  max-width: 100%;
+}
+
+.oc-message-label {
+  color: rgba(8, 15, 53, 0.58);
+  font-size: 14px;
+  margin-bottom: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oc-message-label.user-label {
+  justify-content: flex-end;
+  color: #0131CD;
+  font-weight: 700;
+}
+
+.oc-message-label.assistant-label {
+  justify-content: flex-start;
+  color: #080F35;
+  font-weight: 700;
+}
+
+/* 用户气泡：天青凝露轻盈底色配冷调边框 */
+.oc-message.user {
+  margin-left: 14%;
+}
+
+.oc-message.user .oc-message-body {
+  border-radius: 18px 18px 4px 18px;
+  background: #E8EFFF;
+  border: 1px solid #C9C5FF;
+  color: #080F35;
+  padding: 14px 20px;
+}
+
+.oc-message.assistant .oc-message-body {
+  padding: 4px 0;
+  color: rgba(8, 15, 53, 0.86);
+}
+
+/* 增大内部对话正文字体与舒适行高（符合太玄板岩深墨与极夜玄玺规范） */
+.oc-message-body {
+  overflow-wrap: anywhere;
+  font-size: 15.5px;
+  line-height: 1.8;
+  letter-spacing: -0.01em;
+  color: rgba(8, 15, 53, 0.86);
+}
+
+.oc-message-body p {
+  font-size: 15.5px;
+  line-height: 1.8;
+  margin-bottom: 0.85em;
+  color: rgba(8, 15, 53, 0.86);
+}
+
+.oc-message-body p:last-child {
+  margin-bottom: 0;
+}
+
+.oc-message-body strong,
+.oc-message-body b {
+  color: #080F35;
+  font-weight: 600;
+}
+
+.oc-message-body h1,
+.oc-message-body h2,
+.oc-message-body h3,
+.oc-message-body h4 {
+  color: #080F35;
+  font-weight: 700;
+  margin-top: 1.2em;
+  margin-bottom: 0.5em;
+  line-height: 1.4;
+}
+
+.oc-message-body ul,
+.oc-message-body ol {
+  font-size: 15.5px;
+  line-height: 1.8;
+  margin-bottom: 0.85em;
+  padding-left: 1.4em;
+  color: rgba(8, 15, 53, 0.86);
+}
+
+.oc-message-body li {
+  font-size: 15.5px;
+  line-height: 1.8;
+  margin: 5px 0;
+  color: rgba(8, 15, 53, 0.86);
+}
+
+.oc-message-body li::marker {
+  color: #0131CD;
+}
+
+/* 引用块/强调块：微冷白底容器卡片与天青装饰条 */
+.oc-message-body blockquote {
+  margin: 14px 0;
+  padding: 12px 18px;
+  background: #E8EFFF;
+  border: 1px solid #C9C5FF;
+  border-left: 3.5px solid #0131CD;
+  border-radius: 10px;
+  color: rgba(8, 15, 53, 0.86);
+}
+
+.oc-message-body pre {
+  overflow: auto;
+  background: #080F35;
+  color: #E8EFFF;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  margin: 12px 0;
+  border: 1px solid #080F35;
+}
+
+.oc-history-note {
+  font-size: 12px;
+  background: #E8EFFF;
+  border: 1px solid #C9C5FF;
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: rgba(8, 15, 53, 0.58);
+  margin-bottom: 20px;
+}
+
+.oc-working {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #0131CD;
+  font-size: 13px;
+  padding: 12px 0;
+}
+
+.oc-inline-error {
+  color: #080F35;
+  font-size: 12px;
+}
+
+.oc-tool {
+  border: 1px solid #C9C5FF;
+  background: #E8EFFF;
+  border-radius: 12px;
+  margin: 12px 0;
+  font-size: 14.5px;
+  color: rgba(8, 15, 53, 0.86);
+  padding: 12px 18px;
+}
+
+.oc-tool summary,
+.oc-sources summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #0131CD;
+  font-size: 14.5px;
+}
+
+.oc-tool p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  margin: 4px 0;
+  color: rgba(8, 15, 53, 0.72);
+}
+
+.oc-sources {
+  margin-top: 20px;
+  border: 1px solid #C9C5FF;
+  background: #E8EFFF;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 14.5px;
+  color: rgba(8, 15, 53, 0.58);
+}
+
+.oc-sources summary {
+  color: #080F35;
+  font-weight: 600;
+}
+
+.oc-source {
+  padding: 12px 0;
+  border-bottom: 1px solid #C9C5FF;
+}
+
+.oc-source:last-child {
+  border-bottom: 0;
+}
+
+.oc-source a {
+  color: #0131CD;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+.oc-source a:hover {
+  color: #0131CD;
+  text-decoration: underline;
+}
+
+.oc-source p {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: rgba(8, 15, 53, 0.72);
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+
+.oc-source code {
+  font-size: 12.5px;
+  background: #E8EFFF;
+  color: #080F35;
+  padding: 2px 6px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+.oc-source details {
+  font-size: 13px;
+  margin-top: 4px;
+  color: rgba(8, 15, 53, 0.58);
+}
+
+/* 4. 底部超级 Prompt 输入区 (微冷卡片 + 天青晶芒光晕) */
+.oc-compose-wrap {
+  padding: 12px max(24px, calc((100% - 850px) / 2)) 16px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, rgba(232, 239, 255, 0) 0%, rgba(232, 239, 255, 0.85) 36%, #E8EFFF 100%);
+}
+
+.oc-compose {
+  border: 1.5px solid #C9C5FF;
+  background: #FFFFFF;
+  box-shadow: 0 10px 28px -6px rgba(8, 15, 53, 0.08), 0 1px 2px rgba(8, 15, 53, 0.03);
+  border-radius: 20px;
+  padding: 14px 18px 12px;
+  transition: all 0.2s ease;
+}
+
+.oc-compose:focus-within {
+  border-color: #0131CD;
+  box-shadow: 0 12px 30px -6px rgba(1, 49, 205, 0.16), 0 0 0 3px rgba(1, 49, 205, 0.12);
+}
+
+.oc-compose textarea {
+  width: 100%;
+  resize: none !important;
+  min-height: 44px;
+  max-height: 260px;
+  background: transparent;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  color: #080F35;
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 4px 2px 8px;
+  box-sizing: border-box;
+  overflow-y: hidden;
+  transition: height 0.1s ease;
+  font-family: inherit;
+  display: block;
+}
+
+.oc-compose textarea:focus,
+.oc-compose textarea:focus-visible,
+.oc-compose textarea:active {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 优雅精致轻量滚动条 */
+.oc-compose textarea::-webkit-scrollbar {
+  width: 5px;
+}
+
+.oc-compose textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.oc-compose textarea::-webkit-scrollbar-thumb {
+  background: #C9C5FF;
+  border-radius: 9999px;
+}
+
+.oc-compose textarea::-webkit-scrollbar-thumb:hover {
+  background: rgba(8, 15, 53, 0.45);
+}
+
+.oc-compose textarea::placeholder {
+  color: rgba(8, 15, 53, 0.45);
+}
+
+.oc-compose-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* 功能胶囊：联网搜索 (手记同款胶囊药丸) */
+.oc-search-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid #C9C5FF;
+  border-radius: 9999px;
+  background: #E8EFFF;
+  color: rgba(8, 15, 53, 0.58);
+  white-space: nowrap;
+  font-size: 12px !important;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.oc-search-toggle:hover {
+  background: #E8EFFF;
+  color: #0131CD;
+  border-color: #C9C5FF;
+}
+
+.oc-search-toggle.enabled {
+  background: #E8EFFF;
+  border-color: #C9C5FF;
+  color: #0131CD;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(1, 49, 205, 0.12);
+}
+
+/* 功能胶囊：规划模式 (手记同款胶囊药丸) */
+.oc-planning-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid #C9C5FF;
+  border-radius: 9999px;
+  background: #E8EFFF;
+  color: rgba(8, 15, 53, 0.58);
+  white-space: nowrap;
+  font-size: 12px !important;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.oc-planning-toggle:hover {
+  background: #E8EFFF;
+  color: #0131CD;
+  border-color: #C9C5FF;
+}
+
+.oc-planning-toggle.enabled {
+  background: #E8EFFF;
+  border-color: #C9C5FF;
+  color: #0131CD;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(1, 49, 205, 0.12);
+}
+
+/* 模型选择下拉：优雅胶囊药丸 */
+.oc-compose select {
+  margin-left: auto;
+  max-width: 50%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  border: 1px solid #C9C5FF;
+  background: #E8EFFF;
+  border-radius: 9999px;
+  font-size: 12px;
+  color: rgba(8, 15, 53, 0.86);
+  padding: 6px 14px;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.oc-compose select:hover {
+  border-color: #C9C5FF;
+  background: #FFFFFF;
+}
+
+.oc-compose select:focus {
+  border-color: #0131CD;
+  background: #FFFFFF;
+}
+
+/* 发送按钮：高奢深黛玄墨 (#080F35) 搭配微光投影与平滑回弹 */
+.oc-send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #080F35;
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(8, 15, 53, 0.18);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.oc-send:hover:not(:disabled) {
+  background: #080F35;
+  box-shadow: 0 4px 10px rgba(8, 15, 53, 0.25);
+  transform: scale(1.05);
+}
+
+.oc-send:active:not(:disabled) {
+  background: #080F35;
+  transform: scale(0.96);
+}
+
+.oc-send:disabled {
+  background: #C9C5FF;
+  color: rgba(8, 15, 53, 0.45);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.oc-compose-note {
+  text-align: center;
+  font-size: 11.5px;
+  color: rgba(8, 15, 53, 0.58);
+  padding-top: 8px;
+}
+
+.oc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.oc-spin {
+  animation: oc-spin 1s linear infinite;
+}
+
+@keyframes oc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 5. 工具联动栏与资产展示 */
+.oc-linked-tools-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.oc-linked-tools-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #E8EFFF;
+  border: 1px solid #C9C5FF;
+  color: #0131CD;
+  border-radius: 14px;
+  padding: 4px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.oc-linked-tools-btn:hover {
+  background: #E8EFFF;
+  border-color: #C9C5FF;
+}
+
+.oc-linked-tools-btn strong {
+  color: #0131CD;
+  font-weight: 600;
+}
+
+.oc-view-link {
+  color: #0131CD;
+  font-size: 11px;
+  margin-left: 4px;
+  text-decoration: underline;
+}
+
+.oc-linked-plan-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #E8EFFF;
+  border: 1px solid #C9C5FF;
+  color: rgba(8, 15, 53, 0.86);
+  border-radius: 14px;
+  padding: 4px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.oc-linked-plan-btn:hover {
+  background: #E8EFFF;
+  border-color: #C9C5FF;
+  color: #080F35;
+}
+
+.oc-linked-plan-btn strong {
+  color: #080F35;
+  font-weight: 600;
+}
+
+/* 模态框与面板 */
+.oc-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(8, 15, 53, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.oc-tools-modal {
+  background: #FFFFFF;
+  width: 100%;
+  max-width: 840px;
+  max-height: 86vh;
+  border-radius: 20px;
+  box-shadow: 0 24px 48px -12px rgba(8, 15, 53, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: ocModalIn 0.2s ease-out;
+  border: 1px solid #C9C5FF;
+}
+
+@keyframes ocModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.oc-modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid #C9C5FF;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  background: #E8EFFF;
+}
+
+.oc-modal-header h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #080F35;
+}
+
+.oc-accent-icon {
+  color: #0131CD;
+}
+
+.oc-modal-header p {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(8, 15, 53, 0.58);
+  line-height: 1.5;
+}
+
+.oc-modal-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.oc-modal-section h4 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(8, 15, 53, 0.86);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.oc-asset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 12px;
+}
+
+.oc-asset-card {
+  background: #E8EFFF;
+  border: 1px solid #C9C5FF;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.15s;
+}
+
+.oc-asset-card:hover {
+  border-color: #C9C5FF;
+  background: #E8EFFF;
+}
+
+.oc-asset-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.oc-asset-title-row strong {
+  font-size: 13px;
+  color: #080F35;
+}
+
+.oc-asset-title-row code {
+  font-size: 11px;
+  background: #C9C5FF;
+  color: rgba(8, 15, 53, 0.86);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.oc-asset-tag {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #E8EFFF;
+  color: #0131CD;
+  font-weight: 600;
+}
+
+.oc-asset-desc {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(8, 15, 53, 0.58);
+  line-height: 1.6;
+}
+
+.oc-asset-meta {
+  margin-top: auto;
+  font-size: 11px;
+  color: rgba(8, 15, 53, 0.58);
+  background: #FFFFFF;
+  border: 1px solid #C9C5FF;
+  border-radius: 6px;
+  padding: 6px 8px;
+  line-height: 1.4;
+}
+
+.oc-intent-tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #B9FC01;
+  border: 1px solid #B9FC01;
+  color: #080F35;
+  border-radius: 12px;
+  padding: 7px 14px;
+  font-size: 12px;
+  margin-bottom: 8px;
+  animation: ocModalIn 0.2s ease-out;
+}
+
+.oc-intent-tip span {
+  flex: 1;
+}
+
+.oc-intent-action-btn {
+  background: #B9FC01;
+  color: #FFFFFF;
+  border: 0;
+  border-radius: 14px;
+  padding: 4px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+
+.oc-intent-action-btn:hover {
+  background: #080F35;
+}
+
+.oc-pulse-icon {
+  color: #B9FC01;
+  flex-shrink: 0;
+}
+
+.oc-plan-status-card {
+  background: #E8EFFF;
+  border: 1px solid #C9C5FF;
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+
+.oc-plan-document-wrap {
+  background: #FFFFFF;
+  border: 1px solid #C9C5FF;
+  border-radius: 14px;
+  padding: 16px 20px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.oc-send.oc-stop-btn {
+  background: #080F35;
+  color: #FFFFFF;
+  animation: ocPulseBtn 1.5s infinite;
+  cursor: pointer;
+}
+
+.oc-send.oc-stop-btn:hover {
+  background: #080F35;
+  transform: scale(1.05);
+}
+
+@keyframes ocPulseBtn {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(8, 15, 53, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(8, 15, 53, 0);
+  }
+}
+
+.oc-working-stop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+  padding: 3px 10px;
+  background: #E8EFFF;
+  border: 1px solid #080F35;
+  border-radius: 12px;
+  color: #080F35;
+  font-size: 11px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+
+.oc-working-stop-btn:hover {
+  background: #E8EFFF;
+  border-color: #080F35;
+}
+
+/* 7. 用户消息操作栏与就地重新编辑卡片（图1/图2样式） */
+.oc-msg-wrap-user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 82%;
+  align-self: flex-end;
+  position: relative;
+}
+
+.oc-msg-wrap-user .oc-msg.user {
+  max-width: 100%;
+}
+
+.oc-user-msg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 4px;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.oc-msg-wrap-user:hover .oc-user-msg-actions {
+  opacity: 1;
+}
+
+.oc-msg-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: rgba(8, 15, 53, 0.45);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.oc-msg-action-btn:hover {
+  color: #0131CD;
+  background: #E8EFFF;
+}
+
+.oc-msg-edit-card {
+  width: 100%;
+  min-width: 520px;
+  max-width: 720px;
+  background: #FFFFFF;
+  border: 1.5px solid #0131CD;
+  border-radius: 18px;
+  padding: 14px 18px 12px 18px;
+  box-shadow: 0 4px 20px rgba(1, 49, 205, 0.08), 0 0 0 3px rgba(1, 49, 205, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: ocModalIn 0.2s ease-out;
+}
+
+.oc-msg-edit-textarea {
+  width: 100%;
+  min-height: 80px;
+  max-height: 260px;
+  resize: vertical;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15.5px;
+  line-height: 1.8;
+  color: #080F35;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.oc-msg-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid #E8EFFF;
+}
+
+.oc-msg-edit-attach-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #C9C5FF;
+  background: #E8EFFF;
+  color: rgba(8, 15, 53, 0.58);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.oc-msg-edit-attach-btn:hover {
+  color: #0131CD;
+  border-color: #C9C5FF;
+  background: #E8EFFF;
+}
+
+.oc-msg-edit-cancel-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #C9C5FF;
+  background: #FFFFFF;
+  color: rgba(8, 15, 53, 0.58);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.oc-msg-edit-cancel-btn:hover {
+  background: #E8EFFF;
+  color: rgba(8, 15, 53, 0.86);
+  border-color: rgba(8, 15, 53, 0.45);
+}
+
+.oc-msg-edit-send-btn {
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: none;
+  background: #0131CD;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.oc-msg-edit-send-btn:hover:not(:disabled) {
+  background: #0131CD;
+  box-shadow: 0 2px 8px rgba(1, 49, 205, 0.25);
+}
+
+.oc-msg-edit-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 8. 仿照图1：回答结尾太玄Logo、复制完整回答按钮与回答时间底栏 */
+.oc-assistant-footer {
+  margin-top: 14px;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.oc-assistant-footer-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 13px 5px 11px;
+  background: linear-gradient(135deg, #0131CD 0%, #080F35 100%);
+  border: 1px solid rgba(201, 197, 255, 0.38);
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(8, 15, 53, 0.14);
+  transition: all 0.2s ease;
+}
+
+.oc-assistant-footer-inner:hover {
+  border-color: #C9C5FF;
+  box-shadow: 0 6px 16px rgba(1, 49, 205, 0.22);
+}
+
+.oc-assistant-footer-logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.oc-assistant-footer .oc-msg-action-btn {
+  width: 26px;
+  height: 26px;
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 6px;
+}
+
+.oc-assistant-footer .oc-msg-action-btn:hover {
+  color: #B9FC01;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.oc-assistant-time {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  margin-left: 2px;
+  letter-spacing: 0.02em;
+}
+
+/* 9. 附件上传按钮与已选附件展示胶囊样式 */
+.oc-attach-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid #C9C5FF;
+  background: #FFFFFF;
+  color: rgba(8, 15, 53, 0.72);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.oc-attach-btn:hover:not(:disabled) {
+  border-color: #C9C5FF;
+  color: #0131CD;
+  background: #E8EFFF;
+}
+
+.oc-attach-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.oc-attachment-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px 4px 12px;
+  background: #E8EFFF;
+  border-radius: 12px;
+  margin-bottom: 6px;
+  border: 1px dashed #C9C5FF;
+}
+
+.oc-attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: #FFFFFF;
+  border: 1px solid #C9C5FF;
+  border-radius: 16px;
+  font-size: 12px;
+  color: rgba(8, 15, 53, 0.86);
+  box-shadow: 0 1px 3px rgba(8, 15, 53, 0.03);
+  max-width: 240px;
+}
+
+.oc-chip-thumb {
+  width: 18px;
+  height: 18px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid #C9C5FF;
+}
+
+.oc-chip-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.oc-chip-size {
+  font-size: 10.5px;
+  color: rgba(8, 15, 53, 0.45);
+  flex-shrink: 0;
+}
+
+.oc-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(8, 15, 53, 0.45);
+  cursor: pointer;
+  margin-left: 2px;
+  transition: all 0.15s ease;
+}
+
+.oc-chip-remove:hover {
+  background: #E8EFFF;
+  color: #080F35;
+}
+
+/* 6. 响应式规则适配 */
+@media (max-width: 1000px) {
+  .oc-sessions {
+    width: 210px;
+  }
+  .oc-status {
+    display: none;
+  }
+  .oc-header {
+    padding: 0 18px;
+  }
+  .oc-search-status {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .oc-sessions {
+    width: 130px;
+    padding: 12px 6px;
+  }
+  .oc-session > .oc-icon {
+    display: none;
+  }
+  .oc-section-label {
+    font-size: 10px;
+  }
+  .oc-messages {
+    padding: 18px 14px;
+  }
+  .oc-compose-wrap {
+    padding: 8px 12px;
+  }
+  .oc-compose {
+    padding: 12px;
+    border-radius: 16px;
+  }
+  .oc-compose-actions {
+    gap: 6px;
+  }
+  .oc-compose select {
+    max-width: 40%;
+  }
+  .oc-search-toggle,
+  .oc-planning-toggle {
+    padding: 6px 8px;
+    font-size: 11px !important;
+  }
+  .oc-compose-note {
+    font-size: 9px;
+  }
+  .oc-header strong {
+    max-width: 180px;
+  }
+  .oc-asset-grid {
+    grid-template-columns: 1fr;
+  }
+}

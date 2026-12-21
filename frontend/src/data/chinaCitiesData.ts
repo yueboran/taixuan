@@ -8,18 +8,24 @@ import type { CityGeoItem } from '../types/footprint';
 import citiesRawData from './chinaCitiesData.json';
 
 // 全国所有地级市列表
-export const ALL_CHINA_CITIES: CityGeoItem[] = citiesRawData.cities as CityGeoItem[];
+function toCoordinatePair([longitude, latitude]: number[]): [number, number] {
+  return [longitude, latitude];
+}
+
+function normalizeCity(city: (typeof citiesRawData.cities)[number]): CityGeoItem {
+  return { ...city, center: toCoordinatePair(city.center) };
+}
+
+export const ALL_CHINA_CITIES = citiesRawData.cities.map(normalizeCity);
 
 // 按省份归类的省份字典
-export const PROVINCES_MAP = citiesRawData.provinces as Record<
-  string,
-  {
-    adcode: number;
-    name: string;
-    center: [number, number];
-    cities: CityGeoItem[];
-  }
->;
+export const PROVINCES_MAP = Object.fromEntries(
+  Object.entries(citiesRawData.provinces).map(([code, province]) => [code, {
+    ...province,
+    center: toCoordinatePair(province.center),
+    cities: province.cities.map(normalizeCity),
+  }]),
+);
 
 // 省份列表（34个省级行政区）
 export const PROVINCE_LIST = Object.values(PROVINCES_MAP).map((p) => ({

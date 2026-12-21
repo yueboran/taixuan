@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","include":["src/components/apps/socialMedia/AIDecisionHub.tsx","src/components/apps/socialMedia/WorkflowPanel.tsx","src/components/apps/socialMedia/AutoReviewSettings.tsx"],"exclude":["node_modules"]}

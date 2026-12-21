@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+  <title>太玄演阵 (TAIXUAN FORMATION) - 纯白线框图标</title>
+  <circle cx="12" cy="12" r="9"/>
+  <path d="M12 3V7"/>
+  <path d="M12 17V21"/>
+  <path d="M3 12H7"/>
+  <path d="M17 12H21"/>
+  <path d="M12 7.5L16.5 12L12 16.5L7.5 12Z"/>
+  <circle cx="12" cy="12" r="1.2"/>
+</svg>

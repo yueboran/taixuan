@@ -35,23 +35,23 @@ interface TiptapEditorProps {
 
 // ==================== 颜色预设 ====================
 const TEXT_COLORS = [
-  { name: "默认", value: "#dae2fd" },
+  { name: "默认", value: "#E8EFFF" },
   { name: "白色", value: "#ffffff" },
-  { name: "琥珀", value: "#f59e0b" },
-  { name: "红色", value: "#ef4444" },
-  { name: "绿色", value: "#10b981" },
-  { name: "蓝色", value: "#3b82f6" },
-  { name: "紫色", value: "#a855f7" },
-  { name: "粉色", value: "#ec4899" },
+  { name: "琥珀", value: "#C9C5FF" },
+  { name: "红色", value: "#080F35" },
+  { name: "绿色", value: "#B9FC01" },
+  { name: "蓝色", value: "#0131CD" },
+  { name: "紫色", value: "#0131CD" },
+  { name: "粉色", value: "#0131CD" },
 ];
 
 const HIGHLIGHT_COLORS = [
-  { name: "黄色", value: "#fef08a" },
-  { name: "绿色", value: "#bbf7d0" },
-  { name: "蓝色", value: "#bfdbfe" },
-  { name: "紫色", value: "#e9d5ff" },
-  { name: "粉色", value: "#fce7f3" },
-  { name: "橙色", value: "#fed7aa" },
+  { name: "黄色", value: "#C9C5FF" },
+  { name: "绿色", value: "#B9FC01" },
+  { name: "蓝色", value: "#C9C5FF" },
+  { name: "紫色", value: "#C9C5FF" },
+  { name: "粉色", value: "#E8EFFF" },
+  { name: "橙色", value: "#C9C5FF" },
 ];
 
 

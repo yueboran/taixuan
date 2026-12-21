@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="100%" height="100%">
+  <title>太玄 (TAIXUAN) 星门中枢主标 - 浅底亮宝蓝高对比版</title>
+  <defs>
+    <!-- 主弧翼：亮宝蓝到午夜蓝高对比渐变 -->
+    <linearGradient id="r-arc-royal" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#0131CD" />
+      <stop offset="65%" stop-color="#0131CD" />
+      <stop offset="100%" stop-color="#080F35" />
+    </linearGradient>
+
+    <!-- 副弧翼：淡薰衣草紫到亮宝蓝渐变 -->
+    <linearGradient id="r-arc-lavender" x1="85%" y1="100%" x2="15%" y2="0%">
+      <stop offset="0%" stop-color="#080F35" stop-opacity="0.92" />
+      <stop offset="50%" stop-color="#0131CD" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#C9C5FF" stop-opacity="0.98" />
+    </linearGradient>
+
+    <!-- 倾斜星轨渐变：淡紫与亮宝蓝交织 -->
+    <linearGradient id="r-orbit-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9C5FF" stop-opacity="0" />
+      <stop offset="28%" stop-color="#C9C5FF" stop-opacity="0.9" />
+      <stop offset="65%" stop-color="#0131CD" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#C9C5FF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- 柔和立体空间阴影 -->
+    <filter id="r-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0131CD" flood-opacity="0.22" />
+    </filter>
+
+    <!-- 星芒微光 -->
+    <filter id="r-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- 1. 倾斜精密星轨 -->
+  <g transform="translate(120, 120) rotate(-26)">
+    <ellipse cx="0" cy="0" rx="108" ry="34" fill="none" stroke="url(#r-orbit-grad)" stroke-width="2.6" />
+    <!-- 轨道高能星尘节点：酸橙绿 + 午夜蓝描边 -->
+    <circle cx="98" cy="-14" r="4.8" fill="#B9FC01" stroke="#080F35" stroke-width="1.5" />
+  </g>
+
+  <!-- 2. 对称太极流体星门双弧 -->
+  <g filter="url(#r-shadow)">
+    <!-- 上左亮宝蓝主弧 -->
+    <path d="M 46,174 C 14,128 22,62 68,30 C 108,4 164,12 194,46 C 166,30 124,28 92,48 C 54,72 44,126 64,166 C 56,170 50,173 46,174 Z"
+          fill="url(#r-arc-royal)" />
+    <!-- 下右午夜蓝-薰衣草紫副弧 -->
+    <path d="M 194,66 C 226,112 218,178 172,210 C 132,236 76,228 46,194 C 74,210 116,212 148,192 C 186,168 196,114 176,74 C 184,70 190,67 194,66 Z"
+          fill="url(#r-arc-lavender)" />
+  </g>
+
+  <!-- 3. 中央钻石切面四芒星枢 -->
+  <g transform="translate(120, 120)">
+    <!-- 上左亮面 -->
+    <polygon points="0,-42 0,0 -42,0 -11,-11" fill="#0131CD" />
+    <!-- 下右次亮面 -->
+    <polygon points="0,42 0,0 42,0 11,11" fill="#080F35" />
+    <!-- 上右切面 -->
+    <polygon points="0,-42 11,-11 42,0 0,0" fill="#C9C5FF" />
+    <!-- 下左切面 -->
+    <polygon points="-42,0 -11,11 0,42 0,0" fill="#E8EFFF" />
+    <!-- 中心高能微核：纯白外环 + 酸橙绿点睛 -->
+    <circle cx="0" cy="0" r="6" fill="#FFFFFF" stroke="#080F35" stroke-width="1.2" />
+    <circle cx="0" cy="0" r="3" fill="#B9FC01" />
+  </g>
+</svg>

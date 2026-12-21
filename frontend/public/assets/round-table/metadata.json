@@ -1,0 +1,62 @@
+{
+  "base_asset": "星环圣剑骑士头像(1).png",
+  "transparent_background": true,
+  "dimensions": {
+    "full_size_px": [
+      640,
+      640
+    ],
+    "sprite_frame_px": [
+      240,
+      240
+    ]
+  },
+  "logo_placeholder": {
+    "center_px": [
+      317,
+      194
+    ],
+    "recommended_size_px": [
+      108,
+      108
+    ],
+    "recommended_CSS": {
+      "left": "49.53%",
+      "top": "30.31%",
+      "width": "16.9%",
+      "height": "16.9%",
+      "transform": "translate(-50%, -50%)"
+    }
+  },
+  "animations": {
+    "idle": {
+      "frames": 12,
+      "frame_duration_ms": 130,
+      "duration_ms": 1560,
+      "loop": true
+    },
+    "activation": {
+      "frames": 10,
+      "frame_duration_ms": 105,
+      "duration_ms": 1050,
+      "loop": false
+    },
+    "selected": {
+      "frames": 12,
+      "frame_duration_ms": 110,
+      "duration_ms": 1320,
+      "loop": true
+    },
+    "executing": {
+      "frames": 12,
+      "frame_duration_ms": 100,
+      "duration_ms": 1200,
+      "loop": true
+    }
+  },
+  "notes": [
+    "保持原始人物完全一致，动画只叠加轻量光环粒子及选中时法阵",
+    "全部素材背景透明",
+    "HTML 页面 logo 独立贴于面部圆形插槽，避免重新生成不同 AI 骑士"
+  ]
+}

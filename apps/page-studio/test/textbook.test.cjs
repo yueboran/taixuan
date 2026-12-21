@@ -13,3 +13,9 @@ test('tables and their nested paragraphs/images are not duplicated',async()=>{co
 test('loading placeholder is not captured and failure does not allege lost login',async()=>{const {context,page,engine,job}=await setup('<h1>前言</h1><div id="article">正在加载…</div>');try{await assert.rejects(engine.waitForArticle(page,job,1),e=>/未找到可见/.test(e.message)&&!/检查登录状态/.test(e.message));const file=JSON.parse(await fs.readFile(path.join(engine.jobsDir,job.id,'第1页_排版诊断.json'),'utf8'));assert.ok(file.frames.length);}finally{await context.close();}});
 test('a different chapter URL is rejected despite a numbered heading',async()=>{const {context,page,engine,job}=await setup('<h1>第1章</h1><article><p>这是别的章节。</p></article>',2);try{await assert.rejects(engine.waitForArticle(page,job,1),/未停留在目标阅读网址/);}finally{await context.close();}});
 test('visible subscription gate is distinguished from layout failure',async()=>{const {context,page,engine,job}=await setup('<h1>前言</h1><div id="article"><p>仅预览内容。</p><button>订阅本章</button></div>');try{await assert.rejects(engine.waitForArticle(page,job,1),/本章阅读权限/);}finally{await context.close();}});
+test('empty QQ chapter reports reader access state instead of a font error',async()=>{
+ for(const [loginStatus,expected] of [[0,/要求登录/],[1,/本章阅读权限/]]){
+  const {context,page,engine,job}=await setup('<div id="article" class="font-encrypt"></div>');
+  try{await page.locator('#article').evaluate((el,loginStatus)=>{el.__vue__={chapterContent:'',currentContent:{authStatus:1,loginStatus}};},loginStatus);await assert.rejects(engine.waitForArticle(page,job,1),expected);}finally{await context.close();}
+ }
+});

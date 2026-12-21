@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <title>太玄道藏 - 独立彩色徽标 (壶中道藏·乾坤宝葫)</title>
+  <defs>
+    <!-- 宝葫芦外壁玄墨渐变 -->
+    <linearGradient id="dc-gourd-wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="35%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#070C14"/>
+    </linearGradient>
+
+    <!-- 束腰灵金环渐变 -->
+    <linearGradient id="dc-waist-band" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+
+    <!-- 核心四芒星道藏晶芒渐变 -->
+    <linearGradient id="dc-spark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+
+    <!-- 上肚天丹渐变 -->
+    <radialGradient id="dc-pill" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 纯白底色画布 -->
+
+
+  <!-- ==================== 宝葫芦主体架构 ==================== -->
+  <g id="gourd-main">
+    <!-- 顶部葫芦蒂纽与口环 -->
+    <path d="M 252 36 C 248 36 244 42 246 48 C 248 54 252 56 252 64 L 260 64 C 260 54 266 50 266 44 C 266 38 258 36 252 36 Z" 
+          fill="#0284C7"/>
+    <rect x="220" y="64" width="72" height="16" rx="4" fill="#0F172A"/>
+    <line x1="228" y1="72" x2="284" y2="72" stroke="#38BDF8" stroke-width="2" opacity="0.85"/>
+
+    <!-- 葫芦外壁 (极夜玄墨) 与 内部洞天 (使用 evenodd 优雅镂空) -->
+    <path d="M 236 80 
+             L 276 80 
+             C 336 84 366 112 366 150 
+             C 366 186 340 212 316 226 
+             C 328 234 344 246 364 264 
+             C 436 312 480 348 480 392 
+             C 480 448 388 476 256 476 
+             C 124 476 32 448 32 392 
+             C 32 348 76 312 148 264 
+             C 168 246 184 234 196 226 
+             C 172 212 146 186 146 150 
+             C 146 112 176 84 236 80 Z
+             
+             M 240 108
+             C 192 112 174 130 174 154
+             C 174 180 196 198 214 212
+             C 216 214 218 216 220 220
+             C 204 232 184 252 168 268
+             C 108 310 64 346 64 388
+             C 64 430 144 448 256 448
+             C 368 448 448 430 448 388
+             C 448 346 404 310 344 268
+             C 328 252 308 232 292 220
+             C 294 216 296 214 298 212
+             C 316 198 338 180 338 154
+             C 338 130 320 112 272 108
+             L 240 108 Z" 
+          fill="url(#dc-gourd-wall)" fill-rule="evenodd"/>
+
+    <!-- 葫芦右侧受光天青高光弧 (外壁高光流线) -->
+    <path d="M 276 80 C 336 84 366 112 366 150 C 366 186 340 212 316 226" 
+          fill="none" stroke="#38BDF8" stroke-width="2.5" opacity="0.85"/>
+    <path d="M 364 264 C 436 312 480 348 480 392 C 480 448 388 476 256 476" 
+          fill="none" stroke="#38BDF8" stroke-width="2.5" opacity="0.85"/>
+
+    <!-- 束腰灵金环 (横跨腰身) -->
+    <rect x="204" y="222" width="104" height="12" rx="3" fill="url(#dc-waist-band)"/>
+    <circle cx="256" cy="228" r="4.5" fill="#FFFFFF"/>
+
+    <!-- 上肚乾坤天印：悬浮天丹灵珠 (256, 154) -->
+    <circle cx="256" cy="154" r="18" fill="#0284C7" opacity="0.2"/>
+    <circle cx="256" cy="154" r="14" fill="url(#dc-pill)"/>
+    <circle cx="253" cy="150" r="4" fill="#FFFFFF"/>
+
+    <!-- 下肚壶中乾坤核心：道藏四芒星灵晶 (256, 360) -->
+    <!-- 外层道韵弥散光晕 -->
+    <circle cx="256" cy="360" r="76" fill="#0284C7" opacity="0.08"/>
+    <circle cx="256" cy="360" r="48" fill="#38BDF8" opacity="0.15"/>
+
+    <!-- 四芒星道藏灵晶主体 -->
+    <path d="M 256 308 
+             Q 256 348 296 360 
+             Q 256 372 256 412 
+             Q 256 372 216 360 
+             Q 256 348 256 308 Z" 
+          fill="url(#dc-spark)"/>
+    <!-- 晶芒正交延伸线 -->
+    <line x1="256" y1="284" x2="256" y2="436" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+    <line x1="180" y1="360" x2="332" y2="360" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- 晶核中心纯白聚焦点 -->
+    <circle cx="256" cy="360" r="10" fill="#0284C7"/>
+    <circle cx="256" cy="360" r="6" fill="#FFFFFF"/>
+  </g>
+</svg>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <title>太玄秘境 - 独立彩色徽标 (山水自然)</title>
+  <defs>
+    <!-- 主峰玄墨渐变 -->
+    <linearGradient id="mj-peak-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="40%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#070C14"/>
+    </linearGradient>
+    <linearGradient id="mj-peak-r" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="45%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <!-- 配峰深墨渐变 -->
+    <linearGradient id="mj-side" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="60%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <!-- 水脉天青渐变 -->
+    <linearGradient id="mj-water-top" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="mj-water-mid" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="50%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+    <linearGradient id="mj-water-base" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="50%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <!-- 秘境之光晶芒渐变 -->
+    <linearGradient id="mj-spark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 纯白底色画布 -->
+
+
+  <!-- ==================== 1. 秘境群山主体 ==================== -->
+  <g id="mountain-peaks">
+    <!-- 中央主峰 (左侧受光面与右侧背光面，形成中脊流光光隙) -->
+    <path d="M 256 36 L 250 80 L 250 296 L 152 296 C 180 216 216 128 256 36 Z" 
+          fill="url(#mj-peak-l)"/>
+    <path d="M 256 36 C 216 128 180 216 152 296" 
+          fill="none" stroke="#38BDF8" stroke-width="2.5" opacity="0.85"/>
+
+    <path d="M 256 36 L 262 80 L 262 296 L 360 296 C 332 216 296 128 256 36 Z" 
+          fill="url(#mj-peak-r)"/>
+    <path d="M 256 36 C 296 128 332 216 360 296" 
+          fill="none" stroke="#0284C7" stroke-width="2" opacity="0.6"/>
+
+    <!-- 左右配峰 (峰峦层叠) -->
+    <path d="M 32 308 C 52 230 78 174 108 140 C 136 178 164 240 184 308 L 140 308 C 126 264 114 220 108 196 C 102 220 90 264 76 308 Z" 
+          fill="url(#mj-side)"/>
+    <path d="M 32 308 C 52 230 78 174 108 140" fill="none" stroke="#38BDF8" stroke-width="2" opacity="0.7"/>
+
+    <path d="M 480 308 C 460 230 434 174 404 140 C 376 178 348 240 328 308 L 372 308 C 386 264 398 220 404 196 C 410 220 422 264 436 308 Z" 
+          fill="url(#mj-side)"/>
+    <path d="M 480 308 C 460 230 434 174 404 140" fill="none" stroke="#0284C7" stroke-width="2" opacity="0.7"/>
+
+    <!-- 秘境之光：两峰与主峰间的玄天四芒星 (悬浮灵境 256, 170) -->
+    <circle cx="256" cy="170" r="32" fill="#0284C7" opacity="0.12"/>
+    <circle cx="256" cy="170" r="18" fill="#38BDF8" opacity="0.2"/>
+    <path d="M 256 120 Q 256 162 298 170 Q 256 178 256 220 Q 256 178 214 170 Q 256 162 256 120 Z" 
+          fill="url(#mj-spark)"/>
+    <circle cx="256" cy="170" r="7.5" fill="#FFFFFF"/>
+  </g>
+
+  <!-- ==================== 2. 灵动水脉水纹 (三叠水波) ==================== -->
+  <g id="water-waves">
+    <!-- 上层水纹 (涟漪初现，灵动天青) -->
+    <path d="M 72 344 C 136 324 196 324 256 348 C 316 372 376 372 440 344 C 416 364 344 388 256 364 C 168 340 96 364 72 344 Z" 
+          fill="url(#mj-water-top)"/>
+    <path d="M 72 344 C 136 324 196 324 256 348 C 316 372 376 372 440 344" 
+          fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.85"/>
+
+    <!-- 中层水脉 (奔流天青) -->
+    <path d="M 48 392 C 120 370 188 370 256 396 C 324 422 392 422 464 392 C 438 416 358 442 256 416 C 154 390 74 416 48 392 Z" 
+          fill="url(#mj-water-mid)"/>
+    <path d="M 48 392 C 120 370 188 370 256 396 C 324 422 392 422 464 392" 
+          fill="none" stroke="#38BDF8" stroke-width="1.5" opacity="0.75"/>
+
+    <!-- 底层水浪基台 (稳健玄墨) -->
+    <path d="M 32 444 C 112 420 184 420 256 448 C 328 476 400 476 480 444 C 480 466 384 476 256 476 C 128 476 32 466 32 444 Z" 
+          fill="url(#mj-water-base)"/>
+    <path d="M 32 444 C 112 420 184 420 256 448 C 328 476 400 476 480 444" 
+          fill="none" stroke="#0284C7" stroke-width="2" opacity="0.85"/>
+  </g>
+</svg>

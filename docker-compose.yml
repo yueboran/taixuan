@@ -24,11 +24,61 @@ services:
     container_name: starmap_frontend
     restart: always
     ports:
-      - "3001:80"
+      - "127.0.0.1:3001:80"
     depends_on:
       - backend
+      - browser-agent
     networks:
       - starmap_network
+
+  browser-agent:
+    image: starmap-browser-agent:1.0.0
+    build:
+      context: .
+      dockerfile: apps/browser-runtime/Dockerfile
+    restart: unless-stopped
+    init: true
+    shm_size: 1gb
+    environment:
+      STARMAP_TRUST_PROXY: "1"
+      BOOK_LAYA_URL: http://browser-decision:8791
+      STARMAP_BACKEND_URL: http://backend:8000
+      STARMAP_BROWSER_DESKTOP: /browser-desktop/vnc.html?autoconnect=1&resize=scale&path=browser-desktop/websockify
+      SOCIAL_DATA_DIR: /app/apps/social-media/数据
+      BOOK_DATA_DIR: /app/apps/page-studio/数据
+    volumes:
+      - social_browser_data:/app/apps/social-media/数据
+      - studio_browser_data:/app/apps/page-studio/数据
+    depends_on:
+      browser-decision:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:43825/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - starmap_network
+
+  browser-decision:
+    image: starmap-browser-decision:1.0.0
+    build:
+      context: ./apps/browser-runtime/laya
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request,json; assert json.load(urllib.request.urlopen('http://127.0.0.1:8791/health'))['status']=='ok'"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 180s
+    networks:
+      - starmap_network
+
+volumes:
+  social_browser_data:
+  studio_browser_data:
 
 networks:
   starmap_network:

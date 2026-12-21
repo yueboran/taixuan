@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <title>太玄 (TAIXUAN) 核心品牌标识 - 浅色天青流体版</title>
+  <defs>
+    <!-- 钛金曜岩深灰渐变 (表层翼流) -->
+    <linearGradient id="mark-blade-gray" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="50%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#64748B" />
+    </linearGradient>
+
+    <!-- 极光天青蔚蓝渐变 (下层翼流) -->
+    <linearGradient id="mark-blade-blue" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="50%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+
+    <!-- 柔和空间投射阴影 -->
+    <filter id="mark-depth-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0F172A" flood-opacity="0.16" />
+    </filter>
+
+    <filter id="mark-core-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <g id="taixuan-mark-core" transform="translate(256, 256) scale(1.22)">
+    <!-- 精密天体测度刻度虚线环与轨道 -->
+    <g opacity="0.38">
+      <circle cx="0" cy="0" r="200" fill="none" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="2 10" />
+      <circle cx="0" cy="0" r="150" fill="none" stroke="#0EA5E9" stroke-width="1.2" stroke-dasharray="1 8" />
+      <circle cx="0" cy="0" r="100" fill="none" stroke="#CBD5E1" stroke-width="0.8" />
+    </g>
+
+    <!-- 下层翼流：极光天青蔚蓝拓扑翼 (立体投影) -->
+    <g filter="url(#mark-depth-shadow)">
+      <path d="M 0,168 C -75,168 -135,120 -148,50 C -154,18 -130,-12 -95,-12 C -65,-12 -42,8 -32,32 C -22,58 2,74 34,74 C 74,74 112,42 120,-4 C 124,38 92,108 36,146 C 22,156 10,168 0,168 Z"
+            fill="url(#mark-blade-blue)" />
+      <path d="M 0,-168 C 75,-168 135,-120 148,-50 C 154,-18 130,12 95,12 C 65,12 42,-8 32,-32 C 22,-58 -2,-74 -34,-74 C -74,-74 -112,-42 -120,4 C -124,-38 -92,-108 -36,-146 C -22,-156 -10,-168 0,-168 Z"
+            fill="url(#mark-blade-blue)" />
+    </g>
+
+    <!-- 表层翼流：深灰钛金莫比乌斯交错翼 (立体遮蔽投影) -->
+    <g filter="url(#mark-depth-shadow)">
+      <path d="M 168,0 C 168,75 120,135 50,148 C 18,154 -12,130 -12,95 C -12,65 8,42 32,32 C 58,22 74,-2 74,-34 C 74,-74 42,-112 -4,-120 C 38,-124 108,-92 146,-36 C 156,-22 168,-10 168,0 Z"
+            fill="url(#mark-blade-gray)" />
+      <path d="M -168,0 C -168,-75 -120,-135 -50,-148 C -18,-154 12,-130 12,-95 C 12,-65 -8,-42 -32,-32 C -58,-22 -74,2 -74,34 C -74,74 -42,112 4,120 C -38,124 -108,92 -146,36 C -156,22 -168,10 -168,0 Z"
+            fill="url(#mark-blade-gray)" />
+    </g>
+
+    <!-- 内部聚光腔室底座 -->
+    <circle cx="0" cy="0" r="32" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+    
+    <!-- 核心天青八芒星量子晶核 -->
+    <g filter="url(#mark-core-glow)">
+      <!-- 外芒天青蓝 -->
+      <polygon points="0,-40 10,-10 40,0 10,10 0,40 -10,10 -40,0 -10,-10" fill="#0EA5E9" />
+      <!-- 内芒深曜岩 -->
+      <polygon points="0,-24 7,-7 24,0 7,7 0,24 -7,7 -24,0 -7,-7" fill="#0F172A" />
+      <!-- 中心发光微晶核 -->
+      <circle cx="0" cy="0" r="5" fill="#FFFFFF" />
+      <circle cx="0" cy="0" r="2.5" fill="#0EA5E9" />
+    </g>
+  </g>
+</svg>

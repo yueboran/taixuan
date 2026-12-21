@@ -111,13 +111,13 @@ export const FootprintMapView: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#0131CD] via-[#0131CD] to-[#0131CD] flex items-center justify-center text-white shadow-lg shadow-[#0131CD]/20">
               <Compass size={22} />
             </div>
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
                 <span>华夏星图 · 足迹与文脉</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E8EFFF] text-[#0131CD] font-semibold border border-[#C9C5FF]">
                   全国370+城市全景
                 </span>
               </h1>
@@ -144,92 +144,92 @@ export const FootprintMapView: React.FC = () => {
       {/* 2. 足迹统计核心指标大盘 (Footprint Stats Cards) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
         {/* 已游历打卡 */}
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-emerald-300 transition-all">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-[#080F35]/25 transition-all">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-1">
             <span>已游历打卡</span>
-            <div className="w-2 h-2 rounded-full bg-emerald-500" />
+            <div className="w-2 h-2 rounded-full bg-[#B9FC01]" />
           </div>
           <div className="text-2xl font-bold text-slate-900 tracking-tight">
             {stats.visitedCount}
             <span className="text-xs font-normal text-slate-400 ml-1">城</span>
           </div>
-          <div className="mt-2 text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+          <div className="mt-2 text-[11px] text-[#080F35] font-medium flex items-center gap-1">
             <TrendingUp size={12} />
             <span>全国覆盖率 {coveragePercent}%</span>
           </div>
         </div>
 
         {/* 常住 / 故乡 */}
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-amber-300 transition-all">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-[#C9C5FF] transition-all">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-1">
             <span>常住 / 故乡</span>
-            <div className="w-2 h-2 rounded-full bg-amber-500" />
+            <div className="w-2 h-2 rounded-full bg-[#C9C5FF]" />
           </div>
           <div className="text-2xl font-bold text-slate-900 tracking-tight">
             {stats.residentCount}
             <span className="text-xs font-normal text-slate-400 ml-1">城</span>
           </div>
-          <div className="mt-2 text-[11px] text-amber-600 font-medium">
+          <div className="mt-2 text-[11px] text-[#080F35] font-medium">
             故土情深 · 归宿之地
           </div>
         </div>
 
         {/* 心愿单 */}
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-blue-300 transition-all">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-[#C9C5FF] transition-all">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-1">
             <span>心愿前往</span>
-            <div className="w-2 h-2 rounded-full bg-blue-500" />
+            <div className="w-2 h-2 rounded-full bg-[#0131CD]" />
           </div>
           <div className="text-2xl font-bold text-slate-900 tracking-tight">
             {stats.wishlistCount}
             <span className="text-xs font-normal text-slate-400 ml-1">城</span>
           </div>
-          <div className="mt-2 text-[11px] text-blue-600 font-medium">
+          <div className="mt-2 text-[11px] text-[#0131CD] font-medium">
             星辰大海 · 下一站
           </div>
         </div>
 
         {/* 覆盖省份 */}
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-indigo-300 transition-all">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-[#C9C5FF] transition-all">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-1">
             <span>涉足省份</span>
-            <div className="w-2 h-2 rounded-full bg-indigo-500" />
+            <div className="w-2 h-2 rounded-full bg-[#0131CD]" />
           </div>
           <div className="text-2xl font-bold text-slate-900 tracking-tight">
             {stats.provincesCovered}
             <span className="text-xs font-normal text-slate-400 ml-1">/ 34省</span>
           </div>
-          <div className="mt-2 text-[11px] text-indigo-600 font-medium">
+          <div className="mt-2 text-[11px] text-[#0131CD] font-medium">
             幅员辽阔 · 走遍神州
           </div>
         </div>
 
         {/* 文化标注总数 */}
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-purple-300 transition-all">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-[#C9C5FF] transition-all">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-1">
             <span>文化标注</span>
-            <div className="w-2 h-2 rounded-full bg-purple-500" />
+            <div className="w-2 h-2 rounded-full bg-[#0131CD]" />
           </div>
           <div className="text-2xl font-bold text-slate-900 tracking-tight">
             {stats.totalCulturalItems}
             <span className="text-xs font-normal text-slate-400 ml-1">项</span>
           </div>
-          <div className="mt-2 text-[11px] text-purple-600 font-medium">
+          <div className="mt-2 text-[11px] text-[#0131CD] font-medium">
             美食·古迹·名人·渊源
           </div>
         </div>
 
         {/* 游历日记篇数 */}
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-rose-300 transition-all">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-[#080F35] transition-all">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-1">
             <span>旅行日记</span>
-            <div className="w-2 h-2 rounded-full bg-rose-500" />
+            <div className="w-2 h-2 rounded-full bg-[#080F35]" />
           </div>
           <div className="text-2xl font-bold text-slate-900 tracking-tight">
             {stats.totalTrips}
             <span className="text-xs font-normal text-slate-400 ml-1">篇</span>
           </div>
-          <div className="mt-2 text-[11px] text-rose-600 font-medium">
+          <div className="mt-2 text-[11px] text-[#080F35] font-medium">
             纸短情长 · 岁月留痕
           </div>
         </div>
@@ -274,7 +274,7 @@ export const FootprintMapView: React.FC = () => {
                 placeholder="搜索城市（如：成都、西安、洛阳）..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full text-xs pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:bg-white"
+                className="w-full text-xs pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0131CD]/20 focus:bg-white"
               />
             </div>
 
@@ -285,9 +285,9 @@ export const FootprintMapView: React.FC = () => {
                   <button
                     key={c.id}
                     onClick={() => handlePickSearchedCity(c.id)}
-                    className="w-full text-left px-3.5 py-2 hover:bg-indigo-50/70 text-xs flex items-center justify-between group transition-colors"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[#E8EFFF]/70 text-xs flex items-center justify-between group transition-colors"
                   >
-                    <span className="font-medium text-slate-800 group-hover:text-indigo-600">
+                    <span className="font-medium text-slate-800 group-hover:text-[#0131CD]">
                       {c.fullName}
                     </span>
                     <span className="text-[11px] text-slate-400">
@@ -311,7 +311,7 @@ export const FootprintMapView: React.FC = () => {
               onClick={() => setSelectedCityId(fc.id)}
               className={`text-xs px-2.5 py-1 rounded-xl whitespace-nowrap transition-colors ${
                 selectedCityId === fc.id
-                  ? 'bg-indigo-600 text-white font-medium shadow-sm'
+                  ? 'bg-[#0131CD] text-white font-medium shadow-sm'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/60'
               }`}
             >

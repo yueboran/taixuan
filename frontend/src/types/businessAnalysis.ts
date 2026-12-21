@@ -156,6 +156,8 @@ export interface BusinessReport {
   tags: string[]; // 检索标签
   isBookmarked?: boolean; // 是否收藏
   folderId?: string | null; // 所属多级目录分类ID
+  targetName?: string;
+  attachments?: { id: string; name: string; size?: string; type: string; url: string; uploadedAt?: string }[];
   blocks?: any[]; // 支持块编辑器节点
   createdAt: number;
   updatedAt: number;

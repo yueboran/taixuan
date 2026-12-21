@@ -71,7 +71,7 @@ test('model may select only a supplied target with the expected operation and co
  const response=d=>async()=>({ok:true,json:async()=>d});
  assert.equal((await decide(page,'选择书籍',items,'CLICK','圈子圈套',response({operation:'CLICK',target_ref:'search-0',confidence:0.95}))).name,'圈子圈套');
  for(const d of [{operation:'CLICK',target_ref:'unknown',confidence:1},{operation:'CLICK',target_ref:'search-0',confidence:0.2},{operation:'DONE',target_ref:'search-0',confidence:1}])await assert.rejects(decide(page,'选择书籍',items,'CLICK','书名',response(d)),/可靠识别/);
- await assert.rejects(decide(page,'选择书籍',items,'CLICK','书名',async()=>{throw Error('offline');}),/无法连接 Laya/);
+ await assert.rejects(decide(page,'选择书籍',items,'CLICK','书名',async()=>{throw Error('offline');}),/无法连接 Laya|项目浏览器决策服务尚未就绪/);
  const row={};await assert.rejects(decide(page,'选择书籍',items,'CLICK','书名',response({operation:'CLICK',target_ref:'search-0',confidence:0.3,operation_confidence:0.7,target_confidence:0.4,latency_ms:123}),row),/可靠识别/);assert.equal(row.confidence,0.3);assert.equal(row.modelLatencyMs,123);assert.equal(row.target,'圈子圈套');
 });
 test('search validates input and never interrupts an active capture',async()=>{

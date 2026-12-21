@@ -12,7 +12,7 @@ async function setup(){
  };
  engine.runImport=engine.run;const queue=new TaskQueue(engine);queue.paused=true;await queue.init();return {queue,engine,order,max:()=>maxConcurrent};
 }
-const config=title=>({url:'https://example.com/article',title,start:1,end:1});
+const config=title=>({url:'https://example.com/article/'+encodeURIComponent(title),title,start:1,end:1});
 test('concurrent submissions persist, reorder/remove, and execute online/import jobs serially',async()=>{
  const {queue,engine,order,max}=await setup();
  try{
@@ -55,4 +55,16 @@ test('paused capture stays at queue head and can resume before later jobs',async
 test('restart does not duplicate partially converted HTML chapters',async()=>{
  const {queue,engine}=await setup();const job=await queue.enqueueImport('/input.html','部分导入');queue.stop();job.chapters=[{number:1,title:'已保存'}];job.status='running';await engine.save(job);await fs.writeFile(queue.file,JSON.stringify({activeId:job.id,pending:[]}));const recovered=new TaskQueue(engine);await recovered.init();
  try{assert.deepEqual(recovered.pending,[]);assert.equal((await engine.load(job.id)).chapters.length,1);await assert.rejects(recovered.resume(job.id),/重新导入/);}finally{recovered.stop();}
+});
+test('concurrent duplicate book submissions reuse one task across chapter URLs and titles',async()=>{
+ const {queue,engine}=await setup();try{
+ const base={url:'https://book.qq.com/book-read/25791797/1',title:'国富论',start:1,end:9};
+ const [a,b]=await Promise.all([queue.enqueue(base),queue.enqueue({...base,url:'https://book.qq.com/book-read/25791797/5?from=reader#chapter',title:'改名'})]);
+ assert.equal(a.id,b.id);assert.equal(b.reused,true);assert.deepEqual(queue.pending,[a.id]);
+ a.chapters=[{number:1,text:['saved chapter']}];a.status='failed';await engine.save(a);await queue.control('remove',a.id);
+ const retry=await queue.enqueue(base);assert.equal(retry.id,a.id);assert.deepEqual(retry.chapters,a.chapters);assert.deepEqual(queue.pending,[]);
+ const differentRange=await queue.enqueue({...base,start:5});assert.notEqual(differentRange.id,a.id);
+ const anotherBook=await queue.enqueue({...base,url:'https://book.qq.com/book-read/25791798/1'});assert.notEqual(anotherBook.id,a.id);
+ queue.stop();const restarted=new TaskQueue(engine);restarted.paused=true;await restarted.init();try{assert.equal((await restarted.enqueue(base)).id,a.id);}finally{restarted.stop();}
+ }finally{queue.stop();}
 });

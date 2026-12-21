@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <title>太玄演阵 (TAIXUAN FORMATION) - 侧边栏/应用高饱满图标 (奇门八方战阵盘版)</title>
+  <!-- 高饱满度 (占画布 89%~91%)，无外框二次缩放，专为 20px~48px 小方格优化 -->
+  <defs>
+    <linearGradient id="yz2i-bracket" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+
+    <linearGradient id="yz2i-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="60%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <linearGradient id="yz2i-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+
+    <linearGradient id="yz2i-spark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <!-- 1. 外层八方结界战阵符角 -->
+    <path d="M 48 116 L 116 48 L 132 64 L 72 124 L 72 148 L 48 148 Z" fill="url(#yz2i-bracket)"/>
+    <path d="M 464 116 L 396 48 L 380 64 L 440 124 L 440 148 L 464 148 Z" fill="url(#yz2i-bracket)"/>
+    <path d="M 48 396 L 116 464 L 132 448 L 72 388 L 72 364 L 48 364 Z" fill="url(#yz2i-bracket)"/>
+    <path d="M 464 396 L 396 464 L 380 448 L 440 388 L 440 364 L 464 364 Z" fill="url(#yz2i-bracket)"/>
+
+    <!-- 2. 奇门四方协同战阵矩阵单元 -->
+    <path d="M 180 56 L 68 168 L 112 212 L 152 172 L 152 216 L 216 216 L 216 120 L 180 120 Z" 
+          fill="url(#yz2i-dark)"/>
+    <path d="M 332 56 L 444 168 L 400 212 L 360 172 L 360 216 L 296 216 L 296 120 L 332 120 Z" 
+          fill="url(#yz2i-cyan)"/>
+    <path d="M 68 344 L 180 456 L 180 392 L 216 392 L 216 296 L 152 296 L 152 340 L 112 300 Z" 
+          fill="url(#yz2i-cyan)"/>
+    <path d="M 444 344 L 332 456 L 332 392 L 296 392 L 296 296 L 360 296 L 360 340 L 400 300 Z" 
+          fill="url(#yz2i-dark)"/>
+
+    <!-- 3. 四方阵钥导轨 -->
+    <path d="M 244 32 L 268 32 L 268 100 L 256 112 L 244 100 Z" fill="#38BDF8"/>
+    <path d="M 244 412 L 256 400 L 268 412 L 268 480 L 244 480 Z" fill="#0284C7"/>
+    <path d="M 32 244 L 100 244 L 112 256 L 100 268 L 32 268 Z" fill="#0F172A"/>
+    <path d="M 480 244 L 412 244 L 400 256 L 412 268 L 480 268 Z" fill="#38BDF8"/>
+
+    <!-- 4. 核心将星阵眼灵光 -->
+    <path d="M 256 208 Q 256 256 208 256 Q 256 256 256 304 Q 256 256 304 256 Q 256 256 256 208 Z" 
+          fill="url(#yz2i-spark)"/>
+    <circle cx="256" cy="256" r="8" fill="#FFFFFF"/>
+  </g>
+</svg>

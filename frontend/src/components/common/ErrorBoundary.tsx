@@ -37,8 +37,8 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="flex flex-col items-center justify-center min-h-[460px] p-8 text-center bg-white/80 backdrop-blur-md rounded-2xl border border-rose-100 shadow-sm m-6">
-          <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mb-4 shadow-inner">
+        <div className="flex flex-col items-center justify-center min-h-[460px] p-8 text-center bg-white/80 backdrop-blur-md rounded-2xl border border-[#080F35] shadow-sm m-6">
+          <div className="w-14 h-14 rounded-2xl bg-[#E8EFFF] text-[#080F35] flex items-center justify-center mb-4 shadow-inner">
             <AlertTriangle size={28} />
           </div>
           <h2 className="text-lg font-bold text-slate-800 mb-2">
@@ -50,7 +50,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <button
             type="button"
             onClick={this.handleReset}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors shadow-md shadow-indigo-600/20 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0131CD] hover:bg-[#0131CD] text-white text-sm font-medium transition-colors shadow-md shadow-[#0131CD]/20 cursor-pointer"
           >
             <RotateCcw size={15} />
             <span>刷新恢复</span>

@@ -29,6 +29,16 @@ async function findRoot(page,job){
 }
 async function gateReason(page){
  return page.evaluate(()=>{
+  // QQ may leave #article empty without rendering an unlock button. Its reader
+  // component still reports the chapter access state; don't misdiagnose fonts.
+  if(location.hostname==='book.qq.com' && !document.querySelector('#article')?.textContent.trim()){
+   const reader=[...document.querySelectorAll('*')].map(e=>e.__vue__).find(v=>v?.currentContent&&v.chapterContent!==undefined);
+   const state=reader?.currentContent;
+   if(state && Number.isInteger(state.authStatus) && state.authStatus!==0){
+    if(state.loginStatus===0)return 'login';
+    return 'access';
+   }
+  }
   const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
   const controls=[...document.querySelectorAll('button,a,[role="button"],[role="dialog"]')].filter(visible).map(e=>e.innerText?.trim()||'');
   if(controls.some(t=>/^(?:登录订阅本章|订阅本章|购买本章|解锁本章|登录后阅读)$/.test(t)))return 'access';

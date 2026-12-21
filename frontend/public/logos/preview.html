@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>太玄 (TAIXUAN) - 右侧英文高级重构微调看板</title>
+  <style>
+    :root {
+      --bg: #070A11;
+      --card-bg: #0E1422;
+      --border: #1E293B;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --accent-cyan: #00FFCC;
+      --accent-blue: #0284C7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 40px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+      max-width: 860px;
+    }
+    .badge-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 14px;
+      background: rgba(2, 132, 199, 0.15);
+      border: 1px solid rgba(2, 132, 199, 0.4);
+      color: #38BDF8;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    h1 { font-size: 32px; font-weight: 800; margin-bottom: 10px; }
+    p.lead { color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* 实装白昼导航栏仿真模拟 */
+    .mockup-window {
+      background: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+      overflow: hidden;
+      border: 1px solid #E2E8F0;
+    }
+    .mockup-header {
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-1 { background: #EF4444; }
+    .dot-2 { background: #F59E0B; }
+    .dot-3 { background: #10B981; }
+    .mockup-bar {
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .brand-slot {
+      height: 48px;
+      display: flex;
+      align-items: center;
+    }
+    .brand-slot img { height: 100%; }
+    .nav-items {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+      color: #64748B;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-items li.active { color: #0284C7; }
+
+    /* 选项网格 */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card h3 { font-size: 17px; font-weight: 700; color: #FFF; }
+    .tag-choice {
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #0284C7;
+      color: #FFF;
+    }
+    .card p.desc { font-size: 13px; color: var(--text-muted); }
+    .canvas-wrap {
+      width: 100%;
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .light-wrap { background: #FFFFFF; border: 1px solid #E2E8F0; }
+    .dark-wrap { background: #070B14; border: 1px solid #1E293B; }
+    .canvas-wrap img { max-width: 100%; max-height: 120px; }
+
+    .checklist {
+      background: #090E1A;
+      border: 1px solid #1E293B;
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .checklist h4 { font-size: 15px; color: #38BDF8; margin-bottom: 12px; }
+    .checklist ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #CBD5E1; }
+    .checklist li::before { content: "✓ "; color: #10B981; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge-bar">
+      <span class="badge">英文 Typography 深度调校</span>
+      <span class="badge" style="color: #10B981; border-color: rgba(16, 185, 129, 0.4);">彻底杜绝重叠与粘连</span>
+    </div>
+    <h1>太玄 (TAIXUAN) · 右侧英文排版升级呈现</h1>
+    <p class="lead">彻底修复了原本英文字标与副标垂直粘连的缺陷。引入<strong>黄金呼吸间隙、修长几何字怀、纯粹单行与胶囊微标</strong>等多种高阶排印解法。</p>
+  </header>
+
+  <div class="container">
+
+    <!-- 实机导航栏模拟效果 (还原真实网页环境) -->
+    <div class="mockup-window">
+      <div class="mockup-header">
+        <div class="dot dot-1"></div>
+        <div class="dot dot-2"></div>
+        <div class="dot dot-3"></div>
+        <span style="font-size: 12px; color: #94A3B8; margin-left: 10px; font-family: monospace;">太玄 AI 网页工具聚合平台 - 导航栏实装测试 (Navbar Mockup)</span>
+      </div>
+      <div class="mockup-bar">
+        <div class="brand-slot">
+          <img src="taixuan-nav-light-transparent.svg" alt="太玄导航标">
+        </div>
+        <ul class="nav-items">
+          <li class="active">工具聚合</li>
+          <li>大语言模型</li>
+          <li>AI绘画</li>
+          <li>智能体 Agent</li>
+          <li>开发者文档</li>
+        </ul>
+        <button style="background: #0284C7; color: #FFF; border: none; padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">开始使用</button>
+      </div>
+    </div>
+
+    <!-- 优化方案对比卡片 -->
+    <div class="showcase-grid">
+
+      <!-- 方案 A：双行充裕呼吸版 (已更新为主默认版) -->
+      <div class="card">
+        <div class="card-title-row">
+          <h3>款式 1：双行黄金呼吸版 (推荐 · 主默认款)</h3>
+          <span class="tag-choice">推荐默认</span>
+        </div>
+        <p class="desc">
+          <strong>优化核心</strong>：彻底拉开主标 TAIXUAN 与副标之间的垂直距离（净空 33px 零粘连），主标字高 46px 挺拔有力，字母 X 精准天青色点睛，副标全大写宽字距，底部附带轻盈极光能量线。
+        </p>
+        <div class="canvas-wrap light-wrap">
+          <img src="taixuan-combo-refined-light.svg" alt="款式1-浅色">
+        </div>
+      </div>
+
+      <!-- 方案 B：纯粹单行极简版 -->
+      <div class="card">
+        <div class="card-title-row">
+          <h3>款式 2：纯粹单行大字版 (国际大厂极简风格)</h3>
+          <span class="tag-choice" style="background: #0F172A;">大厂极简</span>
+        </div>
+        <p class="desc">
+          <strong>优化核心</strong>：去除多余副标文字干扰，将 <code>TAIXUAN</code> 直接作为单行大字与中文“太玄”居中并列！字号放大至 52px，纯粹利落，类似 Apple、Vercel 等国际大厂的一贯风格。
+        </p>
+        <div class="canvas-wrap light-wrap">
+          <img src="taixuan-nav-single-line.svg" alt="款式2-单行大字">
+        </div>
+      </div>
+
+      <!-- 方案 C：科技微胶囊徽章版 -->
+      <div class="card">
+        <div class="card-title-row">
+          <h3>款式 3：科技微胶囊徽章版 (AI 平台属性强化)</h3>
+          <span class="tag-choice" style="background: #0369A1;">灵动科技</span>
+        </div>
+        <p class="desc">
+          <strong>优化核心</strong>：在单行大字 <code>TAIXUAN</code> 的右上侧附加一颗精美的浅天青科技微胶囊 <code>[ AI HUB ]</code>，既保持了单行的清爽，又明确传达了“AI 聚合中心”的产品定位。
+        </p>
+        <div class="canvas-wrap light-wrap">
+          <img src="taixuan-nav-pill-badge.svg" alt="款式3-胶囊标">
+        </div>
+      </div>
+
+      <!-- 暗夜模式全幅横版 -->
+      <div class="card">
+        <div class="card-title-row">
+          <h3>暗夜模式对应横版 (Dark Mode)</h3>
+          <span class="tag-choice" style="background: #334155;">暗夜专属</span>
+        </div>
+        <p class="desc">纯白高亮字标配极光电青（#00FFCC）折角点缀，深渊黑曜岩底座。</p>
+        <div class="canvas-wrap dark-wrap">
+          <img src="taixuan-combo-refined-dark.svg" alt="暗夜横版">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 优化复盘 -->
+    <div class="checklist">
+      <h4>✦ 英文排版优化复盘总结：</h4>
+      <ul>
+        <li><strong>彻底根除重叠粘连 Bug</strong>：主英文基线（y=162）与副标（y=204）之间保留了宽达 33px 的呼吸留白，各字母轮廓清晰透亮，小尺寸下绝不再糊成一片。</li>
+        <li><strong>字体骨骼与比例升级</strong>：字高从扁塌的 36px 提升至 46px/52px，字重升级为 800 加粗，几何字怀舒展挺拔，与左侧中文字的磅礴体量完美平衡。</li>
+        <li><strong>色彩点睛与视线聚焦</strong>：将字母 <code>X</code> 巧妙染上品牌激光天青色，与“玄”字及 Logo 能量核心呼应，让英文不再单调，成为精致的视觉焦点。</li>
+      </ul>
+    </div>
+
+  </div>
+
+</body>
+</html>

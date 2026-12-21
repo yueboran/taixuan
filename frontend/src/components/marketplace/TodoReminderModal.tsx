@@ -101,8 +101,8 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
         prompt: '您也可以直接点击以下快捷指令开启推进：',
         options: [
           {
-            label: '🚀 推进《璀璨星图前端工程重构》',
-            textToInput: '帮我推进《璀璨星图前端工程重构与事件流系统建设》到下一步',
+            label: '🚀 推进《太玄前端工程重构》',
+            textToInput: '帮我推进《太玄前端工程重构与事件流系统建设》到下一步',
           },
           {
             label: '🔍 索引推进《3D知识图谱算法》',
@@ -229,8 +229,8 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
       if (inputLower.includes(evt.currentStage.toLowerCase())) score += 3;
       if (evt.nodes.some((n) => inputLower.includes(n.name.toLowerCase()))) score += 3;
 
-      // 提取简短关键词匹配（如“璀璨星图”、“3D”、“UI规范”等）
-      if (evt.title.includes('璀璨星图') && (inputLower.includes('璀璨') || inputLower.includes('星图') || inputLower.includes('前端工程'))) {
+      // 提取简短关键词匹配（如“太玄”、“3D”、“UI规范”等）
+      if (evt.title.includes('太玄') && (inputLower.includes('璀璨') || inputLower.includes('星图') || inputLower.includes('前端工程'))) {
         score += 8;
       }
       if (evt.title.includes('3D') && (inputLower.includes('3d') || inputLower.includes('知识图谱') || inputLower.includes('力导向') || inputLower.includes('算法'))) {
@@ -356,7 +356,7 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
       let nextNodeName = '端到端联调测试与交付验收';
       let nextNodeDesc = '对已完成的功能模块进行集成测试，确保数据链路自洽与边界容错。';
 
-      if (matchedEvent.title.includes('璀璨星图') || matchedEvent.title.includes('前端工程')) {
+      if (matchedEvent.title.includes('太玄') || matchedEvent.title.includes('前端工程')) {
         nextNodeName = '渲染性能调优与大规模数据虚拟化';
         nextNodeDesc = '优化节点拖拽高帧率表现，确保大数据量拓扑图丝滑响应无卡顿。';
       } else if (matchedEvent.title.includes('3D') || matchedEvent.title.includes('算法')) {
@@ -423,10 +423,14 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
         });
         showToast?.(`已成功推进事件《${action.targetEventTitle}》的下一步！`);
       } else if (action.type === 'close_event') {
-        closeEvent(action.targetEventId, action.details.closureSummary || '全流程闭环达成。');
+        closeEvent(action.targetEventId, { summary: action.details.closureSummary || '全流程闭环达成。' });
         showToast?.(`事件《${action.targetEventTitle}》已圆满闭环并归档至已完成库！`);
       } else if (action.type === 'create_branch') {
+        const event = events.find(item => item.id === action.targetEventId);
+        const sourceNode = event?.nodes.filter(node => !node.branchId).at(-1);
+        if (!sourceNode) throw new Error('该事件没有可发起分支的节点');
         createBranch(action.targetEventId, {
+          sourceNodeId: sourceNode.id,
           branchName: action.details.branchName || '并行探索分支',
           firstNodeName: action.details.nodeName || '分支启动节点',
           description: action.details.description || '',
@@ -487,24 +491,24 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5E7EB] w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#080F35]/60 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-white rounded-2xl shadow-2xl border border-[#E8EFFF] w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
         {/* 头部标题栏 */}
-        <div className="px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between bg-gradient-to-r from-indigo-50/80 via-white to-sky-50/60">
+        <div className="px-6 py-4 border-b border-[#E8EFFF] flex items-center justify-between bg-gradient-to-r from-[#E8EFFF]/80 via-white to-[#E8EFFF]/60">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#5146D8] to-indigo-600 text-white flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0131CD] to-[#0131CD] text-white flex items-center justify-center shadow-xs">
               <Bot size={22} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-bold text-[#080F35]">
                   事件跟踪多轮推进智能体
                 </h2>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E8EFFF] text-[#0131CD] border border-[#C9C5FF]">
                   多轮对话 · 意图索引 · 人工确认
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#080F35]/58 mt-0.5">
                 接收自然语言输入，智能分析意图并索引对应事件，推演下一步或闭环决策，每步均弹出人工确认卡片。
               </p>
             </div>
@@ -513,22 +517,22 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-[#080F35]/45 hover:text-[#080F35]/72 hover:bg-[#E8EFFF] rounded-lg transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* 顶部指标统计条 */}
-        <div className="px-6 py-2.5 border-b border-[#E5E7EB] bg-slate-50/70 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-4 text-slate-600">
+        <div className="px-6 py-2.5 border-b border-[#E8EFFF] bg-[#E8EFFF]/70 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-4 text-[#080F35]/58">
             <span>
-              总事件库: <strong className="text-slate-900 font-bold">{stats.totalEvents}</strong> 项
+              总事件库: <strong className="text-[#080F35] font-bold">{stats.totalEvents}</strong> 项
             </span>
-            <span className="text-indigo-600">
+            <span className="text-[#0131CD]">
               进行中库: <strong className="font-bold">{stats.inProgressCount}</strong> 项
             </span>
-            <span className="text-emerald-600">
+            <span className="text-[#080F35]">
               已闭环归档: <strong className="font-bold">{stats.completedCount}</strong> 项
             </span>
           </div>
@@ -540,7 +544,7 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                 onClose();
                 onNavigateToTodos?.();
               }}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              className="px-3 py-1.5 rounded-xl border border-[#C9C5FF] bg-white hover:bg-[#E8EFFF] text-[#080F35]/72 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
             >
               <span>进入事件跟踪拓扑图</span>
               <ArrowRight size={13} />
@@ -549,46 +553,46 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
         </div>
 
         {/* 主体分栏内容 */}
-        <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#F7F8FA]">
+        <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#E8EFFF]">
           {/* 左侧：系统事件与待办原始数据（占 4 栏） */}
-          <div className="lg:col-span-4 border-r border-[#E5E7EB] bg-white flex flex-col h-full overflow-hidden">
-            <div className="p-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <Layers size={14} className="text-[#5146D8]" />
+          <div className="lg:col-span-4 border-r border-[#E8EFFF] bg-white flex flex-col h-full overflow-hidden">
+            <div className="p-3.5 border-b border-[#E8EFFF] flex items-center justify-between bg-[#E8EFFF]/50">
+              <span className="text-xs font-bold text-[#080F35] flex items-center gap-1.5">
+                <Layers size={14} className="text-[#0131CD]" />
                 <span>系统事件与待办索引源</span>
               </span>
-              <span className="text-[10px] text-slate-400">点击快捷填入推进</span>
+              <span className="text-[10px] text-[#080F35]/45">点击快捷填入推进</span>
             </div>
 
             <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
-              <div className="text-[11px] font-semibold text-slate-400 px-1">
+              <div className="text-[11px] font-semibold text-[#080F35]/45 px-1">
                 进行中事件 ({inProgressEvents.length})
               </div>
 
               {inProgressEvents.map((evt) => (
                 <div
                   key={evt.id}
-                  className="p-3 rounded-xl border border-slate-200/90 bg-white hover:border-[#5146D8]/50 shadow-2xs transition-all text-left group"
+                  className="p-3 rounded-xl border border-[#C9C5FF]/90 bg-white hover:border-[#0131CD]/50 shadow-2xs transition-all text-left group"
                 >
                   <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-xs font-bold text-slate-900 truncate">
+                    <span className="text-xs font-bold text-[#080F35] truncate">
                       {evt.title}
                     </span>
-                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 font-medium shrink-0">
+                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#E8EFFF] text-[#0131CD] font-medium shrink-0">
                       {evt.category}
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-slate-500 line-clamp-1 leading-relaxed">
+                  <p className="text-[11px] text-[#080F35]/58 line-clamp-1 leading-relaxed">
                     当前阶段: {evt.currentStage}
                   </p>
 
-                  <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-100 text-[10px] text-slate-400">
+                  <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[#E8EFFF] text-[10px] text-[#080F35]/45">
                     <span>包含 {evt.nodes.length} 个节点</span>
                     <button
                       type="button"
                       onClick={() => handleSendMessage(`请帮我推进事件《${evt.title}》`)}
-                      className="text-[#5146D8] font-semibold hover:underline flex items-center gap-0.5 cursor-pointer"
+                      className="text-[#0131CD] font-semibold hover:underline flex items-center gap-0.5 cursor-pointer"
                     >
                       <Sparkles size={11} />
                       <span>呼唤 AI 推进</span>
@@ -599,23 +603,23 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
 
               {completedEvents.length > 0 && (
                 <>
-                  <div className="text-[11px] font-semibold text-slate-400 px-1 pt-2">
+                  <div className="text-[11px] font-semibold text-[#080F35]/45 px-1 pt-2">
                     已闭环归档 ({completedEvents.length})
                   </div>
                   {completedEvents.map((evt) => (
                     <div
                       key={evt.id}
-                      className="p-3 rounded-xl border border-slate-200 bg-slate-50 opacity-70 text-left"
+                      className="p-3 rounded-xl border border-[#C9C5FF] bg-[#E8EFFF] opacity-70 text-left"
                     >
                       <div className="flex items-center justify-between gap-1 mb-1">
-                        <span className="text-xs font-semibold text-slate-600 truncate line-through">
+                        <span className="text-xs font-semibold text-[#080F35]/58 truncate line-through">
                           {evt.title}
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-100/80 text-emerald-700 font-semibold shrink-0">
+                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#E8EFFF] text-[#080F35] font-semibold shrink-0">
                           已闭环
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-400 line-clamp-1">
+                      <p className="text-[10px] text-[#080F35]/45 line-clamp-1">
                         {evt.closureSummary || '已达成所有既定目标'}
                       </p>
                     </div>
@@ -626,7 +630,7 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
           </div>
 
           {/* 右侧：多轮对话智能体交互主面板（占 8 栏） */}
-          <div className="lg:col-span-8 flex flex-col h-full bg-[#F7F8FA] overflow-hidden">
+          <div className="lg:col-span-8 flex flex-col h-full bg-[#E8EFFF] overflow-hidden">
             {/* 对话历史滚动视窗 */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
               {messages.map((msg) => {
@@ -642,8 +646,8 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                     <div
                       className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
                         isUser
-                          ? 'bg-slate-800 text-white'
-                          : 'bg-gradient-to-tr from-[#5146D8] to-indigo-600 text-white'
+                          ? 'bg-[#080F35] text-white'
+                          : 'bg-gradient-to-tr from-[#0131CD] to-[#0131CD] text-white'
                       }`}
                     >
                       {isUser ? <User size={16} /> : <Sparkles size={16} />}
@@ -653,14 +657,14 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                     <div className={`max-w-[85%] space-y-2.5 ${isUser ? 'text-right' : 'text-left'}`}>
                       {/* AI 思考推理步骤 (可展开查看) */}
                       {!isUser && msg.thinking && (
-                        <div className="bg-indigo-50/60 border border-indigo-100/80 rounded-xl overflow-hidden text-left">
+                        <div className="bg-[#E8EFFF]/60 border border-[#C9C5FF]/80 rounded-xl overflow-hidden text-left">
                           <button
                             type="button"
                             onClick={() => toggleThinking(msg.id)}
-                            className="w-full px-3 py-1.5 flex items-center justify-between text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100/50 transition-colors cursor-pointer"
+                            className="w-full px-3 py-1.5 flex items-center justify-between text-[11px] font-semibold text-[#0131CD] hover:bg-[#E8EFFF]/50 transition-colors cursor-pointer"
                           >
                             <span className="flex items-center gap-1.5">
-                              <Sparkles size={12} className="text-[#5146D8]" />
+                              <Sparkles size={12} className="text-[#0131CD]" />
                               <span>AI 内部思考与事件索引推演</span>
                             </span>
                             {isThinkingExpanded ? (
@@ -671,7 +675,7 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                           </button>
 
                           {isThinkingExpanded && (
-                            <div className="px-3 py-2 text-[11px] text-slate-600 bg-white/70 border-t border-indigo-100/60 font-mono whitespace-pre-line leading-relaxed">
+                            <div className="px-3 py-2 text-[11px] text-[#080F35]/58 bg-white/70 border-t border-[#C9C5FF]/60 font-mono whitespace-pre-line leading-relaxed">
                               {msg.thinking}
                             </div>
                           )}
@@ -682,8 +686,8 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                       <div
                         className={`p-3.5 rounded-2xl leading-relaxed whitespace-pre-wrap ${
                           isUser
-                            ? 'bg-[#5146D8] text-white rounded-tr-xs shadow-xs'
-                            : 'bg-white border border-[#E5E7EB] text-slate-800 rounded-tl-xs shadow-2xs'
+                            ? 'bg-[#0131CD] text-white rounded-tr-xs shadow-xs'
+                            : 'bg-white border border-[#E8EFFF] text-[#080F35] rounded-tl-xs shadow-2xs'
                         }`}
                       >
                         {msg.content}
@@ -691,8 +695,8 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
 
                       {/* 信息不全时的引导补全选项 */}
                       {!isUser && msg.clarification && (
-                        <div className="bg-white p-3 rounded-xl border border-slate-200/90 shadow-2xs space-y-2 text-left">
-                          <div className="text-[11px] font-medium text-slate-500">
+                        <div className="bg-white p-3 rounded-xl border border-[#C9C5FF]/90 shadow-2xs space-y-2 text-left">
+                          <div className="text-[11px] font-medium text-[#080F35]/58">
                             {msg.clarification.prompt}
                           </div>
                           <div className="flex flex-wrap gap-1.5">
@@ -701,7 +705,7 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                                 key={i}
                                 type="button"
                                 onClick={() => handleSendMessage(opt.textToInput)}
-                                className="px-2.5 py-1.5 rounded-lg bg-indigo-50/80 hover:bg-indigo-100 text-[#5146D8] text-[11px] font-medium border border-indigo-200/60 transition-all cursor-pointer hover:shadow-2xs"
+                                className="px-2.5 py-1.5 rounded-lg bg-[#E8EFFF]/80 hover:bg-[#E8EFFF] text-[#0131CD] text-[11px] font-medium border border-[#C9C5FF]/60 transition-all cursor-pointer hover:shadow-2xs"
                               >
                                 {opt.label}
                               </button>
@@ -712,16 +716,16 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
 
                       {/* 人工确认卡片 (Human Confirmation Card) */}
                       {!isUser && msg.pendingAction && (
-                        <div className="bg-white p-4 rounded-xl border-2 border-indigo-300 shadow-md space-y-3 text-left animate-in fade-in duration-200">
+                        <div className="bg-white p-4 rounded-xl border-2 border-[#C9C5FF] shadow-md space-y-3 text-left animate-in fade-in duration-200">
                           {/* 卡片头部 */}
-                          <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-                            <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                          <div className="flex items-center justify-between pb-2.5 border-b border-[#E8EFFF]">
+                            <span className="flex items-center gap-1.5 text-xs font-bold text-[#080F35]">
                               {msg.pendingAction.type === 'close_event' ? (
-                                <Flag size={14} className="text-emerald-600" />
+                                <Flag size={14} className="text-[#080F35]" />
                               ) : msg.pendingAction.type === 'create_branch' ? (
-                                <GitBranch size={14} className="text-purple-600" />
+                                <GitBranch size={14} className="text-[#0131CD]" />
                               ) : (
-                                <Sparkles size={14} className="text-[#5146D8]" />
+                                <Sparkles size={14} className="text-[#0131CD]" />
                               )}
                               <span>
                                 {msg.pendingAction.type === 'close_event'
@@ -735,10 +739,10 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                             <span
                               className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
                                 msg.pendingAction.status === 'confirmed'
-                                  ? 'bg-emerald-100 text-emerald-700'
+                                  ? 'bg-[#B9FC01] text-[#080F35]'
                                   : msg.pendingAction.status === 'cancelled'
-                                  ? 'bg-slate-100 text-slate-500'
-                                  : 'bg-amber-100 text-amber-800 animate-pulse'
+                                  ? 'bg-[#E8EFFF] text-[#080F35]/58'
+                                  : 'bg-[#C9C5FF] text-[#080F35] animate-pulse'
                               }`}
                             >
                               {msg.pendingAction.status === 'confirmed'
@@ -750,32 +754,32 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                           </div>
 
                           {/* 目标事件信息 */}
-                          <div className="text-[11px] text-slate-600 space-y-1 bg-slate-50 p-2.5 rounded-lg border border-slate-200/70">
+                          <div className="text-[11px] text-[#080F35]/58 space-y-1 bg-[#E8EFFF] p-2.5 rounded-lg border border-[#C9C5FF]/70">
                             <div>
-                              目标事件：<strong className="text-slate-900 font-bold">《{msg.pendingAction.targetEventTitle}》</strong>
+                              目标事件：<strong className="text-[#080F35] font-bold">《{msg.pendingAction.targetEventTitle}》</strong>
                             </div>
 
                             {msg.pendingAction.details.nodeName && (
                               <div>
-                                节点标题：<span className="text-[#5146D8] font-bold">{msg.pendingAction.details.nodeName}</span>
+                                节点标题：<span className="text-[#0131CD] font-bold">{msg.pendingAction.details.nodeName}</span>
                               </div>
                             )}
 
                             {msg.pendingAction.details.description && (
                               <div>
-                                节点简介：<span className="text-slate-600">{msg.pendingAction.details.description}</span>
+                                节点简介：<span className="text-[#080F35]/58">{msg.pendingAction.details.description}</span>
                               </div>
                             )}
 
                             {msg.pendingAction.details.dueDate && (
                               <div>
-                                发布日期：<span className="text-indigo-600 font-semibold">{msg.pendingAction.details.dueDate}</span>
+                                发布日期：<span className="text-[#0131CD] font-semibold">{msg.pendingAction.details.dueDate}</span>
                               </div>
                             )}
 
                             {msg.pendingAction.details.closureSummary && (
-                              <div className="mt-1 pt-1 border-t border-slate-200/80">
-                                复盘总结：<div className="text-slate-700 whitespace-pre-line text-[11px] mt-0.5">{msg.pendingAction.details.closureSummary}</div>
+                              <div className="mt-1 pt-1 border-t border-[#C9C5FF]/80">
+                                复盘总结：<div className="text-[#080F35]/72 whitespace-pre-line text-[11px] mt-0.5">{msg.pendingAction.details.closureSummary}</div>
                               </div>
                             )}
                           </div>
@@ -786,7 +790,7 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleCancelAction(msg.id)}
-                                className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 font-medium text-[11px] transition-colors cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg border border-[#C9C5FF] hover:bg-[#E8EFFF] text-[#080F35]/58 font-medium text-[11px] transition-colors cursor-pointer"
                               >
                                 暂不执行
                               </button>
@@ -794,7 +798,7 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleConfirmAction(msg.id, msg.pendingAction!)}
-                                className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-[#5146D8] to-indigo-600 hover:from-[#4338CA] hover:to-indigo-700 text-white font-semibold text-[11px] flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                                className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-[#0131CD] to-[#0131CD] hover:from-[#0131CD] hover:to-[#0131CD] text-white font-semibold text-[11px] flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
                               >
                                 <CheckCircle2 size={13} />
                                 <span>确认并执行写入系统</span>
@@ -803,7 +807,7 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                           )}
 
                           {msg.pendingAction.status === 'confirmed' && (
-                            <div className="flex items-center gap-1.5 text-[11px] text-emerald-600 font-medium">
+                            <div className="flex items-center gap-1.5 text-[11px] text-[#080F35] font-medium">
                               <CheckCircle2 size={13} />
                               <span>已写入底层事件库，拓扑图已实时同步更新！</span>
                             </div>
@@ -818,11 +822,11 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
               {/* AI 思考中加载态 */}
               {isAiThinking && (
                 <div className="flex gap-3 text-left">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#5146D8] to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0131CD] to-[#0131CD] text-white flex items-center justify-center shrink-0 shadow-2xs">
                     <Sparkles size={16} className="animate-spin" />
                   </div>
-                  <div className="bg-white border border-[#E5E7EB] p-3.5 rounded-2xl rounded-tl-xs shadow-2xs flex items-center gap-2 text-xs text-slate-500">
-                    <RefreshCw size={13} className="animate-spin text-[#5146D8]" />
+                  <div className="bg-white border border-[#E8EFFF] p-3.5 rounded-2xl rounded-tl-xs shadow-2xs flex items-center gap-2 text-xs text-[#080F35]/58">
+                    <RefreshCw size={13} className="animate-spin text-[#0131CD]" />
                     <span>AI 正在分析理解输入并搜索索引对应事件...</span>
                   </div>
                 </div>
@@ -832,7 +836,7 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
             </div>
 
             {/* 底部输入控制条 */}
-            <div className="p-3.5 sm:p-4 border-t border-[#E5E7EB] bg-white">
+            <div className="p-3.5 sm:p-4 border-t border-[#E8EFFF] bg-white">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -844,14 +848,14 @@ export const TodoReminderModal: React.FC<TodoReminderModalProps> = ({
                   type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="输入自然语言，例如：帮我推进璀璨星图前端工程重构到下一步..."
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5146D8]/30 focus:bg-white transition-all"
+                  placeholder="输入自然语言，例如：帮我推进太玄前端工程重构到下一步..."
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-[#C9C5FF] bg-[#E8EFFF]/70 text-xs text-[#080F35] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0131CD]/30 focus:bg-white transition-all"
                 />
 
                 <button
                   type="submit"
                   disabled={!inputValue.trim() || isAiThinking}
-                  className="px-4 py-2.5 rounded-xl bg-[#5146D8] hover:bg-[#4338CA] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-40"
+                  className="px-4 py-2.5 rounded-xl bg-[#0131CD] hover:bg-[#0131CD] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-40"
                 >
                   <Send size={13} />
                   <span>发送</span>

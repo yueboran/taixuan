@@ -170,6 +170,8 @@ export interface BiographyFolder {
 export interface BiographyProfile {
   id: string;
   name: string;
+  tags?: string[];
+  externalSources?: { name: string; type: string; url?: string }[];
   courtesyName?: string; // 字/号/别名
   avatarUrl?: string; // 肖像画像 URL（古风工笔或真实肖像）
   avatarEmoji: string;

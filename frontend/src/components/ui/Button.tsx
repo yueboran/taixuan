@@ -31,17 +31,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     // 变体样式
     const variantStyles: Record<string, string> = {
       primary:
-        'bg-[#2b5aed] hover:bg-[#1d4ed8] text-white shadow-sm hover:shadow active:scale-[0.98] focus-visible:ring-[#2b5aed]',
+        'bg-[#0131CD] hover:bg-[#0131CD] text-white shadow-sm hover:shadow active:scale-[0.98] focus-visible:ring-[#0131CD]',
       gradient:
-        'bg-gradient-to-r from-[#2b5aed] to-[#6345ed] hover:opacity-95 text-white shadow-md hover:shadow-lg active:scale-[0.98] focus-visible:ring-[#6345ed]',
+        'bg-gradient-to-r from-[#0131CD] to-[#0131CD] hover:opacity-95 text-white shadow-md hover:shadow-lg active:scale-[0.98] focus-visible:ring-[#0131CD]',
       secondary:
-        'bg-[#ffffff] hover:bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0] shadow-xs active:scale-[0.98] focus-visible:ring-[#cbd5e1]',
+        'bg-[#ffffff] hover:bg-[#E8EFFF] text-[#080F35]/86 border border-[#C9C5FF] shadow-xs active:scale-[0.98] focus-visible:ring-[#C9C5FF]',
       outline:
-        'bg-transparent hover:bg-[#f1f5f9] text-[#334155] border border-[#cbd5e1] active:scale-[0.98]',
+        'bg-transparent hover:bg-[#E8EFFF] text-[#080F35]/86 border border-[#C9C5FF] active:scale-[0.98]',
       ghost:
-        'bg-transparent hover:bg-[#f1f5f9] text-[#475569] hover:text-[#0f172a] active:scale-[0.98]',
+        'bg-transparent hover:bg-[#E8EFFF] text-[#080F35]/72 hover:text-[#080F35] active:scale-[0.98]',
       danger:
-        'bg-[#ef4444] hover:bg-[#dc2626] text-white shadow-sm active:scale-[0.98] focus-visible:ring-[#ef4444]',
+        'bg-[#080F35] hover:bg-[#080F35] text-white shadow-sm active:scale-[0.98] focus-visible:ring-[#080F35]',
     };
 
     // 尺寸样式

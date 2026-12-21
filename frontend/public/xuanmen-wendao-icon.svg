@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <title>玄门问道 - 侧边栏高饱满图标</title>
+  <defs>
+    <linearGradient id="wdi-roof" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="20%" stop-color="#0F172A"/>
+      <stop offset="50%" stop-color="#1E293B"/>
+      <stop offset="80%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="wdi-question" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+    <linearGradient id="wdi-spark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+
+
+
+  <!-- 天门外框 -->
+  <g>
+    <path d="M 32 64 Q 140 40 256 40 Q 372 40 480 64 L 460 92 L 52 92 Z" fill="url(#wdi-roof)"/>
+    <path d="M 32 64 Q 140 40 256 40 Q 372 40 480 64" fill="none" stroke="#38BDF8" stroke-width="2.5" opacity="0.85"/>
+    <rect x="56" y="96" width="400" height="18" fill="#1E293B"/>
+    <rect x="64" y="118" width="44" height="316" fill="#0F172A"/>
+    <rect x="404" y="118" width="44" height="316" fill="#0F172A"/>
+    <line x1="106" y1="122" x2="106" y2="430" stroke="#0284C7" stroke-width="2" opacity="0.6"/>
+    <line x1="406" y1="122" x2="406" y2="430" stroke="#0284C7" stroke-width="2" opacity="0.6"/>
+    <rect x="48" y="438" width="416" height="18" fill="#1E293B"/>
+    <path d="M 32 460 L 480 460 L 468 476 L 44 476 Z" fill="#0F172A"/>
+    <line x1="44" y1="460" x2="468" y2="460" stroke="#0284C7" stroke-width="2.5" opacity="0.85"/>
+  </g>
+
+  <!-- 问道问号 -->
+  <g>
+    <path d="M 188 206 C 188 162 218 126 256 126 C 298 126 332 158 332 198 C 332 230 306 254 278 274 C 260 288 254 298 254 316 L 254 326 L 216 326 L 216 312 C 216 284 230 268 252 250 C 276 230 294 214 294 198 C 294 178 276 162 256 162 C 236 162 222 176 222 202 L 222 206 Z" 
+          fill="url(#wdi-question)"/>
+    <circle cx="256" cy="378" r="22" fill="url(#wdi-spark)"/>
+    <circle cx="256" cy="378" r="7" fill="#FFFFFF"/>
+    <line x1="256" y1="346" x2="256" y2="410" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+    <line x1="224" y1="378" x2="288" y2="378" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

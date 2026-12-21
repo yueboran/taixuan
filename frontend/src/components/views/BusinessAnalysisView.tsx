@@ -29,6 +29,7 @@ import { UniversalTreeSidebar } from '../common/UniversalTreeSidebar';
 import { ExportActionButtons } from '../common/ExportActionButtons';
 import { KnowledgeCardWorkspace } from '../common/KnowledgeCardWorkspace';
 import { CardBlockEditor } from '../journal/CardBlockEditor';
+import { countWords, countBlocksWords } from '../../utils/textUtils';
 import type {
   BusinessReport,
   IndustryCategory,
@@ -40,11 +41,11 @@ import { Modal } from '../ui/Modal';
 
 // 赛道分类映射
 const CATEGORY_MAP: Record<IndustryCategory, { label: string; color: string }> = {
-  ai_tech: { label: '人工智能', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  global_ecom: { label: '出海跨消', color: 'bg-amber-50 text-amber-700 border-amber-200' },
-  enterprise: { label: '企服SaaS', color: 'bg-blue-50 text-blue-700 border-blue-200' },
-  green_energy: { label: '新能源', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  macro_finance: { label: '宏观金融', color: 'bg-purple-50 text-purple-700 border-purple-200' },
+  ai_tech: { label: '人工智能', color: 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF]' },
+  global_ecom: { label: '出海跨消', color: 'bg-[#C9C5FF] text-[#080F35] border-[#C9C5FF]' },
+  enterprise: { label: '企服SaaS', color: 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF]' },
+  green_energy: { label: '新能源', color: 'bg-[#B9FC01] text-[#080F35] border-[#080F35]/25' },
+  macro_finance: { label: '宏观金融', color: 'bg-[#C9C5FF] text-[#0131CD] border-[#C9C5FF]' },
 };
 
 // 研报类型映射
@@ -63,21 +64,21 @@ export const BUSINESS_TARGET_MAP: Record<
   to_b: {
     label: 'To B 企业服务',
     tag: 'To B',
-    badge: 'bg-blue-50 text-blue-700 border-blue-200',
+    badge: 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF]',
     desc: '组织价值交换 · 投资回报 ROI',
     formula: '“你能证明投资值得”',
   },
   to_c: {
     label: 'To C 个人消费',
     tag: 'To C',
-    badge: 'bg-rose-50 text-rose-700 border-rose-200',
+    badge: 'bg-[#E8EFFF] text-[#080F35] border-[#080F35]',
     desc: '需求 + 心理 + 情绪价值规模',
     formula: '“你让我感觉值得买”',
   },
   to_g: {
     label: 'To G 政企治理',
     tag: 'To G',
-    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    badge: 'bg-[#B9FC01] text-[#080F35] border-[#080F35]/25',
     desc: '公共价值 · 政策匹配与合规安全',
     formula: '“你能证明你可靠且符合目标”',
   },
@@ -152,16 +153,16 @@ export const BusinessAnalysisView: React.FC = () => {
     e.target.value = '';
   };
 
-  // 统计研报实时正文字数
+  // 统计研报实时正文字数 (剔除 HTML 标签与图片 Base64 编码)
   const reportWordCount = useMemo(() => {
     if (!activeReport) return 0;
-    if ((activeReport as any).content) return (activeReport as any).content.length;
+    if ((activeReport as any).content) return countWords((activeReport as any).content);
     if (activeReport.blocks && activeReport.blocks.length > 0) {
-      return activeReport.blocks.reduce((acc: number, b: any) => acc + (b.content ? b.content.length : 0), 0);
+      return countBlocksWords(activeReport.blocks as any);
     }
-    const summaryLen = activeReport.executiveSummary?.length || 0;
+    const summaryLen = countWords(activeReport.executiveSummary || '');
     const sectionsLen = (activeReport.sections || []).reduce(
-      (acc: number, s: any) => acc + (s.content ? s.content.length : 0),
+      (acc: number, s: any) => acc + (s.content ? countWords(s.content) : 0),
       0
     );
     return summaryLen + sectionsLen;
@@ -182,6 +183,10 @@ export const BusinessAnalysisView: React.FC = () => {
       ratingBadge: '核心追踪',
       executiveSummary: '',
       folderId: folderId || null,
+      keyMetrics: [],
+      moatAnalysis: { networkEffect: 0, switchingCost: 0, costAdvantage: 0, intangibleAssets: 0, summary: '' },
+      risksAndHeadwinds: [],
+      actionableAdvice: [],
       sections: [],
       coreInsights: [],
       tags: [],
@@ -192,11 +197,11 @@ export const BusinessAnalysisView: React.FC = () => {
   };
 
   return (
-    <div className="h-full bg-[#F7F8FA] flex flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] shadow-xs relative animate-in fade-in duration-300">
+    <div className="h-full bg-[#E8EFFF] flex flex-col overflow-hidden rounded-2xl border border-[#E8EFFF] shadow-xs relative animate-in fade-in duration-300">
       {/* 实时反馈 Toast */}
       {toast && (
-        <div className="absolute top-4 right-4 z-50 bg-[#171A21] text-white text-xs px-3 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <Check size={14} className="text-emerald-400" />
+        <div className="absolute top-4 right-4 z-50 bg-[#080F35] text-white text-xs px-3 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+          <Check size={14} className="text-[#080F35]" />
           <span>{toast}</span>
         </div>
       )}
@@ -283,20 +288,20 @@ export const BusinessAnalysisView: React.FC = () => {
                     }}
                     className={`p-1.5 rounded-lg border transition-colors shadow-2xs cursor-pointer ${
                       activeReport.isBookmarked
-                        ? 'border-amber-300 bg-amber-50 text-amber-600'
+                        ? 'border-[#C9C5FF] bg-[#C9C5FF] text-[#080F35]'
                         : 'border-stone-200 text-stone-600 hover:bg-stone-50'
                     }`}
                     title={activeReport.isBookmarked ? '取消战略收藏' : '设为战略收藏'}
                   >
-                    <Bookmark size={14} className={activeReport.isBookmarked ? 'fill-amber-500' : ''} />
+                    <Bookmark size={14} className={activeReport.isBookmarked ? 'fill-[#0131CD]' : ''} />
                   </button>
                 </>
               }
               beforeContent={
                 activeReport.executiveSummary ? (
-                  <div className="p-3.5 rounded-xl bg-gradient-to-r from-blue-50/70 via-indigo-50/30 to-slate-50 border border-blue-200/70 text-slate-800 space-y-1.5">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-blue-800">
-                      <TrendingUp size={13} className="text-blue-600" />
+                  <div className="p-3.5 rounded-xl bg-gradient-to-r from-[#E8EFFF]/70 via-[#E8EFFF]/30 to-slate-50 border border-[#C9C5FF]/70 text-slate-800 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#0131CD]">
+                      <TrendingUp size={13} className="text-[#0131CD]" />
                       <span>核心商业战略结论 (Executive Summary)</span>
                     </div>
                     <p className="text-xs text-slate-700 leading-relaxed font-medium">
@@ -321,14 +326,14 @@ export const BusinessAnalysisView: React.FC = () => {
                   const existing = activeReport.attachments || [];
                   updateReport(activeReport.id, {
                     attachments: [...existing, newAtt],
-                  } as any);
+                  });
                   showToast(`已追加附件《${file.name}》`);
                 };
                 reader.readAsDataURL(file);
               }}
               onDeleteAttachment={(attId) => {
-                const remaining = (activeReport.attachments || []).filter((a: any) => a.id !== attId);
-                updateReport(activeReport.id, { attachments: remaining } as any);
+                const remaining = (activeReport.attachments || []).filter(a => a.id !== attId);
+                updateReport(activeReport.id, { attachments: remaining });
                 showToast('已移除附件');
               }}
               exportOptions={{
@@ -339,9 +344,9 @@ export const BusinessAnalysisView: React.FC = () => {
                 content: activeReport.executiveSummary,
                 blocks: activeReport.blocks,
                 extraMeta: {
-                  '研报类型': activeReport.type,
+                  '研报类型': TYPE_MAP[activeReport.reportType],
                   '发布机构': activeReport.sourceOrg,
-                  '商业实体': activeReport.targetName,
+                  ...(activeReport.targetName ? { '商业实体': activeReport.targetName } : {}),
                 },
                 extraSections: [
                   { title: '核心商业结论', content: activeReport.executiveSummary },
@@ -355,14 +360,14 @@ export const BusinessAnalysisView: React.FC = () => {
               showToast={showToast}
             />
           ) : (
-            <div className="flex-1 flex items-center justify-center p-8 text-center text-[#6B7280]">
+            <div className="flex-1 flex items-center justify-center p-8 text-center text-[#080F35]">
               <div className="max-w-xs space-y-3">
-                <BookOpen size={36} className="mx-auto text-[#9CA3AF] stroke-[1.5]" />
+                <BookOpen size={36} className="mx-auto text-[#080F35] stroke-[1.5]" />
                 <p className="text-sm">请在左侧选择一份商业研报开启研读</p>
                 <button
                   type="button"
                   onClick={() => handleDirectCreateReport(null)}
-                  className="px-3 py-1.5 text-xs rounded-lg bg-[#5146D8] text-white hover:bg-[#4338CA] transition-colors"
+                  className="px-3 py-1.5 text-xs rounded-lg bg-[#0131CD] text-white hover:bg-[#0131CD] transition-colors"
                 >
                   录入首篇研报
                 </button>

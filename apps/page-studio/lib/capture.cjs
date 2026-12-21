@@ -1,9 +1,18 @@
+function killOrphanBrowsers(profileDir){
+ if(process.platform!=='win32')return;
+ try{
+  const {spawnSync}=require('node:child_process');
+  const psScript=`$clean='${profileDir}'.Replace('/','\\\\');$procs=Get-CimInstance Win32_Process -Filter "name = 'chrome.exe' OR name = 'msedge.exe'" | Where-Object { $_.CommandLine -and ($_.CommandLine.Contains($clean) -or $_.CommandLine.Contains('${profileDir}')) }; foreach($p in $procs){ Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }`;
+  const encoded=Buffer.from(psScript,'utf16le').toString('base64');
+  spawnSync('powershell.exe',['-NoProfile','-EncodedCommand',encoded],{stdio:'ignore'});
+ }catch{}
+}
 'use strict';
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const crypto=require('node:crypto');
-const {chromium}=require('playwright-core');
+const {chromium,browserPath}=require('../../browser-runtime/index.cjs');
 const {buildBook,newJob}=require('./book.cjs');
 const {BLOCK_SELECTOR,sameQqChapter,findRoot,gateReason,layoutInfo}=require('./layout.cjs');
 const {captureMarkup,prefetchAssets}=require('./mixed.cjs');
@@ -17,11 +26,6 @@ function parseSource(input){
  const qq=read||(info&&[info[0],info[1],'1']);
  return {url:info?`${url.origin}/book-read/${info[1]}/1`:href,bookId:qq?.[1]||null,chapter:qq&&qq[2]!=='{n}'?Number(qq[2]):1,kind:qq?'qq':href.includes('{n}')?'template':'article'};
 }
-async function browserPath(){
- const choices=[process.env.BOOK_BROWSER,path.join(process.env.PROGRAMFILES||'C:/Program Files','Google/Chrome/Application/chrome.exe'),path.join(process.env['PROGRAMFILES(X86)']||'C:/Program Files (x86)','Microsoft/Edge/Application/msedge.exe'),path.join(process.env.PROGRAMFILES||'C:/Program Files','Microsoft/Edge/Application/msedge.exe')].filter(Boolean);
- for(const file of choices)try{await fs.access(file);return file;}catch{}
- throw new Error('没有找到 Chrome 或 Edge。请先安装其中一个，或设置 BOOK_BROWSER 指向浏览器程序。');
-}
 class CaptureEngine{
  constructor(root){this.root=root;this.jobsDir=path.join(root,'任务');this.current=null;this.context=null;this.reader=null;this.stopRequested=false;this.opening=null;}
  async init(){await fs.mkdir(this.jobsDir,{recursive:true});await fs.mkdir(path.join(this.root,'浏览器会话'),{recursive:true});}
@@ -29,14 +33,51 @@ class CaptureEngine{
  async list(){const all=[];for(const id of await fs.readdir(this.jobsDir))try{const j=JSON.parse(await fs.readFile(path.join(this.jobsDir,id,'task.json'),'utf8'));if(['running','exporting'].includes(j.status)&&this.current?.id!==j.id){j.status='paused';j.message='上次程序退出，已保留完整章节，可继续';}all.push(j);}catch{}return all.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));}
  async load(id){if(!/^[\da-f-]{36}$/.test(id))throw new Error('任务编号无效。');return JSON.parse(await fs.readFile(path.join(this.jobsDir,id,'task.json'),'utf8'));}
  async inspect(){if(!this.reader||this.reader.isClosed())throw new Error('阅读浏览器尚未打开。');const info=await layoutInfo(this.reader);info.content=await this.reader.locator('#article').evaluateAll(els=>els.map(el=>el.outerHTML.slice(0,300000)));return info;}
- async contextReady(){
+ async contextReady(initialUrl='https://book.qq.com/'){
   if(this.context)return this.context;
   const executablePath=await browserPath();
-  this.context=await chromium.launchPersistentContext(path.join(this.root,'浏览器会话'),{executablePath,headless:false,viewport:{width:1100,height:900},deviceScaleFactor:1,args:['--start-maximized']});
+  const profileDir=path.join(this.root,'浏览器会话');
+   killOrphanBrowsers(profileDir);
+  if(process.platform==='win32'&&!process.env.PLAYWRIGHT_FORCE_PERSISTENT){
+    try{
+      const port=Number(process.env.BOOK_CDP_PORT||43829);
+      const os=require('node:os');
+      const psScript=path.join(__dirname,'..','integration','launch-chrome.ps1');
+      const tempCfg=path.join(os.tmpdir(),`studio-chrome-${crypto.randomUUID()}.json`);
+      await fs.writeFile(tempCfg,JSON.stringify({ExecutablePath:executablePath,ProfilePath:profileDir,Port:port,Url:'about:blank'}),'utf8');
+      const {spawnSync}=require('node:child_process');
+      const launched=spawnSync('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',psScript,'-ConfigFile',tempCfg],{encoding:'utf8',windowsHide:true});
+      await fs.unlink(tempCfg).catch(()=>{});
+      if(launched.status!==0||!/^SUCCESS:\d+\s*$/m.test(launched.stdout||''))throw new Error('阅读浏览器启动失败，请检查调试端口 '+port+' 是否被其他程序占用。');
+      let connected=false;
+      for(let i=0;i<40;i++){
+        try{
+          const r=await fetch(`http://127.0.0.1:${port}/json/version`);
+          if(r.ok){connected=true;break;}
+        }catch{}
+        await sleep(150);
+      }
+      if(connected){
+        const browser=await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+        const ctx=browser.contexts()[0]||await browser.newContext({viewport:{width:1100,height:900},deviceScaleFactor:1});
+        this.context=ctx;
+        this.browser=browser;
+        const originalClose=ctx.close.bind(ctx);
+        ctx.close=async(...args)=>{
+          try{return await originalClose(...args);}finally{await browser.close().catch(()=>{});}
+        };
+        ctx.on('close',()=>{this.context=null;this.reader=null;this.browser=null;});
+        browser.on('disconnected',()=>{this.context=null;this.reader=null;this.browser=null;});
+        return this.context;
+      }
+      throw new Error('阅读浏览器调试连接未就绪，请重试。');
+    }catch(e){throw new Error('阅读浏览器连接失败：'+e.message,{cause:e});}
+  }
+  this.context=await chromium.launchPersistentContext(profileDir,{executablePath,headless:false,viewport:{width:1100,height:900},deviceScaleFactor:1,args:['--start-maximized']});
   this.context.on('close',()=>{this.context=null;this.reader=null;});return this.context;
  }
  async open(url){if(this.current)throw new Error('正在抓取，请先暂停当前任务。');if(this.opening)throw new Error('浏览器正在打开，请稍候。');const source=parseSource(url);this.opening=this._open(source);try{return await this.opening;}finally{this.opening=null;}}
- async _open(source){const ctx=await this.contextReady();if(!this.reader||this.reader.isClosed())this.reader=ctx.pages()[0]||await ctx.newPage();await this.reader.goto(source.url.split('{n}').join(String(source.chapter)),{waitUntil:'domcontentloaded',timeout:45000});await this.reader.bringToFront();return {message:'浏览器已打开。请在该窗口完成登录或订阅，再回来读取目录或开始抓取。',...source};}
+ async _open(source){const targetUrl=source.url.split('{n}').join(String(source.chapter));const ctx=await this.contextReady(targetUrl);if(!this.reader||this.reader.isClosed())this.reader=ctx.pages().find(p=>p.url().includes('book.qq.com'))||ctx.pages()[0]||await ctx.newPage();if(this.reader.url()!==targetUrl&&!this.reader.url().includes(source.bookId||'book.qq.com'))await this.reader.goto(targetUrl,{waitUntil:'domcontentloaded',timeout:45000});await this.reader.bringToFront();return {message:'浏览器已打开。请在该窗口完成登录或订阅，再回来读取目录或开始抓取。',...source};}
  async catalog(url){
   if(this.current||this.opening)throw new Error('请等待当前操作结束。');const source=parseSource(url);if(!this.reader||this.reader.isClosed())throw new Error('请先打开阅读浏览器并完成登录。');
   if(source.kind==='qq'){
@@ -51,11 +92,18 @@ class CaptureEngine{
   },{bookId:source.bookId});
  }
  async start(config){
+  if(this.creating)throw new Error('任务正在创建，请勿重复提交。');
+  this.creating=true;try{return await this.startUnique(config);}finally{this.creating=false;}
+ }
+ async startUnique(config){
   if(this.current||this.opening)throw new Error('已有任务正在运行。');if(!this.reader||this.reader.isClosed())throw new Error('请先打开阅读浏览器，登录后再开始。');
   const source=parseSource(config.url),start=Number(config.start??source.chapter),end=Number(config.end??start);
   if(!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end>10000||end-start>1999)throw new Error('章节范围无效；每次最多抓取 2000 章。');
   if(source.kind==='article'&&end!==start)throw new Error('其他网站连续章节请使用含 {n} 的网址模板；普通网址只保存单页。');
   const job=newJob({...source,start,end,title:String(config.title||'').trim(),selector:String(config.selector||'').trim(),author:'',format:'mixed'});
+  const {taskIdentity,readTasks}=require('../integration/task-identity.cjs');
+  const existing=(await readTasks(this)).find(other=>taskIdentity(other)===taskIdentity(job));
+  if(existing)return {...existing,reused:true};
   await this.save(job);this.current=job;this.stopRequested=false;this.run(job).catch(()=>{});return job;
  }
  async resume(id){if(this.current||this.opening)throw new Error('已有任务正在运行。');if(!this.reader||this.reader.isClosed())throw new Error('请先打开阅读浏览器并登录。');const job=await this.load(id);if(job.kind==='import')throw new Error('HTML 导入中断后，请重新导入文件。');if(job.chapters.length===job.end-job.start+1)throw new Error('章节已经完整，无需继续；可以重新导出。');this.current=job;this.stopRequested=false;this.run(job).catch(()=>{});return job;}
@@ -66,8 +114,18 @@ class CaptureEngine{
     if(this.stopRequested)break;if(job.chapters.some(c=>c.number===n))continue;
     job.message=`正在加载第 ${n} 章`;job.progress={chapter:n,paragraph:0,total:0};await this.save(job);
     const url=job.kind==='qq'?`https://book.qq.com/book-read/${job.bookId}/${n}`:job.kind==='template'?job.url.split('{n}').join(String(n)):job.url;
-    await this.reader.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
-    const root=await this.waitForArticle(this.reader,job,n);const ch=await this.captureChapter(this.reader,root,job,n);
+    let ch;
+    for(let attempt=0;!this.stopRequested;attempt++){
+     await this.reader.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
+     const root=await this.waitForArticle(this.reader,job,n);
+     try{ch=await this.captureChapter(this.reader,root,job,n);break;}
+     catch(error){
+      if(job.kind!=='qq'||error.code!=='BODY_FONT'||this.stopRequested)throw error;
+      if(attempt>=2)throw new Error(`第${n}章重试两次后仍失败，${error.message}。为避免乱码已停止。`);
+      job.message=`第${n}章${error.message}，重新加载（${attempt+1}/2）`;await this.save(job);
+      await sleep(800*(attempt+1));
+     }
+    }
     if(!ch)break;job.chapters.push(ch);await this.save(job);if(this.fastCapture===false||job.format!=='mixed')await sleep(500);
    }
    job.status=this.stopRequested?'paused':'complete';job.message=this.stopRequested?'已暂停，完整章节已保存。':'全部章节已完成，正在生成电子书…';await this.save(job);
@@ -81,6 +139,7 @@ class CaptureEngine{
    if(this.stopRequested)throw new Error('任务已请求暂停。');
    if(job.kind==='qq'&&!sameQqChapter(page.url(),job.bookId,n)){await sleep(350);continue;}
    const gate=await gateReason(page);
+   if(gate==='login')throw new Error(`第${n}章正文未返回，阅读站点要求登录。请在阅读浏览器重新登录并确认本章正文可见，再继续任务；已完成章节保留。`);
    if(gate==='access')throw new Error(`第${n}页显示订阅或解锁入口；登录状态与本章阅读权限是不同条件，请确认该页已经可以正常阅读。`);
    if(gate==='verification')throw new Error(`第${n}页显示验证入口，请在阅读浏览器手动完成验证。`);
    const root=await findRoot(page,job);if(root)return root;
@@ -92,11 +151,47 @@ class CaptureEngine{
   throw new Error(`第${n}页未找到可见的文字、封面图片或可读取的内嵌正文。页面排版诊断已保存；这不代表未登录。可用“正文区域设置”指定阅读内容区域。`);
  }
  async captureChapter(page,root,job,n){
-  await root.evaluate(()=>Promise.race([document.fonts.ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error('字体加载超时')),15000))]));
-  const broken=await root.evaluate(el=>{const used=new Set([el,...el.querySelectorAll('*')].flatMap(e=>getComputedStyle(e).fontFamily.split(',').map(x=>x.trim().replace(/["']/g,''))));return [...document.fonts].filter(f=>f.status==='error'&&used.has(f.family.replace(/["']/g,''))).map(f=>f.family);});if(broken.length)throw new Error('正文字体未能加载：'+broken.join('、')+'。为避免保存乱码，已停止。');
-  const meta=await root.evaluate(el=>({encrypted:el.classList.contains('font-encrypt')||[...document.fonts].some(f=>/YWHeiTi|Genuine/i.test(f.family)),title:el.querySelector('h1,h2')?.innerText.trim()||document.querySelector('.chapter-title,h1,h2')?.innerText.trim()||document.title}));
+  const failure=await root.evaluate(async el=>{
+   const runs=new Map(),walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+   for(let node;node=walker.nextNode();){
+    const p=node.parentElement;
+    if(!node.textContent.trim()||p.closest('script,style,noscript')||!p.getClientRects().length)continue;
+    const s=getComputedStyle(p);
+    if(s.visibility!=='visible')continue;
+    const font=[s.fontStyle,s.fontWeight,s.fontSize,s.fontFamily].join(' ');
+    if(!runs.has(font))runs.set(font,{family:s.fontFamily,text:[]});
+    runs.get(font).text.push(node.textContent);
+   }
+   let timer;
+   try{
+    const loads=Array.from(runs,async([font,run])=>{
+     try{await document.fonts.load(font,run.text.join(''));}
+     catch{return run.family;}
+    });
+    const failed=await Promise.race([Promise.all(loads),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),15000);})]);
+    if(!failed)return '正文字体加载超时';
+    const families=[...new Set(failed.filter(Boolean))];
+    return families.length?'正文字体未能加载：'+families.join('、'):'';
+   }finally{clearTimeout(timer);}
+  });
+  if(failure)throw Object.assign(new Error(failure),{code:'BODY_FONT'});
+  const meta=await root.evaluate(el=>{
+   // A font registered elsewhere on the page is not evidence that this chapter
+   // uses it. Inspect visible body text and its inherited styles instead.
+   const reasons=new Set();const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let node;
+   while(node=walker.nextNode()){
+    const parent=node.parentElement;if(!node.textContent.trim()||parent.closest('script,style,noscript'))continue;
+    const style=getComputedStyle(parent);if(style.display==='none'||style.visibility==='hidden'||!parent.getClientRects().length)continue;
+    if(parent.closest('.font-encrypt'))reasons.add('正文包含 font-encrypt 标记');
+    for(const family of style.fontFamily.split(',').map(f=>f.trim().replace(/["']/g,''))){
+     if(/YWHeiTi|Genuine/i.test(family)&&[...document.fonts].some(f=>f.status==='loaded'&&f.family.replace(/["']/g,'')===family))reasons.add('正文使用映射字体 '+family);
+    }
+   }
+   return {encrypted:reasons.size>0,fontMappingReasons:[...reasons],title:el.querySelector('h1,h2')?.innerText.trim()||document.querySelector('.chapter-title,h1,h2')?.innerText.trim()||document.title};
+  });
   if(job.kind==='qq'){const title=(await page.title()).match(/_(.+?)在线阅读(?:[-—_]?QQ阅读)?/);if(title?.[1])meta.title=title[1].trim();}
-  if(job.format==='mixed'&&meta.encrypted)throw new Error('本章使用字体字符映射，尚未验证文字还原，已停止以避免导出错字；不会自动改为截图版。');
+  require('./font-restore.cjs').resetFontCache(page);
+  const needsFontRestore=job.format==='mixed'&&meta.encrypted;
   if(!job.title){job.title=await page.evaluate(isQQ=>document.querySelector('a.book-name,.book-name')?.textContent.trim()||(isQQ?document.title.split('_')[0]:document.title).replace(/第.*章.*$/,'').replace(/[-_—]?QQ阅读.*$/,'').trim(),job.kind==='qq');if(!job.title)job.title='我的电子书';}
   const blocks=root.locator(BLOCK_SELECTOR);
   const items=[];
@@ -112,6 +207,7 @@ class CaptureEngine{
   }
   const dir=path.join(this.jobsDir,job.id,'图片',String(n));await fs.mkdir(dir,{recursive:true});const images=[],text=[],evidence=[],content=[],assets=[];
   const prefetch=job.format==='mixed'&&this.fastCapture!==false?await prefetchAssets(root,path.join(this.jobsDir,job.id),page.context()):null;
+  let fontStyleSaved=false;
   for(let i=0;i<items.length;i++){
    if(this.stopRequested)return null;
    job.message=`第 ${n} 页 · 校验并保存第 ${i+1} / ${items.length} 个内容块`;job.progress={chapter:n,paragraph:i+1,total:items.length};
@@ -121,13 +217,28 @@ class CaptureEngine{
    }
    if(!await para.isVisible())continue;
    await para.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'});window.dispatchEvent(new Event('scroll'));});
+   const blockNeedsFontRestore=needsFontRestore&&await para.evaluate(el=>
+    [el,...el.querySelectorAll('*')].some(node=>node.matches('.font-encrypt')||
+     /YWHeiTi|Genuine/i.test(getComputedStyle(node).fontFamily))||
+    Boolean(el.closest('.font-encrypt')&&/[\u3400-\u4dbf\ue000-\ufaff]/.test(el.innerText))
+   );
+   if(blockNeedsFontRestore)await require('./font-restore.cjs').restoreCssText(para);
+   let embeddedSnapshot;
    let snapshot=null;for(let retry=0,deadline=Date.now()+3800;retry<35||(this.fastCapture!==false&&job.format==='mixed'&&Date.now()<deadline);retry++){
     if(this.fastCapture===false||job.format!=='mixed')await sleep(retry===0?180:100);
     else await para.evaluate(()=>new Promise(resolve=>{let done=false;const finish=()=>{if(!done){done=true;resolve();}};setTimeout(finish,100);requestAnimationFrame(()=>requestAnimationFrame(finish));}));
-    snapshot=await para.evaluate(el=>{const rect=el.getBoundingClientRect(),html=el.tagName==='IMG'?el.outerHTML:el.innerHTML;const substituted=[el,...el.querySelectorAll('p')].some(p=>typeof p.initHTML==='string'&&p.innerHTML===p.initHTML&&/[\u4e00-\u4eff]/.test(p.innerHTML));return {html,text:el.innerText,visible:rect.bottom>0&&rect.top<innerHeight,width:rect.width,height:rect.height,substituted};});
+    snapshot=await para.evaluate(el=>{const rect=el.getBoundingClientRect(),html=el.tagName==='IMG'?el.outerHTML:el.innerHTML;const substituted=[el,...el.querySelectorAll('p')].some(p=>typeof p.initHTML==='string'&&p.innerHTML===p.initHTML&&/[\u3400-\u4eff]/.test(p.innerHTML));return {html,text:el.innerText,visible:rect.bottom>0&&rect.top<innerHeight,width:rect.width,height:rect.height,substituted};});
+    if(snapshot.visible && snapshot.substituted && blockNeedsFontRestore && retry>=3){
+     const cached=require('./font-restore.cjs').embeddedFor(page);
+     if(cached && embeddedSnapshot===snapshot.html){
+      snapshot.substituted=false;
+      break;
+     }
+     embeddedSnapshot=snapshot.html;
+    }
     if(snapshot.visible&&!snapshot.substituted){
      if(this.fastCapture!==false&&job.format==='mixed'){
-      await sleep(40);const stable=await para.evaluate(el=>({html:el.tagName==='IMG'?el.outerHTML:el.innerHTML,substituted:[el,...el.querySelectorAll('p')].some(p=>typeof p.initHTML==='string'&&p.innerHTML===p.initHTML&&/[\u4e00-\u4eff]/.test(p.innerHTML))}));
+      await sleep(40);const stable=await para.evaluate(el=>({html:el.tagName==='IMG'?el.outerHTML:el.innerHTML,substituted:[el,...el.querySelectorAll('p')].some(p=>typeof p.initHTML==='string'&&p.innerHTML===p.initHTML&&/[\u3400-\u4eff]/.test(p.innerHTML))}));
       if(stable.html!==snapshot.html||stable.substituted){snapshot=null;continue;}
      }
      break;
@@ -137,9 +248,78 @@ class CaptureEngine{
    const mediaOk=await para.evaluate(async el=>{const imgs=el.tagName==='IMG'?[el]:[...el.querySelectorAll('img')];for(const img of imgs){if(!img.complete)await Promise.race([new Promise(r=>{img.addEventListener('load',r,{once:true});img.addEventListener('error',r,{once:true});}),new Promise(r=>setTimeout(r,10000))]);if(!img.complete||!img.naturalWidth)return false;}return true;});
    if(!mediaOk)throw new Error(`第${n}页第${i+1}个内容块的图片未能加载，已停止，避免保存空白封面。`);
    if(job.format==='mixed'){
-    content.push(await captureMarkup(para,assets,path.join(this.jobsDir,job.id),page.context(),prefetch));
-    const after=await para.evaluate(el=>el.tagName==='IMG'?el.outerHTML:el.innerHTML);if(after!==snapshot.html)throw new Error(`第${n}页正文在保存时变化，已停止，请继续重试。`);
-    if(snapshot.text?.trim())text.push(snapshot.text);
+    const {restoreFontText,UnverifiableFontError}=require('./font-restore.cjs');
+    let savedMarkup;
+    let fontFailure;
+    let fontResult;
+    for(let attempt=0;attempt<3;attempt++){
+     if(blockNeedsFontRestore){
+      try{fontResult=await restoreFontText(para);}
+      catch(error){
+       if(!(error instanceof UnverifiableFontError))throw new Error(`第${n}章第${i+1}段字体还原未通过：${error.message}`);
+       fontFailure=error;
+       break;
+      }
+     }
+     const before=await para.evaluate(el=>el.tagName==='IMG'?el.outerHTML:el.innerHTML);
+     const markup=await captureMarkup(para,assets,path.join(this.jobsDir,job.id),page.context(),prefetch,fontResult?.embedded);
+     const after=await para.evaluate(el=>el.tagName==='IMG'?el.outerHTML:el.innerHTML);
+     if(before===after){savedMarkup=markup;snapshot.html=after;break;}
+     await sleep(100);
+    }
+    if(fontFailure){
+     if(job.kind==='qq')throw Error(`第${n}章第${i+1}段字体无法确认，已停止，未使用截图。`);
+     const location=`第${n}章第${i+1}段`;
+     if(snapshot.width<1 || snapshot.height<1 || snapshot.height>16000)throw new Error(`${location}无法保存为图片，正文尺寸超出可截图范围`);
+     const before=await para.innerHTML();
+     let data;
+     for(let attempt=0;attempt<3;attempt++){
+      if(this.stopRequested)return null;
+      try{
+       await para.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+       await sleep(120);
+       const box=await para.boundingBox({timeout:3000});
+       const viewport=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
+       if(box && box.width>0 && box.height>0 && box.x>=0 && box.y>=0 &&
+          box.x+box.width<=viewport.width && box.y+box.height<=viewport.height){
+        const image=await page.screenshot({type:'png',clip:box,timeout:8000});
+        const after=await para.boundingBox({timeout:3000});
+        if(!after || Object.keys(box).some(key=>Math.abs(box[key]-after[key])>0.5)){
+         throw Error('截图期间段落位置发生变化');
+        }
+        data=image;
+       }else{
+        data=await para.screenshot({type:'png',timeout:12000,animations:'disabled'});
+       }
+       break;
+      }catch(error){
+       if(attempt===2 || page.isClosed())throw Error(`${location}截图失败：${error.message}`);
+       await sleep(500);
+      }
+     }
+     if(before!==snapshot.html || await para.innerHTML()!==before)throw new Error(`${location}截图时正文发生变化，请继续重试`);
+     const digest=crypto.createHash('sha256').update(data).digest('hex');
+     const file='assets/'+digest+'.png';
+     const jobDir=path.join(this.jobsDir,job.id);
+     await fs.mkdir(path.join(jobDir,'assets'),{recursive:true});
+     await fs.writeFile(path.join(jobDir,file),data);
+     if(!assets.some(asset=>asset.file===file))assets.push({file,mime:'image/png'});
+     content.push(`<p><img src="${file}" alt="${location}原文图片"/></p>`);
+     evidence.push({paragraph:i+1,restored:false,resource:'image',reason:fontFailure.message,sha256:digest});
+     continue;
+    }
+    if(savedMarkup===undefined)throw new Error(`第${n}章第${i+1}段正文在保存时持续变化，已停止，请继续重试。`);
+    if(fontResult?.embedded){
+     const style=fontStyleSaved?'':'<style>'+fontResult.css+'</style>';
+     const families=await para.evaluate((el,fonts)=>getComputedStyle(el).fontFamily.split(',').map(name=>fonts[name.replace(/["']/g,'').trim()]).filter(Boolean).join(','),fontResult.embedded);
+     const inlineMarkup=savedMarkup.replace(/<div>(<span style="font-family:SJ[^<]+<\/span>)<\/div>/g,'$1');
+     content.push(style+(families?`<div style="font-family:${families}">${inlineMarkup}</div>`:inlineMarkup));
+     fontStyleSaved=true;
+     evidence.push({paragraph:i+1,restored:false,resource:'embedded-font'});
+     continue;
+    }
+    content.push(savedMarkup);
+    const cleanText=await para.evaluate((_,html)=>new DOMParser().parseFromString(html,'text/html').body.textContent,content.at(-1));if(cleanText?.trim())text.push(cleanText);
     evidence.push({paragraph:i+1,restored:true,sha256:crypto.createHash('sha256').update(snapshot.html).digest('hex')});continue;
    }
    if(snapshot.width<1||snapshot.height<1)continue;
@@ -159,7 +339,9 @@ class CaptureEngine{
    evidence.push({paragraph:i+1,restored:true,sha256:crypto.createHash('sha256').update(snapshot.html).digest('hex')});
   }
   if(!images.length&&!content.length)throw new Error('没有保存到可见正文段落。');
-  return {number:n,title:meta.title||`第${n}页`,encrypted:meta.encrypted,images,text,evidence,...(job.format==='mixed'?{content,assets:assets.map(({source,...a})=>a)}:{})};
+  const chapter={number:n,title:meta.title||`第${n}页`,encrypted:needsFontRestore?false:meta.encrypted,images,text,evidence,...(job.format==='mixed'?{content,assets:assets.map(({source,...a})=>a)}:{})};
+  if(job.kind==='qq')await require('./yw-text.cjs')([chapter]);
+  return require('./chapter-titles.cjs').normalizeChapterTitles(chapter,job.kind);
  }
  async export(id){if(this.current)throw new Error('请等待当前任务完成或暂停后导出。');const job=await this.load(id);job.artifacts=await buildBook(job,path.join(this.jobsDir,id));await this.save(job);return job;}
  async update(config){

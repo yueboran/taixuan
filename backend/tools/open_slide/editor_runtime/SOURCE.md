@@ -1,0 +1,2 @@
+Runtime copied from Frontend Slides Editable, examples/generated/presets/8-bit-orbit.html. MIT license: ../licenses/frontend-slides-editable-MIT.txt. Includes the existing Swiss object editor, slot editor, history, sidebar and exporter. Local changes: guard sandbox localStorage; export message bridge inside the original closure. Template content/CSS were not copied.
+Additional adapter patches: unique cloned slot IDs; measure all unlocked roots before moving any root so flow layout positions stay correct.

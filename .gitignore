@@ -1,6 +1,8 @@
 # ========== 环境变量与配置 ==========
 .env*
 !.env.example
+/apps/.global-model-keys.json
+/apps/.model-channel-state.json
 
 # ========== 文档 ==========
 *.md
@@ -55,9 +57,15 @@ backend/data/avatars/*
 backend/data/images/uploads/*
 !backend/data/images/uploads/.gitkeep
 backend/.generated/
+apps/open-slide-studio/.generated/
+apps/open-slide-studio/slides/knowledge-*/
+.generated/opencode-chat/
+opencode.json.starmap-backup-*
+opencode.json.search-settings-*.bak
 !backend/tools/open_slide/SKILL.md
 !backend/tools/open_slide/README.md
 !backend/tools/open_slide/references/*.md
+!backend/tools/open_slide/editor_runtime/SOURCE.md
 
 # Public source snapshots: exclude local state and generated artifacts.
 *.db
@@ -71,6 +79,7 @@ scratch/
 outputs/
 backend/scratch/
 apps/page-studio/数据/
+apps/social-media/数据/
 书页工坊/数据/
 **/runtime/node.exe
 **/.uv-cache/
@@ -80,3 +89,12 @@ apps/page-studio/数据/
 !部署指南.md
 !API_Documentation.md
 !**/使用说明.md
+
+# Managed portable browser binaries and model cache (included in deployment images).
+apps/browser-runtime/browsers/
+apps/browser-runtime/laya/models/
+apps/browser-runtime/laya/.cache/
+apps/browser-runtime/tools/
+
+/opencode.json.*.bak
+/opencode.json.starmap-backup-*

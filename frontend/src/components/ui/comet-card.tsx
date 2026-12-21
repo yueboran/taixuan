@@ -117,7 +117,7 @@ export function CometCard({
             opacity: isHovered ? 0.7 : 0.25,
             border: '1px solid rgba(255, 255, 255, 0.16)',
             boxShadow: isHovered
-              ? '0 0 24px rgba(99, 102, 241, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.25)'
+              ? '0 0 24px rgba(1, 49, 205, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.25)'
               : 'none',
             zIndex: 11,
           }}

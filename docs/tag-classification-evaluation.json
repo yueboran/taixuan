@@ -1,0 +1,329 @@
+{
+  "at": "2026-10-27T09:03:58.442Z",
+  "note": "4条人工构造样例，仅用于发现问题，不能代表真实准确率；confidence为模型原生返回值。",
+  "cases": [
+    {
+      "title": "用AI生成React交互组件",
+      "preview": "调用大模型生成React组件代码，在浏览器中实现表单状态和按钮交互。",
+      "expected": [
+        "科技 / AI",
+        "科技 / 前端开发"
+      ],
+      "nameOnly": {
+        "status": "matched",
+        "reason": "部分标签证据不足，待人工确认",
+        "labels": [],
+        "evaluations": [
+          {
+            "topic": "科技 / AI",
+            "id": "ai",
+            "parent": "科技",
+            "name": "AI",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.029
+          },
+          {
+            "topic": "科技 / 前端开发",
+            "id": "web",
+            "parent": "科技",
+            "name": "前端开发",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.0302
+          },
+          {
+            "topic": "科技 / 后端开发",
+            "id": "backend",
+            "parent": "科技",
+            "name": "后端开发",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.0272
+          }
+        ]
+      },
+      "described": {
+        "status": "matched",
+        "reason": "部分标签证据不足，待人工确认",
+        "labels": [],
+        "evaluations": [
+          {
+            "topic": "科技 / AI",
+            "id": "ai",
+            "parent": "科技",
+            "name": "AI",
+            "description": "以人工智能模型、智能体、生成式AI工具及其实际应用为核心。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.1507
+          },
+          {
+            "topic": "科技 / 前端开发",
+            "id": "web",
+            "parent": "科技",
+            "name": "前端开发",
+            "description": "Web页面、浏览器端应用、React/Vue、HTML/CSS、交互实现及前端性能。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.1548
+          },
+          {
+            "topic": "科技 / 后端开发",
+            "id": "backend",
+            "parent": "科技",
+            "name": "后端开发",
+            "description": "服务端接口、业务逻辑、数据库访问、分布式服务与后端架构。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.0891
+          }
+        ]
+      }
+    },
+    {
+      "title": "React表单性能优化",
+      "preview": "使用React.memo和useMemo减少组件重复渲染，调试浏览器中的交互性能。",
+      "expected": [
+        "科技 / 前端开发"
+      ],
+      "nameOnly": {
+        "status": "matched",
+        "reason": "部分标签证据不足，待人工确认",
+        "labels": [],
+        "evaluations": [
+          {
+            "topic": "科技 / AI",
+            "id": "ai",
+            "parent": "科技",
+            "name": "AI",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.393
+          },
+          {
+            "topic": "科技 / 前端开发",
+            "id": "web",
+            "parent": "科技",
+            "name": "前端开发",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.3912
+          },
+          {
+            "topic": "科技 / 后端开发",
+            "id": "backend",
+            "parent": "科技",
+            "name": "后端开发",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.3453
+          }
+        ]
+      },
+      "described": {
+        "status": "matched",
+        "reason": "部分标签证据不足，待人工确认",
+        "labels": [],
+        "evaluations": [
+          {
+            "topic": "科技 / AI",
+            "id": "ai",
+            "parent": "科技",
+            "name": "AI",
+            "description": "以人工智能模型、智能体、生成式AI工具及其实际应用为核心。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.3483
+          },
+          {
+            "topic": "科技 / 前端开发",
+            "id": "web",
+            "parent": "科技",
+            "name": "前端开发",
+            "description": "Web页面、浏览器端应用、React/Vue、HTML/CSS、交互实现及前端性能。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.3918
+          },
+          {
+            "topic": "科技 / 后端开发",
+            "id": "backend",
+            "parent": "科技",
+            "name": "后端开发",
+            "description": "服务端接口、业务逻辑、数据库访问、分布式服务与后端架构。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.4115
+          }
+        ]
+      }
+    },
+    {
+      "title": "服务端数据库事务设计",
+      "preview": "用PostgreSQL事务确保订单扣款一致性，讨论服务端API幂等和并发请求。",
+      "expected": [
+        "科技 / 后端开发"
+      ],
+      "nameOnly": {
+        "status": "matched",
+        "reason": "部分标签证据不足，待人工确认",
+        "labels": [],
+        "evaluations": [
+          {
+            "topic": "科技 / AI",
+            "id": "ai",
+            "parent": "科技",
+            "name": "AI",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.1643
+          },
+          {
+            "topic": "科技 / 前端开发",
+            "id": "web",
+            "parent": "科技",
+            "name": "前端开发",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.1974
+          },
+          {
+            "topic": "科技 / 后端开发",
+            "id": "backend",
+            "parent": "科技",
+            "name": "后端开发",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.1912
+          }
+        ]
+      },
+      "described": {
+        "status": "matched",
+        "reason": "部分标签证据不足，待人工确认",
+        "labels": [],
+        "evaluations": [
+          {
+            "topic": "科技 / AI",
+            "id": "ai",
+            "parent": "科技",
+            "name": "AI",
+            "description": "以人工智能模型、智能体、生成式AI工具及其实际应用为核心。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.228
+          },
+          {
+            "topic": "科技 / 前端开发",
+            "id": "web",
+            "parent": "科技",
+            "name": "前端开发",
+            "description": "Web页面、浏览器端应用、React/Vue、HTML/CSS、交互实现及前端性能。",
+            "minConfidence": 0.6,
+            "choice": "uncertain",
+            "confidence": 0.0334
+          },
+          {
+            "topic": "科技 / 后端开发",
+            "id": "backend",
+            "parent": "科技",
+            "name": "后端开发",
+            "description": "服务端接口、业务逻辑、数据库访问、分布式服务与后端架构。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.175
+          }
+        ]
+      }
+    },
+    {
+      "title": "周末做一份红烧肉",
+      "preview": "五花肉焯水，炒糖色，加香料炖煮四十分钟，最后收汁装盘。",
+      "expected": [],
+      "nameOnly": {
+        "status": "matched",
+        "reason": "部分标签证据不足，待人工确认",
+        "labels": [],
+        "evaluations": [
+          {
+            "topic": "科技 / AI",
+            "id": "ai",
+            "parent": "科技",
+            "name": "AI",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.0805
+          },
+          {
+            "topic": "科技 / 前端开发",
+            "id": "web",
+            "parent": "科技",
+            "name": "前端开发",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.1536
+          },
+          {
+            "topic": "科技 / 后端开发",
+            "id": "backend",
+            "parent": "科技",
+            "name": "后端开发",
+            "description": "",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.1668
+          }
+        ]
+      },
+      "described": {
+        "status": "matched",
+        "reason": "部分标签证据不足，待人工确认",
+        "labels": [],
+        "evaluations": [
+          {
+            "topic": "科技 / AI",
+            "id": "ai",
+            "parent": "科技",
+            "name": "AI",
+            "description": "以人工智能模型、智能体、生成式AI工具及其实际应用为核心。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.3319
+          },
+          {
+            "topic": "科技 / 前端开发",
+            "id": "web",
+            "parent": "科技",
+            "name": "前端开发",
+            "description": "Web页面、浏览器端应用、React/Vue、HTML/CSS、交互实现及前端性能。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.196
+          },
+          {
+            "topic": "科技 / 后端开发",
+            "id": "backend",
+            "parent": "科技",
+            "name": "后端开发",
+            "description": "服务端接口、业务逻辑、数据库访问、分布式服务与后端架构。",
+            "minConfidence": 0.6,
+            "choice": "yes",
+            "confidence": 0.1672
+          }
+        ]
+      }
+    }
+  ]
+}

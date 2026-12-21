@@ -24,6 +24,7 @@ import { UniversalTreeSidebar } from '../common/UniversalTreeSidebar';
 import { ExportActionButtons } from '../common/ExportActionButtons';
 import { KnowledgeCardWorkspace } from '../common/KnowledgeCardWorkspace';
 import { CardBlockEditor } from '../journal/CardBlockEditor';
+import { countWords, countBlocksWords } from '../../utils/textUtils';
 import type {
   BiographyProfile,
   BiographyCategory,
@@ -32,11 +33,11 @@ import type { GenericCardEntity } from '../../types/cardBlock';
 
 // 人物分类映射
 const CATEGORY_MAP: Record<BiographyCategory, { label: string; color: string }> = {
-  leader: { label: '领袖统帅', color: 'bg-amber-50 text-amber-800 border-amber-200' },
-  thinker: { label: '思想哲人', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  strategist: { label: '科技商界', color: 'bg-blue-50 text-blue-700 border-blue-200' },
-  artist: { label: '文学艺术', color: 'bg-rose-50 text-rose-700 border-rose-200' },
-  innovator: { label: '科学创新', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  leader: { label: '领袖统帅', color: 'bg-[#C9C5FF] text-[#080F35] border-[#C9C5FF]' },
+  thinker: { label: '思想哲人', color: 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF]' },
+  strategist: { label: '科技商界', color: 'bg-[#E8EFFF] text-[#0131CD] border-[#C9C5FF]' },
+  artist: { label: '文学艺术', color: 'bg-[#E8EFFF] text-[#080F35] border-[#080F35]' },
+  innovator: { label: '科学创新', color: 'bg-[#B9FC01] text-[#080F35] border-[#080F35]/25' },
 };
 
 export const BiographyView: React.FC = () => {
@@ -128,14 +129,14 @@ export const BiographyView: React.FC = () => {
     e.target.value = '';
   };
 
-  // 统计传记正文字数
+  // 统计传记正文字数 (剔除 HTML 标签与图片 Base64 编码)
   const bioWordCount = useMemo(() => {
     if (!activeBio) return 0;
-    if ((activeBio as any).content) return (activeBio as any).content.length;
+    if ((activeBio as any).content) return countWords((activeBio as any).content);
     if (activeBio.blocks && activeBio.blocks.length > 0) {
-      return activeBio.blocks.reduce((acc: number, b: any) => acc + (b.content ? b.content.length : 0), 0);
+      return countBlocksWords(activeBio.blocks as any);
     }
-    return activeBio.overview?.length || 0;
+    return countWords(activeBio.overview || '');
   }, [activeBio]);
 
   // 一键直接新建人物档案（无需复杂弹窗，直接创建并就地编辑大标题）
@@ -156,11 +157,11 @@ export const BiographyView: React.FC = () => {
   };
 
   return (
-    <div className="h-full bg-[#F7F8FA] flex flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] shadow-xs relative animate-in fade-in duration-300">
+    <div className="h-full bg-[#E8EFFF] flex flex-col overflow-hidden rounded-2xl border border-[#E8EFFF] shadow-xs relative animate-in fade-in duration-300">
       {/* 实时反馈 Toast */}
       {toast && (
-        <div className="absolute top-4 right-4 z-50 bg-[#171A21] text-white text-xs px-3 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <Check size={14} className="text-emerald-400" />
+        <div className="absolute top-4 right-4 z-50 bg-[#080F35] text-white text-xs px-3 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+          <Check size={14} className="text-[#080F35]" />
           <span>{toast}</span>
         </div>
       )}
@@ -173,16 +174,13 @@ export const BiographyView: React.FC = () => {
             isSidebarOpen ? 'w-80 lg:w-[320px] xl:w-[340px]' : 'w-16'
           } shrink-0 h-full transition-all duration-300`}
         >
-          <UniversalTreeSidebar<BiographyProfile>
-            items={biographies}
+          <UniversalTreeSidebar<BiographyProfile & { title: string }>
+            items={biographies.map(bio => ({ ...bio, title: bio.name }))}
             folders={folders}
             activeId={activeBioId}
             isOpen={isSidebarOpen}
             onToggleOpen={() => setIsSidebarOpen((prev) => !prev)}
-            onSelectItem={(id) => {
-              setActiveBioId(id);
-              setViewMode('editor');
-            }}
+            onSelectItem={setActiveBioId}
             onCreateNewItem={(folderId) => handleDirectCreateBio(folderId)}
             onDeleteItem={(id) => deleteBiography(id)}
             onCreateFolder={(name, parentId) => {
@@ -248,9 +246,9 @@ export const BiographyView: React.FC = () => {
               }
               beforeContent={
                 (activeBio.motto || activeBio.tagline) ? (
-                  <div className="p-3.5 rounded-xl bg-gradient-to-r from-amber-50/70 via-orange-50/30 to-stone-50 border border-amber-200/70 text-stone-800 space-y-1.5 relative">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800">
-                      <Quote size={13} className="text-amber-600" />
+                  <div className="p-3.5 rounded-xl bg-gradient-to-r from-[#C9C5FF]/70 via-[#C9C5FF]/30 to-stone-50 border border-[#C9C5FF]/70 text-stone-800 space-y-1.5 relative">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#080F35]">
+                      <Quote size={13} className="text-[#080F35]" />
                       <span>传世名言 · 核心定论</span>
                     </div>
                     {activeBio.tagline && (
@@ -259,7 +257,7 @@ export const BiographyView: React.FC = () => {
                       </div>
                     )}
                     {activeBio.motto && (
-                      <div className="text-xs text-stone-600 italic border-l-2 border-amber-400 pl-2.5 py-0.5">
+                      <div className="text-xs text-stone-600 italic border-l-2 border-[#C9C5FF] pl-2.5 py-0.5">
                         “{activeBio.motto}”
                       </div>
                     )}
@@ -270,13 +268,13 @@ export const BiographyView: React.FC = () => {
                 activeBio.timeline && activeBio.timeline.length > 0 ? (
                   <div className="pt-4 border-t border-stone-100 space-y-3">
                     <div className="text-xs font-bold text-stone-700 flex items-center gap-1.5">
-                      <Clock size={13} className="text-indigo-600" />
+                      <Clock size={13} className="text-[#0131CD]" />
                       <span>生平纪年历程（大事记时间轴）</span>
                     </div>
-                    <div className="relative pl-4 space-y-3 border-l-2 border-indigo-100/80 ml-2">
+                    <div className="relative pl-4 space-y-3 border-l-2 border-[#C9C5FF]/80 ml-2">
                       {activeBio.timeline.map((item, idx) => (
                         <div key={idx} className="relative group">
-                          <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-indigo-500 ring-4 ring-white" />
+                          <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-[#0131CD] ring-4 ring-white" />
                           <div className="text-xs">
                             <span className="font-bold text-stone-800 font-mono mr-2">{item.year}</span>
                             <span className="font-medium text-stone-700">{item.title}</span>
@@ -340,14 +338,14 @@ export const BiographyView: React.FC = () => {
               showToast={showToast}
             />
           ) : (
-            <div className="flex-1 flex items-center justify-center p-8 text-center text-[#6B7280]">
+            <div className="flex-1 flex items-center justify-center p-8 text-center text-[#080F35]">
               <div className="max-w-xs space-y-3">
-                <Scroll size={36} className="mx-auto text-[#9CA3AF] stroke-[1.5]" />
+                <Scroll size={36} className="mx-auto text-[#080F35] stroke-[1.5]" />
                 <p className="text-sm">请在左侧选择一位先贤名将开启研读</p>
                 <button
                   type="button"
                   onClick={() => handleDirectCreateBio()}
-                  className="px-3 py-1.5 text-xs rounded-lg bg-[#5146D8] text-white hover:bg-[#4338CA] transition-colors"
+                  className="px-3 py-1.5 text-xs rounded-lg bg-[#0131CD] text-white hover:bg-[#0131CD] transition-colors"
                 >
                   录入首位人物
                 </button>

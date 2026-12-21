@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 360" width="100%" height="100%">
+  <title>太玄 (TAIXUAN) Refined Horizontal Lockup - Dark Mode</title>
+  <defs>
+    <radialGradient id="d-bg" cx="40%" cy="50%" r="80%">
+      <stop offset="0%" stop-color="#0F1420" />
+      <stop offset="50%" stop-color="#080B12" />
+      <stop offset="100%" stop-color="#030508" />
+    </radialGradient>
+
+    <linearGradient id="d-blade-1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="30%" stop-color="#E2E8F0" />
+      <stop offset="70%" stop-color="#94A3B8" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+
+    <linearGradient id="d-blade-2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#CBD5E1" />
+      <stop offset="40%" stop-color="#64748B" />
+      <stop offset="85%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+
+    <linearGradient id="d-rim-cyan" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00FFCC" stop-opacity="0.9" />
+      <stop offset="60%" stop-color="#38BDF8" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.2" />
+    </linearGradient>
+
+    <filter id="d-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.8" />
+    </filter>
+
+    <filter id="d-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <rect width="1120" height="360" rx="24" fill="url(#d-bg)" />
+  <rect width="1116" height="356" x="2" y="2" rx="22" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.5" />
+
+  <circle cx="136" cy="180" r="120" fill="#00FFCC" opacity="0.04" filter="url(#d-glow)" />
+
+  <!-- 1. 左侧 Logo 图标 -->
+  <g transform="translate(136, 180) scale(0.58)">
+    <g opacity="0.18">
+      <circle cx="0" cy="0" r="200" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="2 10" />
+      <circle cx="0" cy="0" r="150" fill="none" stroke="#38BDF8" stroke-width="1" stroke-dasharray="1 8" />
+      <circle cx="0" cy="0" r="100" fill="none" stroke="#FFFFFF" stroke-width="0.8" />
+    </g>
+
+    <g filter="url(#d-shadow)">
+      <path d="M 0,168 C -75,168 -135,120 -148,50 C -154,18 -130,-12 -95,-12 C -65,-12 -42,8 -32,32 C -22,58 2,74 34,74 C 74,74 112,42 120,-4 C 124,38 92,108 36,146 C 22,156 10,168 0,168 Z"
+            fill="url(#d-blade-2)" />
+      <path d="M 0,-168 C 75,-168 135,-120 148,-50 C 154,-18 130,12 95,12 C 65,12 42,-8 32,-32 C 22,-58 -2,-74 -34,-74 C -74,-74 -112,-42 -120,4 C -124,-38 -92,-108 -36,-146 C -22,-156 -10,-168 0,-168 Z"
+            fill="url(#d-blade-2)" />
+    </g>
+
+    <g filter="url(#d-shadow)">
+      <path d="M 168,0 C 168,75 120,135 50,148 C 18,154 -12,130 -12,95 C -12,65 8,42 32,32 C 58,22 74,-2 74,-34 C 74,-74 42,-112 -4,-120 C 38,-124 108,-92 146,-36 C 156,-22 168,-10 168,0 Z"
+            fill="url(#d-blade-1)" />
+      <path d="M -168,0 C -168,-75 -120,-135 -50,-148 C -18,-154 12,-130 12,-95 C 12,-65 -8,-42 -32,-32 C -58,-22 -74,2 -74,34 C -74,74 -42,112 4,120 C -38,124 -108,92 -146,36 C -156,22 -168,10 -168,0 Z"
+            fill="url(#d-blade-1)" />
+    </g>
+
+    <path d="M 0,-168 C 75,-168 135,-120 148,-50 C 152,-32 142,-15 126,-15" 
+          fill="none" stroke="url(#d-rim-cyan)" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M 0,168 C -75,168 -135,120 -148,50 C -152,32 -142,15 -126,15" 
+          fill="none" stroke="url(#d-rim-cyan)" stroke-width="2.5" stroke-linecap="round" />
+
+    <circle cx="0" cy="0" r="32" fill="#04060A" stroke="#1E293B" stroke-width="2" />
+    <polygon points="0,-40 10,-10 40,0 10,10 0,40 -10,10 -40,0 -10,-10" fill="#00FFCC" opacity="0.95" />
+    <polygon points="0,-24 7,-7 24,0 7,7 0,24 -7,7 -24,0 -7,-7" fill="#FFFFFF" />
+    <circle cx="0" cy="0" r="5" fill="#04060A" />
+    <circle cx="0" cy="0" r="2.5" fill="#00FFCC" />
+  </g>
+
+  <!-- 纵向分割装饰线 -->
+  <line x1="255" y1="80" x2="255" y2="280" stroke="rgba(255, 255, 255, 0.12)" stroke-width="2" />
+  <circle cx="255" cy="180" r="3.5" fill="#00FFCC" />
+
+  <!-- 2. 中间大字“太玄” -->
+  <g transform="translate(290, 0)">
+    <g transform="translate(0, 90)" fill="#FFFFFF">
+      <path d="M 0,26 L 126,26 C 130,26 133,23 133,19 L 133,7 C 133,3 130,0 126,0 L 0,0 C -4,0 -7,3 -7,7 L -7,19 C -7,23 -4,26 0,26 Z" />
+      <path d="M 68,5 L 42,5 C 39,5 37,8 37,11 L 37,50 C 37,82 29,114 11,139 C 1,152 -11,162 -24,167 L -31,146 C -19,140 -8,131 0,119 C 16,97 22,72 22,50 L 22,11 C 22,8 19,5 16,5 L 68,5 Z" />
+      <path d="M 37,60 L 58,60 C 62,60 66,63 69,68 L 114,142 C 124,158 138,165 154,165 L 160,165 L 160,147 C 150,147 139,142 131,130 L 93,65 C 89,58 82,54 74,54 L 37,54 Z" />
+      <polygon points="76,120 89,104 104,120 89,136" fill="#00FFCC" filter="url(#d-glow)" />
+    </g>
+
+    <g transform="translate(170, 90)" fill="#FFFFFF">
+      <path d="M 60,0 L 82,0 C 85,0 88,3 88,6 L 83,23 C 83,26 80,28 77,28 L 65,28 C 62,28 59,26 59,23 L 54,6 C 54,3 57,0 60,0 Z" fill="#00FFCC" />
+      <path d="M 4,46 L 138,46 C 142,46 145,43 145,39 L 145,29 C 145,25 142,22 138,22 L 4,22 C 0,22 -3,25 -3,29 L -3,39 C -3,43 0,46 4,46 Z" />
+      <path d="M 76,46 L 59,46 L 36,83 C 34,86 35,90 38,93 L 95,93 C 99,93 102,96 102,100 L 102,105 L 26,105 C 19,105 15,96 19,89 L 50,46 L 76,46 Z" fill="#E2E8F0" />
+      <path d="M 68,93 L 51,93 L 28,131 C 25,135 28,141 33,141 L 112,141 C 117,141 122,136 119,129 L 111,116 C 109,112 105,109 100,109 L 56,109 L 74,80 L 68,93 Z" fill="#94A3B8" />
+      <circle cx="132, 134" r="7" fill="#00FFCC" />
+    </g>
+  </g>
+
+  <!-- 3. 右侧英文部分 (暗夜高雅纯白 + 冷电青) -->
+  <g transform="translate(640, 0)">
+    <line x1="0" y1="100" x2="0" y2="260" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+
+    <g transform="translate(36, 0)">
+      <g transform="translate(0, 162)">
+        <text font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif" 
+              font-size="46" font-weight="800" letter-spacing="4" fill="#FFFFFF">TAI<tspan fill="#00FFCC">X</tspan>UAN</text>
+      </g>
+
+      <g transform="translate(2, 204)">
+        <text font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif" 
+              font-size="12" font-weight="600" letter-spacing="4.8" fill="#94A3B8">AI WEB TOOLS AGGREGATOR</text>
+      </g>
+
+      <circle cx="2" cy="218" r="2.5" fill="#00FFCC" />
+      <line x1="12" y1="218" x2="80" y2="218" stroke="#00FFCC" stroke-width="1.5" opacity="0.6" />
+    </g>
+  </g>
+</svg>

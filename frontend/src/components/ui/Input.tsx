@@ -14,7 +14,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <div className="w-full flex flex-col gap-1">
         <div className="relative flex items-center w-full">
           {leftIcon && (
-            <span className="absolute left-3 text-[#94a3b8] flex items-center justify-center pointer-events-none">
+            <span className="absolute left-3 text-[#080F35]/45 flex items-center justify-center pointer-events-none">
               {leftIcon}
             </span>
           )}
@@ -22,10 +22,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             value={value}
-            className={`w-full bg-white border border-[#e2e8f0] rounded-lg text-sm text-[#0f172a] placeholder-[#94a3b8] transition-all duration-150 focus:outline-none focus:border-[#2b5aed] focus:ring-3 focus:ring-[#2b5aed]/10 disabled:bg-[#f8fafc] disabled:cursor-not-allowed ${
+            className={`w-full bg-white border border-[#C9C5FF] rounded-lg text-sm text-[#080F35] placeholder-[#080F35] transition-all duration-150 focus:outline-none focus:border-[#0131CD] focus:ring-3 focus:ring-[#0131CD]/10 disabled:bg-[#E8EFFF] disabled:cursor-not-allowed ${
               leftIcon ? 'pl-9' : 'pl-3.5'
             } ${rightElement || onClear ? 'pr-9' : 'pr-3.5'} py-2 h-9 ${
-              error ? 'border-[#ef4444] focus:border-[#ef4444] focus:ring-[#ef4444]/10' : ''
+              error ? 'border-[#080F35] focus:border-[#080F35] focus:ring-[#080F35]/10' : ''
             } ${className}`}
             {...props}
           />
@@ -34,18 +34,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             <button
               type="button"
               onClick={onClear}
-              className="absolute right-3 text-[#94a3b8] hover:text-[#475569] p-0.5 rounded cursor-pointer transition-colors"
+              className="absolute right-3 text-[#080F35]/45 hover:text-[#080F35]/72 p-0.5 rounded cursor-pointer transition-colors"
             >
               <X size={14} />
             </button>
           )}
 
           {!onClear && rightElement && (
-            <div className="absolute right-3 text-[#94a3b8] flex items-center">{rightElement}</div>
+            <div className="absolute right-3 text-[#080F35]/45 flex items-center">{rightElement}</div>
           )}
         </div>
 
-        {error && <span className="text-xs text-[#ef4444] font-medium">{error}</span>}
+        {error && <span className="text-xs text-[#080F35] font-medium">{error}</span>}
       </div>
     );
   }

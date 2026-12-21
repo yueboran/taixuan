@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>万象归枢 (OMNI-NEXUS) - 全套品牌标识与实机交互看板</title>
+  <link rel="icon" href="./web/favicon.ico" type="image/x-icon">
+  <style>
+    :root {
+      --bg-primary: #0A0F1D;
+      --bg-card: rgba(18, 24, 38, 0.75);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #00D2B4;
+      --accent-blue: #0284C7;
+      --accent-sky: #38BDF8;
+      --text-main: #F8FAFC;
+      --text-sub: #94A3B8;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-family);
+      background: radial-gradient(circle at 50% 0%, #15203B 0%, #060911 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 40px 24px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* 顶部标题栏 */
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      background: rgba(2, 132, 199, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-sky);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+    h1 {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #FFFFFF 20%, #94A3B8 60%, #38BDF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    p.subtitle {
+      color: var(--text-sub);
+      font-size: 16px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* 概览统计 / 理念卡片 */
+    .concept-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 40px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5);
+    }
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin-top: 20px;
+    }
+    .concept-item {
+      padding: 16px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      border-left: 3px solid var(--accent-blue);
+    }
+    .concept-item h4 {
+      font-size: 15px;
+      color: #E2E8F0;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .concept-item p {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* 模块区域标题 */
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 20px;
+      background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue));
+      border-radius: 2px;
+    }
+
+    /* 实机导航栏模拟器 */
+    .navbar-preview-container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .nav-mockup {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.4);
+      border: 1px solid var(--border-color);
+    }
+    .mockup-header {
+      padding: 10px 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.5px;
+    }
+    .mockup-header.light {
+      background: #F1F5F9;
+      color: #475569;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .mockup-header.dark {
+      background: #0B1120;
+      color: #94A3B8;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* 真实仿真网页导航条 */
+    .mockup-bar {
+      height: 72px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mockup-bar.light-bar {
+      background: rgba(255, 255, 255, 0.98);
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .mockup-bar.dark-bar {
+      background: rgba(11, 17, 32, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+    }
+    .mock-brand-logo {
+      height: 48px;
+      display: flex;
+      align-items: center;
+    }
+    .mock-brand-logo img, .mock-brand-logo object {
+      height: 100%;
+      width: auto;
+      display: block;
+    }
+    .mock-menu {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .mock-item {
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .light-bar .mock-item { color: #334155; }
+    .light-bar .mock-item.active { color: #0284C7; font-weight: 700; }
+    .light-bar .mock-item:hover { color: #0284C7; }
+
+    .dark-bar .mock-item { color: #94A3B8; }
+    .dark-bar .mock-item.active { color: #38BDF8; font-weight: 700; }
+    .dark-bar .mock-item:hover { color: #FFFFFF; }
+
+    .mock-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .mock-btn-sub {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .light-bar .mock-btn-sub {
+      color: #0F172A;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+    }
+    .dark-bar .mock-btn-sub {
+      color: #FFFFFF;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .mock-btn-pri {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #0284C7, #0369A1);
+      color: #FFFFFF;
+      border: none;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    }
+
+    /* 核心 Logo 标准展示展区 */
+    .logo-showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 900px) {
+      .logo-showcase-grid { grid-template-columns: 1fr; }
+    }
+    .card-display {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card-display.light-theme {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+    }
+    .card-display-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .card-display.light-theme .card-title {
+      color: #0F172A;
+    }
+    .card-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text-sub);
+    }
+    .card-display.light-theme .card-tag {
+      background: #E2E8F0;
+      color: #475569;
+    }
+    .svg-viewport {
+      width: 100%;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 12px;
+    }
+    .svg-viewport.transparent-grid {
+      background-image: 
+        linear-gradient(45deg, rgba(255,255,255,0.04) 25%, transparent 25%), 
+        linear-gradient(-45deg, rgba(255,255,255,0.04) 25%, transparent 25%), 
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.04) 75%), 
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.04) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .svg-viewport img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,0.25));
+    }
+
+    /* 多尺寸与极限可用性测试区 */
+    .scalability-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: rgba(255,255,255,0.02);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 48px;
+      border: 1px solid var(--border-color);
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .size-test-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .size-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-family: monospace;
+    }
+
+    /* 资产下载列表 */
+    .assets-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .assets-table th {
+      text-align: left;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.04);
+      color: var(--text-sub);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .assets-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: #E2E8F0;
+    }
+    .assets-table tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+    .file-link {
+      color: var(--accent-sky);
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .file-link:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      color: var(--text-sub);
+      font-size: 13px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 顶部标题 -->
+    <header>
+      <div class="badge">Production Brand Identity System</div>
+      <h1>万象归枢 · OMNI-NEXUS</h1>
+      <p class="subtitle">AI 智能体聚合与调度平台商业级品牌标识系统 · 融合 120° 三向莫比乌斯向心光棱环与微晶神枢之眼</p>
+    </header>
+
+    <!-- 核心设计哲学解构 -->
+    <div class="concept-card">
+      <div class="section-title">品牌设计哲学与拓扑构成</div>
+      <div class="concept-grid">
+        <div class="concept-item">
+          <h4>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m12 6 4 6-4 6-4-6z"/></svg>
+            万象聚合 (Omni Convergence)
+          </h4>
+          <p>外部采用三组 120° 旋转对称的向心倾角棱面，呈流线型莫比乌斯互锁态势，隐喻互联网与 AI 时代纷繁万象的工具、大模型与 Agent 汇聚入流。</p>
+        </div>
+        <div class="concept-item">
+          <h4>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polygon points="2 17 12 22 22 17"/><polygon points="2 12 12 17 22 12"/></svg>
+            神枢中控 (Central Nexus Core)
+          </h4>
+          <p>核心悬浮对称八面切割神枢晶核，配合中心高光圆核，形成“引力透镜”般的聚焦视效，象征平台强悍的调度算法、路由中枢与协同大脑。</p>
+        </div>
+        <div class="concept-item">
+          <h4>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            严苛黄金排版法则
+          </h4>
+          <p>严格遵守“中文等高气场饱满（高约160-180px）、英文置于中文右侧横排排布、主副标保留充足呼吸空间杜绝重叠粘连、正统汉字结构”的准则。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. 实机导航栏模拟展示 (用户最关心的网页 Navbar 实景) -->
+    <div class="section-title">实机网页导航栏仿真模拟 (Live Navigation Bar Simulation)</div>
+    <div class="navbar-preview-container">
+      
+      <!-- 白昼模式 Navbar -->
+      <div class="nav-mockup">
+        <div class="mockup-header light">
+          <span>模式 A：白昼明亮模式 (Light Mode Navbar · H: 72px)</span>
+          <span>实际网页嵌入效果 · 纯透明背景自适应</span>
+        </div>
+        <div class="mockup-bar light-bar">
+          <div class="mock-brand-logo">
+            <img src="./wanxiang-nav-transparent.svg" alt="万象归枢 Light Nav Logo" style="height: 44px; width: auto;">
+          </div>
+          <div class="mock-menu">
+            <span class="mock-item active">探索工具</span>
+            <span class="mock-item">工作流编排</span>
+            <span class="mock-item">API 枢纽</span>
+            <span class="mock-item">模型评测</span>
+            <span class="mock-item">社区广场</span>
+          </div>
+          <div class="mock-actions">
+            <button class="mock-btn-sub">登录控制台</button>
+            <button class="mock-btn-pri">免费启动</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 暗夜模式 Navbar -->
+      <div class="nav-mockup">
+        <div class="mockup-header dark">
+          <span>模式 B：暗曜深空模式 (Dark Mode Navbar · 毛玻璃效果 H: 72px)</span>
+          <span>科技深色系 · 徽标幽蓝电光与晶棱流光</span>
+        </div>
+        <div class="mockup-bar dark-bar">
+          <div class="mock-brand-logo">
+            <img src="./wanxiang-lockup-dark.svg" alt="万象归枢 Dark Nav Logo" style="height: 44px; width: auto;">
+          </div>
+          <div class="mock-menu">
+            <span class="mock-item active">探索工具</span>
+            <span class="mock-item">工作流编排</span>
+            <span class="mock-item">API 枢纽</span>
+            <span class="mock-item">模型评测</span>
+            <span class="mock-item">社区广场</span>
+          </div>
+          <div class="mock-actions">
+            <button class="mock-btn-sub">登录控制台</button>
+            <button class="mock-btn-pri">免费启动</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 2. 横版全量标标准展区 (Dark & Light) -->
+    <div class="section-title">标准横版组合标识规范 (Standard Horizontal Lockups)</div>
+    <div class="logo-showcase-grid">
+      
+      <!-- 浅色模式组合标 -->
+      <div class="card-display light-theme">
+        <div class="card-display-header">
+          <span class="card-title">白昼横版标准组合标 (Light Mode)</span>
+          <span class="card-tag">1200 × 360 px</span>
+        </div>
+        <div class="svg-viewport" style="background: #FFFFFF; border: 1px solid #E2E8F0;">
+          <img src="./wanxiang-lockup-light.svg" alt="万象归枢 浅色横版标准标">
+        </div>
+      </div>
+
+      <!-- 暗夜模式组合标 -->
+      <div class="card-display">
+        <div class="card-display-header">
+          <span class="card-title">深空暗曜组合标 (Dark Mode)</span>
+          <span class="card-tag">1200 × 360 px</span>
+        </div>
+        <div class="svg-viewport" style="background: #060A12; border: 1px solid rgba(255,255,255,0.06);">
+          <img src="./wanxiang-lockup-dark.svg" alt="万象归枢 暗夜横版标准标">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 3. 应用图标、独立矢量符号与单色黑规范 -->
+    <div class="section-title">核心应用图标、独立符号与工业级单色黑 (Icons & Monochromatic Mark)</div>
+    <div class="logo-showcase-grid">
+      
+      <!-- 独立应用图标 App Icon -->
+      <div class="card-display">
+        <div class="card-display-header">
+          <span class="card-title">应用图标 (App Icon / Avatar)</span>
+          <span class="card-tag">512 × 512 px · 圆角微曜</span>
+        </div>
+        <div class="svg-viewport transparent-grid">
+          <img src="./wanxiang-icon.svg" alt="万象归枢 App Icon" style="width: 160px; height: 160px;">
+        </div>
+      </div>
+
+      <!-- 工业级单色黑标 (通过 svg_audit 90 分) -->
+      <div class="card-display light-theme">
+        <div class="card-display-header">
+          <span class="card-title">工业单色黑标 (Monochrome Black)</span>
+          <span class="card-tag">Audited: 90/100 · 实体印刷级</span>
+        </div>
+        <div class="svg-viewport" style="background: #F1F5F9; border: 1px dashed #CBD5E1;">
+          <img src="./wanxiang-symbol-black.svg" alt="万象归枢 单色黑标" style="width: 140px; height: 140px;">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 4. 极端尺寸可读性走查 (16px ~ 96px) -->
+    <div class="section-title">微型尺寸保真度走查 (Optical Scalability Test)</div>
+    <div class="scalability-row">
+      <div class="size-test-box">
+        <img src="./wanxiang-icon.svg" style="width: 16px; height: 16px;" alt="16px">
+        <span class="size-label">16 × 16 (Favicon)</span>
+      </div>
+      <div class="size-test-box">
+        <img src="./wanxiang-icon.svg" style="width: 24px; height: 24px;" alt="24px">
+        <span class="size-label">24 × 24 (Menu)</span>
+      </div>
+      <div class="size-test-box">
+        <img src="./wanxiang-icon.svg" style="width: 32px; height: 32px;" alt="32px">
+        <span class="size-label">32 × 32 (Taskbar)</span>
+      </div>
+      <div class="size-test-box">
+        <img src="./wanxiang-icon.svg" style="width: 48px; height: 48px;" alt="48px">
+        <span class="size-label">48 × 48 (App)</span>
+      </div>
+      <div class="size-test-box">
+        <img src="./wanxiang-icon.svg" style="width: 64px; height: 64px;" alt="64px">
+        <span class="size-label">64 × 64 (Dock)</span>
+      </div>
+      <div class="size-test-box">
+        <img src="./wanxiang-icon.svg" style="width: 96px; height: 96px;" alt="96px">
+        <span class="size-label">96 × 96 (Touch)</span>
+      </div>
+    </div>
+
+    <!-- 5. 生产级资产导出清单 -->
+    <div class="concept-card">
+      <div class="section-title">生产级资产交付清单 (Delivery Manifest)</div>
+      <table class="assets-table">
+        <thead>
+          <tr>
+            <th>资产类型</th>
+            <th>文件路径</th>
+            <th>尺寸与规格</th>
+            <th>主要适用场景</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>导航透明标 (推荐)</td>
+            <td><a class="file-link" href="./wanxiang-nav-transparent.svg" target="_blank">wanxiang-nav-transparent.svg</a></td>
+            <td>1160 × 240 (矢量)</td>
+            <td>Web 导航栏主标、Header、无缝透明底背景嵌入</td>
+          </tr>
+          <tr>
+            <td>白昼标准组合标</td>
+            <td><a class="file-link" href="./wanxiang-lockup-light.svg" target="_blank">wanxiang-lockup-light.svg</a></td>
+            <td>1200 × 360 (矢量)</td>
+            <td>官方文档、白皮书、浅色背景演示 PPT、营销物料</td>
+          </tr>
+          <tr>
+            <td>暗曜标准组合标</td>
+            <td><a class="file-link" href="./wanxiang-lockup-dark.svg" target="_blank">wanxiang-lockup-dark.svg</a></td>
+            <td>1200 × 360 (矢量)</td>
+            <td>深色控制台、深色落地页、开发者后台、GitHub Readme</td>
+          </tr>
+          <tr>
+            <td>核心应用图标</td>
+            <td><a class="file-link" href="./wanxiang-icon.svg" target="_blank">wanxiang-icon.svg</a></td>
+            <td>512 × 512 (矢量)</td>
+            <td>产品主图标、APP启动标、全平台头像、社交分享图</td>
+          </tr>
+          <tr>
+            <td>纯矢量独立符号</td>
+            <td><a class="file-link" href="./wanxiang-symbol.svg" target="_blank">wanxiang-symbol.svg</a></td>
+            <td>256 × 256 (矢量)</td>
+            <td>无字纯图形徽标、微交互动画骨架、水印底纹</td>
+          </tr>
+          <tr>
+            <td>工业级单色黑标</td>
+            <td><a class="file-link" href="./wanxiang-symbol-black.svg" target="_blank">wanxiang-symbol-black.svg</a></td>
+            <td>256 × 256 (矢量)</td>
+            <td>单色物理印刷、钢印、激光雕刻、黑白传真</td>
+          </tr>
+          <tr>
+            <td>Web 全套图标包</td>
+            <td><a class="file-link" href="./web/site.webmanifest" target="_blank">web/ (包含 favicon.ico, png 系列)</a></td>
+            <td>全规格包含</td>
+            <td>PWA 应用、浏览器标签 Favicon、iOS 主屏幕图标</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      万象归枢 (OMNI-NEXUS) · 高阶智能体聚合与调度平台品牌标识体系 · Designed with Antigravity Logo Suite
+    </footer>
+  </div>
+
+</body>
+</html>

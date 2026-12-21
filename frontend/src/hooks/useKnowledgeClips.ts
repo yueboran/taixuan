@@ -37,30 +37,30 @@ export const INITIAL_KNOWLEDGE_FOLDERS: KnowledgeFolder[] = [
 // 初始高质感内嵌 SVG 架构图 (Data URI)
 const ARCHITECTURE_IMG_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="100%" height="100%">
-  <rect width="600" height="320" fill="#0f172a" rx="16"/>
+  <rect width="600" height="320" fill="#080F35" rx="16"/>
   <defs>
     <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#3b82f6"/>
-      <stop offset="100%" stop-color="#8b5cf6"/>
+      <stop offset="0%" stop-color="#0131CD"/>
+      <stop offset="100%" stop-color="#C9C5FF"/>
     </linearGradient>
     <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#06b6d4"/>
+      <stop offset="0%" stop-color="#B9FC01"/>
+      <stop offset="100%" stop-color="#0131CD"/>
     </linearGradient>
   </defs>
-  <text x="300" y="40" fill="#f8fafc" font-size="16" font-family="system-ui, sans-serif" font-weight="bold" text-anchor="middle">前端工程企业级四层架构拓扑</text>
+  <text x="300" y="40" fill="#E8EFFF" font-size="16" font-family="system-ui, sans-serif" font-weight="bold" text-anchor="middle">前端工程企业级四层架构拓扑</text>
   
   <!-- Layer 1 -->
   <rect x="50" y="70" width="500" height="45" rx="8" fill="url(#grad1)" opacity="0.9"/>
   <text x="300" y="98" fill="#ffffff" font-size="13" font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">1. UI 组件层 (Tailwind + Radix UI · 纯渲染)</text>
   
   <!-- Layer 2 -->
-  <rect x="50" y="125" width="500" height="45" rx="8" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
-  <text x="300" y="153" fill="#93c5fd" font-size="13" font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">2. 业务视图层 (页面容器 · 状态编排 · 交互路由)</text>
+  <rect x="50" y="125" width="500" height="45" rx="8" fill="#080F35" stroke="#0131CD" stroke-width="1.5"/>
+  <text x="300" y="153" fill="#C9C5FF" font-size="13" font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">2. 业务视图层 (页面容器 · 状态编排 · 交互路由)</text>
   
   <!-- Layer 3 -->
-  <rect x="50" y="180" width="500" height="45" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
-  <text x="300" y="208" fill="#6ee7b7" font-size="13" font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">3. 领域逻辑层 (Custom Hooks · 领域计算模型)</text>
+  <rect x="50" y="180" width="500" height="45" rx="8" fill="#080F35" stroke="#B9FC01" stroke-width="1.5"/>
+  <text x="300" y="208" fill="#B9FC01" font-size="13" font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">3. 领域逻辑层 (Custom Hooks · 领域计算模型)</text>
   
   <!-- Layer 4 -->
   <rect x="50" y="235" width="500" height="45" rx="8" fill="url(#grad2)" opacity="0.9"/>
@@ -71,24 +71,24 @@ const ARCHITECTURE_IMG_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
 // 初始高质感压测图 (Data URI)
 const BENCHMARK_IMG_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="100%" height="100%">
-  <rect width="600" height="320" fill="#18181b" rx="16"/>
-  <text x="300" y="40" fill="#fafafa" font-size="16" font-family="system-ui, sans-serif" font-weight="bold" text-anchor="middle">FastAPI 异步流式压测吞吐量对比 (RPS)</text>
+  <rect width="600" height="320" fill="#080F35" rx="16"/>
+  <text x="300" y="40" fill="#FFFFFF" font-size="16" font-family="system-ui, sans-serif" font-weight="bold" text-anchor="middle">FastAPI 异步流式压测吞吐量对比 (RPS)</text>
   
   <!-- Grid -->
-  <line x1="80" y1="240" x2="520" y2="240" stroke="#3f3f46" stroke-width="1"/>
-  <line x1="80" y1="180" x2="520" y2="180" stroke="#27272a" stroke-width="1" stroke-dasharray="4"/>
-  <line x1="80" y1="120" x2="520" y2="120" stroke="#27272a" stroke-width="1" stroke-dasharray="4"/>
-  <line x1="80" y1="60" x2="520" y2="60" stroke="#27272a" stroke-width="1" stroke-dasharray="4"/>
+  <line x1="80" y1="240" x2="520" y2="240" stroke="rgba(8, 15, 53, 0.72)" stroke-width="1"/>
+  <line x1="80" y1="180" x2="520" y2="180" stroke="#080F35" stroke-width="1" stroke-dasharray="4"/>
+  <line x1="80" y1="120" x2="520" y2="120" stroke="#080F35" stroke-width="1" stroke-dasharray="4"/>
+  <line x1="80" y1="60" x2="520" y2="60" stroke="#080F35" stroke-width="1" stroke-dasharray="4"/>
   
   <!-- Bar 1: 同步阻塞 -->
-  <rect x="140" y="160" width="70" height="80" rx="6" fill="#ef4444"/>
-  <text x="175" y="150" fill="#f87171" font-size="12" font-family="monospace" text-anchor="middle">1,240 RPS</text>
-  <text x="175" y="265" fill="#a1a1aa" font-size="12" font-family="system-ui" text-anchor="middle">传统同步阻塞</text>
+  <rect x="140" y="160" width="70" height="80" rx="6" fill="#080F35"/>
+  <text x="175" y="150" fill="#080F35" font-size="12" font-family="monospace" text-anchor="middle">1,240 RPS</text>
+  <text x="175" y="265" fill="rgba(8, 15, 53, 0.45)" font-size="12" font-family="system-ui" text-anchor="middle">传统同步阻塞</text>
   
   <!-- Bar 2: AsyncGenerator 优化 -->
-  <rect x="360" y="80" width="70" height="160" rx="6" fill="#10b981"/>
-  <text x="395" y="70" fill="#34d399" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">4,960 RPS (+300%)</text>
-  <text x="395" y="265" fill="#34d399" font-size="12" font-family="system-ui" font-weight="bold" text-anchor="middle">异步流式网关</text>
+  <rect x="360" y="80" width="70" height="160" rx="6" fill="#B9FC01"/>
+  <text x="395" y="70" fill="#B9FC01" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">4,960 RPS (+300%)</text>
+  <text x="395" y="265" fill="#B9FC01" font-size="12" font-family="system-ui" font-weight="bold" text-anchor="middle">异步流式网关</text>
 </svg>
 `)}`;
 
@@ -99,13 +99,13 @@ const DEMO_HTML_CONTENT = `<!DOCTYPE html>
   <meta charset="UTF-8">
   <title>现代前端分层交互式架构演示</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; margin: 0; }
-    .card { background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
-    h2 { margin-top: 0; color: #38bdf8; font-size: 18px; }
-    p { font-size: 13px; color: #94a3b8; line-height: 1.6; }
-    .btn { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    .btn:hover { background: #1d4ed8; }
-    .status { margin-top: 12px; padding: 8px 12px; background: #090d16; border-radius: 6px; font-family: monospace; font-size: 12px; color: #34d399; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #080F35; color: #E8EFFF; padding: 24px; margin: 0; }
+    .card { background: #080F35; border-radius: 12px; padding: 20px; border: 1px solid rgba(8, 15, 53, 0.86); margin-bottom: 16px; box-shadow: 0 4px 12px rgba(8, 15, 53,0.2); }
+    h2 { margin-top: 0; color: #C9C5FF; font-size: 18px; }
+    p { font-size: 13px; color: rgba(8, 15, 53, 0.45); line-height: 1.6; }
+    .btn { background: #0131CD; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn:hover { background: #0131CD; }
+    .status { margin-top: 12px; padding: 8px 12px; background: #080F35; border-radius: 6px; font-family: monospace; font-size: 12px; color: #B9FC01; }
   </style>
 </head>
 <body>
@@ -119,10 +119,10 @@ const DEMO_HTML_CONTENT = `<!DOCTYPE html>
     function runSimulation() {
       const el = document.getElementById('output');
       el.innerText = '正在执行: UI -> View -> CustomHook -> StateStore -> IndexedDB [200 OK]';
-      el.style.color = '#38bdf8';
+      el.style.color = '#C9C5FF';
       setTimeout(() => {
         el.innerText = '状态已成功同步并完成本地持久化！响应耗时: 12ms';
-        el.style.color = '#34d399';
+        el.style.color = '#B9FC01';
       }, 300);
     }
   </script>
@@ -214,7 +214,6 @@ export function useKnowledgeClips() {
               const initAtt = init?.attachments?.find((a) => a.id === att.id || a.name === att.name);
               const isImg =
                 att.type === 'image' ||
-                att.type === 'image/png' ||
                 (typeof att.type === 'string' && att.type.startsWith('image/')) ||
                 Boolean(att.name && /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(att.name));
 

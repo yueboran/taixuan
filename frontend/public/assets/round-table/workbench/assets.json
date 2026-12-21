@@ -1,0 +1,383 @@
+{
+  "canvas": {
+    "width": 1140,
+    "height": 900,
+    "png_scale": 2,
+    "origin_svg_viewBox": [
+      330,
+      20,
+      1140,
+      900
+    ]
+  },
+  "note": "透明 PNG 已按内容紧裁，x/y 为放置到 1140×900 主画布时的 CSS 像素坐标；所有素材取自同一 SVG，不依靠重新生成；保留原 SVG 元素的重叠关系。",
+  "assets": [
+    {
+      "id": "01_shell",
+      "name": "异形底板",
+      "desc": "异形主底板、渐变、柔光，外部透明",
+      "items": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "file_png": "png/01_shell.png",
+      "file_svg": "svg/01_shell.svg",
+      "canvas_png": "full_canvas_layers/01_shell.png",
+      "x": 21.0,
+      "y": 0.0,
+      "width": 1094.0,
+      "height": 900.0,
+      "pixel_size": [
+        2188,
+        1800
+      ],
+      "pixel_bounds": [
+        42,
+        0,
+        2230,
+        1800
+      ]
+    },
+    {
+      "id": "02_rim",
+      "name": "金蓝双层外框",
+      "desc": "金色描边、内侧高光线、装饰性高光",
+      "items": [
+        7,
+        8,
+        10,
+        60,
+        61
+      ],
+      "file_png": "png/02_rim.png",
+      "file_svg": "svg/02_rim.svg",
+      "canvas_png": "full_canvas_layers/02_rim.png",
+      "x": 27.0,
+      "y": 13.0,
+      "width": 1082.0,
+      "height": 883.5,
+      "pixel_size": [
+        2164,
+        1767
+      ],
+      "pixel_bounds": [
+        54,
+        26,
+        2218,
+        1793
+      ]
+    },
+    {
+      "id": "03_gem_top",
+      "name": "顶部钻石",
+      "desc": "顶边悬浮菱形装饰",
+      "items": [
+        11
+      ],
+      "file_png": "png/03_gem_top.png",
+      "file_svg": "svg/03_gem_top.svg",
+      "canvas_png": "full_canvas_layers/03_gem_top.png",
+      "x": 523.5,
+      "y": 8.0,
+      "width": 73.0,
+      "height": 81.0,
+      "pixel_size": [
+        146,
+        162
+      ],
+      "pixel_bounds": [
+        1047,
+        16,
+        1193,
+        178
+      ]
+    },
+    {
+      "id": "04_gem_bottom",
+      "name": "底部钻石",
+      "desc": "底边菱形装饰",
+      "items": [
+        12
+      ],
+      "file_png": "png/04_gem_bottom.png",
+      "file_svg": "svg/04_gem_bottom.svg",
+      "canvas_png": "full_canvas_layers/04_gem_bottom.png",
+      "x": 525.5,
+      "y": 830.5,
+      "width": 69.0,
+      "height": 69.5,
+      "pixel_size": [
+        138,
+        139
+      ],
+      "pixel_bounds": [
+        1051,
+        1661,
+        1189,
+        1800
+      ]
+    },
+    {
+      "id": "05_gem_left",
+      "name": "左侧钻石",
+      "desc": "左侧可独立发光节点",
+      "items": [
+        13
+      ],
+      "file_png": "png/05_gem_left.png",
+      "file_svg": "svg/05_gem_left.svg",
+      "canvas_png": "full_canvas_layers/05_gem_left.png",
+      "x": 14.5,
+      "y": 429.0,
+      "width": 57.0,
+      "height": 62.5,
+      "pixel_size": [
+        114,
+        125
+      ],
+      "pixel_bounds": [
+        29,
+        858,
+        143,
+        983
+      ]
+    },
+    {
+      "id": "06_gem_right",
+      "name": "右侧钻石",
+      "desc": "右侧可独立发光节点",
+      "items": [
+        14
+      ],
+      "file_png": "png/06_gem_right.png",
+      "file_svg": "svg/06_gem_right.svg",
+      "canvas_png": "full_canvas_layers/06_gem_right.png",
+      "x": 1066.5,
+      "y": 429.0,
+      "width": 57.0,
+      "height": 62.5,
+      "pixel_size": [
+        114,
+        125
+      ],
+      "pixel_bounds": [
+        2133,
+        858,
+        2247,
+        983
+      ]
+    },
+    {
+      "id": "07_brand_icon",
+      "name": "顶栏小徽记",
+      "desc": "顶部多智能体徽记，文字可用 HTML 叠加",
+      "items": [
+        15
+      ],
+      "file_png": "png/07_brand_icon.png",
+      "file_svg": "svg/07_brand_icon.svg",
+      "canvas_png": "full_canvas_layers/07_brand_icon.png",
+      "x": 415.0,
+      "y": 90.0,
+      "width": 40.0,
+      "height": 35.0,
+      "pixel_size": [
+        80,
+        70
+      ],
+      "pixel_bounds": [
+        830,
+        180,
+        910,
+        250
+      ]
+    },
+    {
+      "id": "08_agent_strip",
+      "name": "当前代理信息栏",
+      "desc": "头像占位、状态点、能力标签及两个胶囊按钮",
+      "items": [
+        16
+      ],
+      "file_png": "png/08_agent_strip.png",
+      "file_svg": "svg/08_agent_strip.svg",
+      "canvas_png": "full_canvas_layers/08_agent_strip.png",
+      "x": 238.0,
+      "y": 152.0,
+      "width": 685.0,
+      "height": 89.0,
+      "pixel_size": [
+        1370,
+        178
+      ],
+      "pixel_bounds": [
+        476,
+        304,
+        1846,
+        482
+      ]
+    },
+    {
+      "id": "09_tab_nav",
+      "name": "五栏导航条",
+      "desc": "五个标签及图标，选中标签带紫色背景",
+      "items": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "file_png": "png/09_tab_nav.png",
+      "file_svg": "svg/09_tab_nav.svg",
+      "canvas_png": "full_canvas_layers/09_tab_nav.png",
+      "x": 183.5,
+      "y": 249.5,
+      "width": 811.0,
+      "height": 55.0,
+      "pixel_size": [
+        1622,
+        110
+      ],
+      "pixel_bounds": [
+        367,
+        499,
+        1989,
+        609
+      ]
+    },
+    {
+      "id": "10_reply_panel",
+      "name": "Markdown 回传面板",
+      "desc": "左侧流式输出区域，含标题标识、状态、滚动条",
+      "items": [
+        "left_rect",
+        "left_divider",
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        32,
+        33,
+        35
+      ],
+      "file_png": "png/10_reply_panel.png",
+      "file_svg": "svg/10_reply_panel.svg",
+      "canvas_png": "full_canvas_layers/10_reply_panel.png",
+      "x": 131.0,
+      "y": 305.0,
+      "width": 573.0,
+      "height": 353.0,
+      "pixel_size": [
+        1146,
+        706
+      ],
+      "pixel_bounds": [
+        262,
+        610,
+        1408,
+        1316
+      ]
+    },
+    {
+      "id": "11_progress_panel",
+      "name": "执行步骤面板",
+      "desc": "右侧步骤进度区、状态和进度条",
+      "items": [
+        "right_rect",
+        "right_divider",
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "file_png": "png/11_progress_panel.png",
+      "file_svg": "svg/11_progress_panel.svg",
+      "canvas_png": "full_canvas_layers/11_progress_panel.png",
+      "x": 706.0,
+      "y": 305.0,
+      "width": 355.0,
+      "height": 353.0,
+      "pixel_size": [
+        710,
+        706
+      ],
+      "pixel_bounds": [
+        1412,
+        610,
+        2122,
+        1316
+      ]
+    },
+    {
+      "id": "12_shortcuts",
+      "name": "快捷工具栏",
+      "desc": "七个空白胶囊快捷工具及图标",
+      "items": [
+        53,
+        54
+      ],
+      "file_png": "png/12_shortcuts.png",
+      "file_svg": "svg/12_shortcuts.svg",
+      "canvas_png": "full_canvas_layers/12_shortcuts.png",
+      "x": 175.5,
+      "y": 660.5,
+      "width": 825.0,
+      "height": 64.0,
+      "pixel_size": [
+        1650,
+        128
+      ],
+      "pixel_bounds": [
+        351,
+        1321,
+        2001,
+        1449
+      ]
+    },
+    {
+      "id": "13_input_bar",
+      "name": "任务输入栏",
+      "desc": "底部输入框、附件图标和发送按钮",
+      "items": [
+        55,
+        57,
+        58
+      ],
+      "file_png": "png/13_input_bar.png",
+      "file_svg": "svg/13_input_bar.svg",
+      "canvas_png": "full_canvas_layers/13_input_bar.png",
+      "x": 193.0,
+      "y": 723.0,
+      "width": 795.0,
+      "height": 91.0,
+      "pixel_size": [
+        1590,
+        182
+      ],
+      "pixel_bounds": [
+        386,
+        1446,
+        1976,
+        1628
+      ]
+    }
+  ]
+}

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>太玄 · 百猎罗捕 AI 智策工作台原型</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              500: '#10b981',
+              600: '#059669',
+            },
+            cyber: {
+              cyan: '#06b6d4',
+              neon: '#14b8a6',
+              purple: '#8b5cf6',
+              dark: '#0b0f19',
+              card: 'rgba(15, 23, 42, 0.75)',
+              border: 'rgba(255, 255, 255, 0.08)'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 极光背景与毛玻璃高光 */
+    body {
+      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 45%, #020617 100%);
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    .glass-glow-cyan {
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.25);
+    }
+    .radar-polygon {
+      filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.65));
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 md:p-6 flex flex-col justify-between select-none">
+
+  <!-- 顶部导航栏与指挥 HUD -->
+  <header class="glass-card rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-4">
+    <!-- 品牌区 -->
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg font-bold tracking-tight text-white">百猎罗捕</h1>
+          <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-cyan-950/80 text-cyan-400 border border-cyan-800/60">AI Intelligence Hub v2.5</span>
+        </div>
+        <p class="text-xs text-slate-400">多源社交与商业情报感知 · 知识图谱深度归集工作台</p>
+      </div>
+    </div>
+
+    <!-- 平台选择药丸胶囊 -->
+    <div class="flex items-center bg-slate-900/80 p-1.5 rounded-xl border border-white/5 text-xs font-medium">
+      <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-red-600 to-rose-600 text-white shadow-sm font-semibold">
+        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+        小红书
+      </button>
+      <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-colors">GitHub</button>
+      <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-colors">1688</button>
+      <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-colors">闲鱼</button>
+      <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-colors">X (Twitter)</button>
+      <button class="px-2 py-1.5 text-slate-500 hover:text-slate-300 transition-colors">+ 拓展</button>
+    </div>
+
+    <!-- 4联高光指标卡 -->
+    <div class="flex items-center gap-3">
+      <div class="px-3.5 py-2 rounded-xl bg-slate-900/60 border border-white/5 flex flex-col items-start min-w-[75px]">
+        <span class="text-[11px] text-amber-400/90 font-medium">待审批</span>
+        <span class="text-base font-bold text-amber-300">12</span>
+      </div>
+      <div class="px-3.5 py-2 rounded-xl bg-slate-900/60 border border-white/5 flex flex-col items-start min-w-[75px]">
+        <span class="text-[11px] text-cyan-400/90 font-medium">执行队列</span>
+        <span class="text-base font-bold text-cyan-300">8</span>
+      </div>
+      <div class="px-3.5 py-2 rounded-xl bg-slate-900/60 border border-white/5 flex flex-col items-start min-w-[75px]">
+        <span class="text-[11px] text-emerald-400/90 font-medium">已完成</span>
+        <span class="text-base font-bold text-emerald-300">142</span>
+      </div>
+      <div class="px-3.5 py-2 rounded-xl bg-slate-900/60 border border-white/5 flex flex-col items-start min-w-[75px]">
+        <span class="text-[11px] text-slate-400 font-medium">已访问</span>
+        <span class="text-base font-bold text-slate-200">97</span>
+      </div>
+      <button class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-xs font-semibold text-white shadow-md shadow-indigo-600/20 transition-all flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
+        启动采集
+      </button>
+    </div>
+  </header>
+
+  <!-- 主体工作区：黄金三栏排布 -->
+  <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+    
+    <!-- 左栏：候选情报流 (占 3 列，约 25%~28%) -->
+    <section class="lg:col-span-3 glass-card rounded-2xl flex flex-col overflow-hidden">
+      <div class="p-3.5 border-b border-white/5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <h2 class="text-sm font-semibold text-white">候选内容</h2>
+          <span class="text-xs text-slate-400 font-mono">(12 篇)</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button class="text-xs text-cyan-400 hover:text-cyan-300 px-2 py-0.5 rounded bg-cyan-950/40 border border-cyan-800/40">刷新批次</button>
+        </div>
+      </div>
+
+      <!-- 搜索过滤栏 -->
+      <div class="p-3 border-b border-white/5 flex gap-2">
+        <div class="relative flex-1">
+          <input type="text" placeholder="在候选内容中过滤..." class="w-full bg-slate-900/80 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50">
+        </div>
+        <select class="bg-slate-900/80 border border-white/10 rounded-lg px-2 text-xs text-slate-300 focus:outline-none">
+          <option>待审批</option>
+          <option>已入列</option>
+        </select>
+      </div>
+
+      <!-- 候选卡片列表 -->
+      <div class="flex-1 overflow-y-auto p-2.5 space-y-2">
+        
+        <!-- 卡片 1 (高亮选中项) -->
+        <div class="p-3 rounded-xl bg-gradient-to-r from-cyan-950/40 to-slate-900/80 border border-cyan-500/50 shadow-sm cursor-pointer relative group">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-semibold text-white line-clamp-2 leading-snug">
+              2026 A股与AI智能体深度结合生态：从商业落地到私域闭环全解析
+            </span>
+            <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+              96.2分
+            </span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+            <span class="flex items-center gap-1">
+              <span class="text-rose-400 font-medium">小红书</span> · 14:28
+            </span>
+            <span class="text-emerald-400">高价值推荐</span>
+          </div>
+        </div>
+
+        <!-- 卡片 2 -->
+        <div class="p-3 rounded-xl bg-slate-900/40 border border-white/5 hover:border-white/20 transition-all cursor-pointer">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-medium text-slate-200 line-clamp-2 leading-snug">
+              硅谷顶级团队开源自动化浏览器代理工具集与商业选品框架
+            </span>
+            <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">
+              88.4分
+            </span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+            <span>小红书 · 13:50</span>
+            <span class="text-slate-500">常规匹配</span>
+          </div>
+        </div>
+
+        <!-- 卡片 3 -->
+        <div class="p-3 rounded-xl bg-slate-900/40 border border-white/5 hover:border-white/20 transition-all cursor-pointer">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-medium text-slate-200 line-clamp-2 leading-snug">
+              1688与跨境选品自动化工作流：如何通过多Agent实现利润倍增
+            </span>
+            <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">
+              82.0分
+            </span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+            <span>小红书 · 12:15</span>
+            <span class="text-slate-500">初筛待决</span>
+          </div>
+        </div>
+
+        <!-- 卡片 4 -->
+        <div class="p-3 rounded-xl bg-slate-900/40 border border-white/5 hover:border-white/20 transition-all cursor-pointer">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-medium text-slate-200 line-clamp-2 leading-snug">
+              大模型多模态知识图谱在金融研报拆解中的工程化实战总结
+            </span>
+            <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">
+              91.7分
+            </span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+            <span>小红书 · 11:40</span>
+            <span class="text-emerald-400">图谱高匹配</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 中间栏：情报原文与深挖萃取 (占 5 列，约 40%~42%) -->
+    <section class="lg:col-span-5 glass-card rounded-2xl flex flex-col overflow-hidden">
+      <div class="p-3.5 border-b border-white/5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+          <h2 class="text-sm font-semibold text-white">情报原文与萃取</h2>
+          <span class="text-[11px] text-slate-400 font-mono">ID: xhs_note_89412</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="#" class="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1">
+            打开小红书原帖
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- 标题与作者元信息 -->
+        <div>
+          <h3 class="text-base font-bold text-white leading-snug">
+            2026 A股与AI智能体深度结合生态：从商业落地到私域闭环全解析
+          </h3>
+          <div class="mt-2.5 flex items-center gap-3 text-xs text-slate-400">
+            <span class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center text-[10px] font-bold text-cyan-300">智</span>
+              智策投研客
+            </span>
+            <span>·</span>
+            <span>发布于 2026-10-26 14:28</span>
+            <span>·</span>
+            <span class="text-cyan-400">赞 1,482 · 藏 926 · 评 230</span>
+          </div>
+        </div>
+
+        <!-- 自动萃取标签与实体 -->
+        <div class="p-3 rounded-xl bg-slate-900/60 border border-white/5 space-y-2">
+          <div class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+            AI 自动实体对齐 (Entity Linking)
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2 py-0.5 rounded text-[11px] bg-cyan-950/60 text-cyan-300 border border-cyan-800/50">#A股量化</span>
+            <span class="px-2 py-0.5 rounded text-[11px] bg-indigo-950/60 text-indigo-300 border border-indigo-800/50">#大模型智能体</span>
+            <span class="px-2 py-0.5 rounded text-[11px] bg-purple-950/60 text-purple-300 border border-purple-800/50">#投研工作流</span>
+            <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-950/60 text-emerald-300 border border-emerald-800/50">#知识图谱沉淀</span>
+          </div>
+        </div>
+
+        <!-- 正文预览段落 -->
+        <div class="text-xs leading-relaxed text-slate-300 space-y-3 bg-slate-900/30 p-3.5 rounded-xl border border-white/5">
+          <p>
+            在最新的市场行情与企业级落地演进中，大模型已经不再局限于通用对话，而是全面向高频信号感知、研报图谱化抽取与自动化指令执行拓展。
+          </p>
+          <p>
+            本次实测核心亮点在于将多模态 OCR、长文本财报提炼与多平台传播情绪结合，形成精准的决策链路。文中详细拆解了从自建微调模型到自动化执行队列的3大避坑指南……
+          </p>
+          <div class="p-2.5 rounded-lg bg-black/40 border border-white/5 text-[11px] text-slate-400 font-mono">
+            ▶ 商业线索捕获：已识别 4 处高潜力 SaaS 商业化场景、2 套开源自动化脚本链。
+          </div>
+        </div>
+
+        <!-- 萃取执行范围勾选 -->
+        <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-white/5">
+          <span class="text-[11px]">萃取范围：</span>
+          <div class="flex items-center gap-4">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" checked class="rounded bg-slate-800 border-slate-700 text-cyan-500 focus:ring-0">
+              <span>正文与图文内容</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" checked class="rounded bg-slate-800 border-slate-700 text-cyan-500 focus:ring-0">
+              <span>高价值评论萃取</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右栏：图2完美融入的【AI 深度审核决策中枢】 (占 4 列，约 32%~35%) -->
+    <section class="lg:col-span-4 glass-card rounded-2xl flex flex-col justify-between p-4 relative overflow-hidden glass-glow-cyan">
+      
+      <!-- 极光背景微光晕 -->
+      <div class="absolute -top-16 -right-16 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- 模块标题与实时状态指示 -->
+      <div>
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></div>
+            <h2 class="text-sm font-bold text-white tracking-wide">AI 深度审核决策中枢</h2>
+          </div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-800/60">
+            Gemini 3.8 Ultra
+          </span>
+        </div>
+
+        <!-- 科技感三维发光雷达图 (纯 SVG 矢量呈现，完全复刻并超越图2质感) -->
+        <div class="relative py-4 flex flex-col items-center justify-center">
+          <svg class="w-64 h-56" viewBox="0 0 300 260">
+            <defs>
+              <!-- 渐变填充 -->
+              <linearGradient id="radarFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.65"/>
+                <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.55"/>
+              </linearGradient>
+              <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="6" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- 中心同心雷达环 (4层) -->
+            <circle cx="150" cy="135" r="95" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <circle cx="150" cy="135" r="70" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+            <circle cx="150" cy="135" r="45" fill="none" stroke="rgba(6,182,212,0.18)" stroke-width="1" stroke-dasharray="3,3" />
+            <circle cx="150" cy="135" r="20" fill="none" stroke="rgba(6,182,212,0.3)" stroke-width="1" />
+
+            <!-- 三个维度的放射轴线 (120度对称分布) -->
+            <!-- 顶点 1 (初选 / 相关度): (150, 40) -->
+            <line x1="150" y1="135" x2="150" y2="40" stroke="rgba(6,182,212,0.35)" stroke-width="1.2" stroke-dasharray="2,2"/>
+            <!-- 顶点 2 (聚焦度 / 聚类度): (68, 182) -->
+            <line x1="150" y1="135" x2="68" y2="182" stroke="rgba(6,182,212,0.35)" stroke-width="1.2" stroke-dasharray="2,2"/>
+            <!-- 顶点 3 (传真度 / 信息量): (232, 182) -->
+            <line x1="150" y1="135" x2="232" y2="182" stroke="rgba(6,182,212,0.35)" stroke-width="1.2" stroke-dasharray="2,2"/>
+
+            <!-- 雷达数据多边形 (图2同款三角发光区) -->
+            <!-- 实际数值：相关度 94% -> (150, 48), 聚类度 86% -> (79, 175), 信息量 96% -> (228, 180) -->
+            <polygon 
+              points="150,48 79,175 228,180" 
+              fill="url(#radarFill)" 
+              stroke="#22d3ee" 
+              stroke-width="2.5" 
+              filter="url(#cyanGlow)"
+              class="radar-polygon"
+            />
+
+            <!-- 顶点数据发光高光圆点 -->
+            <circle cx="150" cy="48" r="4.5" fill="#ffffff" stroke="#06b6d4" stroke-width="2" />
+            <circle cx="79" cy="175" r="4" fill="#ffffff" stroke="#3b82f6" stroke-width="2" />
+            <circle cx="228" cy="180" r="4.5" fill="#ffffff" stroke="#10b981" stroke-width="2" />
+
+            <!-- 文本标注 -->
+            <!-- 顶部：初选/相关度 -->
+            <text x="150" y="24" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="600" letter-spacing="0.5">
+              初选 / 相关度 94%
+            </text>
+            <!-- 左下：聚焦度/聚类度 -->
+            <text x="50" y="208" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="600">
+              聚类度 86%
+            </text>
+            <!-- 右下：传真度/信息量 -->
+            <text x="250" y="208" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="600">
+              传真度 96%
+            </text>
+          </svg>
+        </div>
+
+        <!-- 图2同款【AI 评价简构】卡片 -->
+        <div class="mt-1 p-3.5 rounded-xl bg-slate-900/80 border border-white/10 space-y-1.5 shadow-inner">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-cyan-300 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              AI 评价简构
+            </span>
+            <span class="text-[10px] text-emerald-400 font-medium">研判置信度 98.6%</span>
+          </div>
+          <p class="text-xs leading-relaxed text-slate-300/90 text-justify">
+            在多源商业生态感知中敏捷捕获投研工作流，精准提炼高维图谱和私域转化证据。内容结构高度凝练，可直接作为核心事实输入，建议核准并沉淀至领域知识图谱。
+          </p>
+        </div>
+      </div>
+
+      <!-- 底部两大核心高光决策按钮 (图2同款翡翠绿与科技青蓝) -->
+      <div class="mt-4 pt-3 border-t border-white/10 grid grid-cols-2 gap-3">
+        <!-- 按钮 1：核准进入执行队列 -->
+        <button onclick="alert('已成功核准该笔记，进入高优先级执行队列！')" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-bold tracking-wide shadow-lg shadow-emerald-500/25 transition-all transform active:scale-95 flex items-center justify-center gap-1.5 border border-emerald-400/30">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          核准进入执行队列
+        </button>
+
+        <!-- 按钮 2：沉淀至知识图谱 -->
+        <button onclick="alert('已将该笔记结构化知识节点与实体关系沉淀至图谱！')" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold tracking-wide shadow-lg shadow-cyan-500/25 transition-all transform active:scale-95 flex items-center justify-center gap-1.5 border border-cyan-400/30">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+          沉淀至知识图谱
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 底部快捷控制与状态条 -->
+  <footer class="mt-4 pt-2 border-t border-white/5 flex items-center justify-between text-xs text-slate-500 px-2">
+    <div>百猎罗捕 · 多智能体协同矩阵已联通：小红书 · GitHub · 1688 · 闲鱼 · X (Twitter)</div>
+    <div class="flex items-center gap-4">
+      <span>响应延迟：32ms</span>
+      <span>安全网关：正常</span>
+      <span>Gemini 决策引擎：已连接</span>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ * 太玄大殿 · 高级精品能力卡片与质感按钮样式体系 (capability-card.css)
+ * 严格按照 4:3 紧凑版 / 6:5 扩展版与图 2 质感双按钮规范设计
+ */
+
+/* =========================================================================
+   1. 图 2 高级质感按钮规范
+   ========================================================================= */
+
+/* 通用按钮 */
+.tx-btn {
+  height: 40px;
+  flex: 1;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s ease;
+  user-select: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 左侧：纯白与冰川浅蓝质感按钮 */
+.tx-btn--secondary {
+  color: #080F35;
+  border: 1px solid #C9C5FF;
+  background: linear-gradient(
+    160deg,
+    #ffffff 0%,
+    #E8EFFF 45%,
+    #e8efff 100%
+  );
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 4px 8px rgba(8, 15, 53, 0.06);
+}
+
+.tx-btn--secondary:hover {
+  background: linear-gradient(
+    160deg,
+    #ffffff 0%,
+    #e8efff 45%,
+    #E8EFFF 100%
+  );
+  border-color: #0131CD;
+  color: #0131CD;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 6px 12px rgba(1, 49, 205, 0.12);
+}
+
+/* 右侧：午夜蓝至亮宝蓝高级质感按钮 */
+.tx-btn--primary {
+  color: #ffffff;
+  border: 1px solid rgba(201, 197, 255, 0.75);
+  background:
+    radial-gradient(
+      ellipse at 100% 105%,
+      rgba(1, 49, 205, 0.95),
+      transparent 52%
+    ),
+    linear-gradient(
+      122deg,
+      #080F35 0%,
+      #0131CD 55%,
+      #0131CD 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(232, 239, 255, 0.55),
+    inset 0 -2px 0 rgba(8, 15, 53, 0.65),
+    0 6px 14px rgba(8, 15, 53, 0.24);
+}
+
+/* 右下角细微等高线波纹 */
+.tx-btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    ellipse at 113% 117%,
+    transparent 0px,
+    transparent 6px,
+    rgba(201, 197, 255, 0.26) 7px,
+    transparent 8px,
+    transparent 13px
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 50%,
+    black 100%
+  );
+  opacity: 0.56;
+  pointer-events: none;
+}
+
+.tx-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.tx-btn:active {
+  filter: brightness(0.96);
+  transform: translateY(0);
+}
+
+/* =========================================================================
+   2. 卡片比例与微交互规范
+   ========================================================================= */
+
+/* 4:3 紧凑卡片 (默认: 420 × 315px 比例) */
+.tx-capability-card[data-ratio='4:3'] {
+  min-height: 315px;
+}
+
+/* 6:5 内容扩展卡片 (420 × 350px 比例) */
+.tx-capability-card[data-ratio='6:5'] {
+  min-height: 350px;
+}
+
+/* 卡片悬停提升 */
+.tx-capability-card {
+  transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 6px 22px rgba(8, 15, 53, 0.055);
+}
+
+.tx-capability-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 36px rgba(8, 15, 53, 0.11);
+  border-color: #C9C5FF;
+}

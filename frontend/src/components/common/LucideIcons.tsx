@@ -92,7 +92,6 @@ export const APP_ICONS = {
   // 常用工具
   personalityTest: Brain,
   aiNavigation: Compass,
-  careerNavigation: Briefcase,
   tools: Wrench,
 
   // 任务与意图分类图标

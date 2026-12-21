@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <title>太玄 (TAIXUAN) - 极光玄天 (Aurora Singularity)</title>
+  <defs>
+    <!-- 深邃极光玄渊背景 -->
+    <radialGradient id="aurora-bg" cx="50%" cy="50%" r="75%" fx="30%" fy="30%">
+      <stop offset="0%" stop-color="#0B132B" />
+      <stop offset="45%" stop-color="#050B18" />
+      <stop offset="100%" stop-color="#02040A" />
+    </radialGradient>
+
+    <!-- 极光翡翠薄荷流体渐变 (表层翼流) -->
+    <linearGradient id="au-blade-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="35%" stop-color="#00F5D4" />
+      <stop offset="70%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#1E40AF" />
+    </linearGradient>
+
+    <!-- 智渊量子深蓝渐变 (下层翼流) -->
+    <linearGradient id="au-blade-azure" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="40%" stop-color="#2563EB" />
+      <stop offset="80%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+
+    <!-- 极光能量边缘高光 -->
+    <linearGradient id="au-rim-glow" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.3" />
+    </linearGradient>
+
+    <!-- 空间遮蔽阴影，制造悬浮层次 -->
+    <filter id="au-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.85" />
+    </filter>
+
+    <!-- 极光晶核聚光 -->
+    <filter id="au-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="12" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#aurora-bg)" />
+  <rect width="508" height="508" x="2" y="2" rx="110" fill="none" stroke="rgba(56, 189, 248, 0.12)" stroke-width="1.5" />
+
+  <!-- 背景：极光波动轨道与经纬网 -->
+  <g opacity="0.14">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#34D399" stroke-width="1.2" stroke-dasharray="3 12" />
+    <circle cx="256" cy="256" r="148" fill="none" stroke="#38BDF8" stroke-width="1" stroke-dasharray="2 8" />
+    <circle cx="256" cy="256" r="96" fill="none" stroke="#FFFFFF" stroke-width="0.8" />
+    <line x1="256" y1="46" x2="256" y2="60" stroke="#00F5D4" stroke-width="2" />
+    <line x1="256" y1="452" x2="256" y2="466" stroke="#00F5D4" stroke-width="2" />
+    <line x1="46" y1="256" x2="60" y2="256" stroke="#00F5D4" stroke-width="2" />
+    <line x1="452" y1="256" x2="466" y2="256" stroke="#00F5D4" stroke-width="2" />
+  </g>
+
+  <!-- 拓扑穿插主能流 -->
+  <g transform="translate(256, 256)">
+
+    <!-- 底层：深蓝逆旋回廊 -->
+    <g filter="url(#au-shadow)">
+      <path d="M 0,168 C -75,168 -135,120 -148,50 C -154,18 -130,-12 -95,-12 C -65,-12 -42,8 -32,32 C -22,58 2,74 34,74 C 74,74 112,42 120,-4 C 124,38 92,108 36,146 C 22,156 10,168 0,168 Z"
+            fill="url(#au-blade-azure)" />
+      <path d="M 0,-168 C 75,-168 135,-120 148,-50 C 154,-18 130,12 95,12 C 65,12 42,-8 32,-32 C 22,-58 -2,-74 -34,-74 C -74,-74 -112,-42 -120,4 C -124,-38 -92,-108 -36,-146 C -22,-156 -10,-168 0,-168 Z"
+            fill="url(#au-blade-azure)" />
+    </g>
+
+    <!-- 表层：极光翡翠浮空翼流 -->
+    <g filter="url(#au-shadow)">
+      <path d="M 168,0 C 168,75 120,135 50,148 C 18,154 -12,130 -12,95 C -12,65 8,42 32,32 C 58,22 74,-2 74,-34 C 74,-74 42,-112 -4,-120 C 38,-124 108,-92 146,-36 C 156,-22 168,-10 168,0 Z"
+            fill="url(#au-blade-emerald)" />
+      <path d="M -168,0 C -168,-75 -120,-135 -50,-148 C -18,-154 12,-130 12,-95 C 12,-65 -8,-42 -32,-32 C -58,-22 -74,2 -74,34 C -74,74 -42,112 4,120 C -38,124 -108,92 -146,36 C -156,22 -168,10 -168,0 Z"
+            fill="url(#au-blade-emerald)" />
+    </g>
+
+    <!-- 极光边缘弧线描边 -->
+    <path d="M 0,-168 C 75,-168 135,-120 148,-50 C 152,-32 142,-15 126,-15" 
+          fill="none" stroke="url(#au-rim-glow)" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M 0,168 C -75,168 -135,120 -148,50 C -152,32 -142,15 -126,15" 
+          fill="none" stroke="url(#au-rim-glow)" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M 168,0 C 168,75 120,135 50,148 C 32,152 15,142 15,126" 
+          fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+    <path d="M -168,0 C -168,-75 -120,-135 -50,-148 C -32,-152 -15,-142 -15,-126" 
+          fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+
+    <!-- 核心光核腔室 -->
+    <circle cx="0" cy="0" r="32" fill="#02040A" stroke="#1E3A8A" stroke-width="1.8" />
+
+    <!-- 极光奇点 -->
+    <g filter="url(#au-glow)">
+      <polygon points="0,-40 10,-10 40,0 10,10 0,40 -10,10 -40,0 -10,-10" fill="#00F5D4" opacity="0.95" />
+      <polygon points="0,-24 7,-7 24,0 7,7 0,24 -7,7 -24,0 -7,-7" fill="#FFFFFF" />
+      <circle cx="0" cy="0" r="5" fill="#02040A" />
+      <circle cx="0" cy="0" r="2.5" fill="#34D399" />
+    </g>
+  </g>
+
+  <!-- 浮空微粒子 -->
+  <circle cx="135" cy="145" r="2.5" fill="#34D399" opacity="0.8" />
+  <circle cx="377" cy="367" r="2.5" fill="#34D399" opacity="0.8" />
+  <circle cx="365" cy="140" r="2" fill="#38BDF8" opacity="0.7" />
+  <circle cx="147" cy="372" r="2" fill="#38BDF8" opacity="0.7" />
+</svg>

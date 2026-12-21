@@ -3,7 +3,9 @@
 async function loadHost(){
   const filename=require.resolve('./host.cjs');
   const previous=require.cache[filename]?.exports;
-  for(const dependency of ['./source.cjs','./catalog.cjs','./browser.cjs','./bqg.cjs','./queue.cjs','./search.cjs','./search-trace.cjs','./auth.cjs','./session.cjs'])delete require.cache[require.resolve(dependency)];
+  delete require.cache[require.resolve('../lib/font-restore.cjs')];
+  delete require.cache[require.resolve('../lib/mixed.cjs')];
+  for(const dependency of ['./reader-notes-store.cjs','./source.cjs','./catalog.cjs','./browser.cjs','./bqg.cjs','./weread.cjs','./queue.cjs','./search.cjs','./search-trace.cjs','./auth.cjs','./session.cjs','../lib/weread-paragraphs.cjs','../lib/chapter-titles.cjs','../lib/book.cjs','../lib/capture.cjs'])delete require.cache[require.resolve(dependency)];
   if(!previous?.server?.listening){delete require.cache[filename];return require(filename);}
   const current=previous.engine.current;
   if(previous.queue){
@@ -13,8 +15,8 @@ async function loadHost(){
   }
   // Rebuild adapters from original methods instead of wrapping stale closures.
   const {CaptureEngine}=require('../lib/capture.cjs');
-  for(const name of ['open','catalog','start','update','resume','pause','importHtml','contextReady'])previous.engine[name]=CaptureEngine.prototype[name];
-  previous.engine.bqgInstalled=false;
+  for(const name of ['open','catalog','start','update','resume','pause','importHtml','contextReady','export','captureChapter','run'])previous.engine[name]=CaptureEngine.prototype[name];
+  previous.engine.bqgInstalled=false;previous.engine.wereadInstalled=false;
   delete require.cache[filename];
   const upgraded=require(filename);
   if(upgraded.engine!==previous.engine||upgraded.engine.current!==current)throw new Error('无法安全复用当前抓取引擎。');

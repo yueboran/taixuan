@@ -29,7 +29,7 @@ export function FloatingNav({
 }: FloatingNavProps) {
   return (
     <div
-      className={`w-full flex items-center justify-between gap-3 p-1.5 rounded-full border border-neutral-200/90 dark:border-white/[0.15] bg-white/85 dark:bg-black/85 backdrop-blur-md shadow-[0px_2px_12px_rgba(0,0,0,0.06),0px_1px_2px_rgba(0,0,0,0.04)] transition-all ${className}`}
+      className={`w-full flex items-center justify-between gap-3 p-1.5 rounded-full border border-neutral-200/90 dark:border-white/[0.15] bg-white/85 dark:bg-black/85 backdrop-blur-md shadow-[0px_2px_12px_rgba(8, 15, 53,0.06),0px_1px_2px_rgba(8, 15, 53,0.04)] transition-all ${className}`}
     >
       {/* 左侧/中间：胶囊导航项组 */}
       <div className="flex items-center gap-1 overflow-x-auto scrollbar-refined max-w-full py-0.5 px-1">
@@ -43,7 +43,7 @@ export function FloatingNav({
               onClick={() => onSelect && onSelect(item)}
               className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap select-none ${
                 isSelected
-                  ? 'bg-[#171A21] text-white shadow-xs font-semibold'
+                  ? 'bg-[#080F35] text-white shadow-xs font-semibold'
                   : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 hover:bg-neutral-100/80 dark:hover:bg-white/10'
               }`}
             >

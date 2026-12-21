@@ -1,91 +1,99 @@
 /**
  * ============================================================================
- * 华鲲元启 · 璀璨星图 (Starmap)
+ * 太玄 (Starmap)
  * 现代企业级 Design System - 核心 Tokens 与语义样式规范
  * 对标 Linear / Vercel / Stripe 的呼吸感、微质感与工业级组件规范
  * ============================================================================
  */
 
 :root {
-  /* 基础中性色阶 (Slate / Zinc 系，提供清晰冷灰层次) */
-  --neutral-50: #f8fafc;
-  --neutral-100: #f1f5f9;
-  --neutral-200: #e2e8f0;
-  --neutral-300: #cbd5e1;
-  --neutral-400: #94a3b8;
-  --neutral-500: #64748b;
-  --neutral-600: #475569;
-  --neutral-700: #334155;
-  --neutral-800: #1e293b;
-  --neutral-900: #0f172a;
-  --neutral-950: #020617;
+  /* 基础中性色阶 (严格收敛为午夜蓝 #080F35、冰川浅蓝 #E8EFFF、淡薰衣草紫 #C9C5FF 衍生体系，无传统黑灰) */
+  --neutral-50: #ffffff;
+  --neutral-100: #e8efff;
+  --neutral-200: #e8efff;
+  --neutral-300: #c9c5ff;
+  --neutral-400: rgba(8, 15, 53, 0.48);
+  --neutral-500: rgba(8, 15, 53, 0.65);
+  --neutral-600: rgba(8, 15, 53, 0.78);
+  --neutral-700: rgba(8, 15, 53, 0.88);
+  --neutral-800: #080f35;
+  --neutral-900: #080f35;
+  --neutral-950: #080f35;
 
-  /* 语义化表面色 (Surface) */
-  --surface-canvas: #f4f6f9;
+  /* 语义化表面色 (Surface - 纯白 #FFFFFF 与冰川浅蓝 #E8EFFF 负责舒适度) */
+  --surface-canvas: #e8efff;
   --surface-card: #ffffff;
-  --surface-subtle: #f8fafc;
-  --surface-hover: #f1f5f9;
-  --surface-active: #e2e8f0;
-  --surface-overlay: rgba(15, 23, 42, 0.45);
+  --surface-subtle: #e8efff;
+  --surface-hover: #e8efff;
+  --surface-active: #c9c5ff;
+  --surface-overlay: rgba(8, 15, 53, 0.5);
 
-  /* 品牌主色 (Brand Primary) */
-  --brand-50: #eff6ff;
-  --brand-100: #dbeafe;
-  --brand-200: #bfdbfe;
-  --brand-300: #93c5fd;
-  --brand-400: #60a5fa;
-  --brand-500: #2b5aed;
-  --brand-600: #1d4ed8;
-  --brand-700: #1e40af;
-  --brand-gradient: linear-gradient(135deg, #2b5aed 0%, #6345ed 100%);
-  --brand-gradient-hover: linear-gradient(135deg, #244fd4 0%, #5538dc 100%);
-  --brand-glow: rgba(43, 90, 237, 0.24);
+  /* 品牌主色 (Brand Primary - 亮宝蓝 #0131CD + 午夜蓝 #080F35) */
+  --brand-50: #e8efff;
+  --brand-100: #e8efff;
+  --brand-200: #c9c5ff;
+  --brand-300: #c9c5ff;
+  --brand-400: #0131cd;
+  --brand-500: #0131cd;
+  --brand-600: #080f35;
+  --brand-700: #080f35;
+  --brand-gradient: linear-gradient(135deg, #0131cd 0%, #080f35 100%);
+  --brand-gradient-hover: linear-gradient(135deg, rgba(1, 49, 205, 0.9) 0%, #080f35 100%);
+  --brand-glow: rgba(1, 49, 205, 0.24);
 
-  /* 功能语义色 (Semantic Feedback) */
-  --success-bg: #f0fdf4;
-  --success-border: #bbf7d0;
-  --success-text: #166534;
-  --success-solid: #16a34a;
+  /* 酸橙绿 (#B9FC01) 与淡薰衣草紫 (#C9C5FF) */
+  --accent-lime: #b9fc01;
+  --accent-lime-hover: rgba(185, 252, 1, 0.85);
+  --accent-lime-text: #080f35;
+  --accent-lavender: #c9c5ff;
+  --surface-ice: #e8efff;
+  --midnight-blue: #080f35;
 
-  --warning-bg: #fffbeb;
-  --warning-border: #fde68a;
-  --warning-text: #92400e;
-  --warning-solid: #d97706;
+  /* 功能语义色 (Semantic Feedback - 严格六色表达：成功#B9FC01 / 警告#C9C5FF / 错误#080F35 / 进行#0131CD) */
+  --success-bg: #b9fc01;
+  --success-border: #b9fc01;
+  --success-text: #080f35;
+  --success-solid: #b9fc01;
 
-  --danger-bg: #fef2f2;
-  --danger-border: #fecaca;
-  --danger-text: #991b1b;
-  --danger-solid: #dc2626;
+  --warning-bg: #c9c5ff;
+  --warning-border: #c9c5ff;
+  --warning-text: #080f35;
+  --warning-solid: #c9c5ff;
 
-  --info-bg: #eff6ff;
-  --info-border: #bfdbfe;
-  --info-text: #1e40af;
-  --info-solid: #2563eb;
+  --danger-bg: #080f35;
+  --danger-border: #080f35;
+  --danger-text: #ffffff;
+  --danger-solid: #080f35;
 
-  --purple-bg: #f5f3ff;
-  --purple-border: #ddd6fe;
-  --purple-text: #5b21b6;
-  --purple-solid: #7c3aed;
+  --info-bg: #0131cd;
+  --info-border: #0131cd;
+  --info-text: #ffffff;
+  --info-solid: #0131cd;
 
-  /* 文字颜色 (Typography) */
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --text-tertiary: #94a3b8;
+  --purple-bg: #c9c5ff;
+  --purple-border: #c9c5ff;
+  --purple-text: #080f35;
+  --purple-solid: #c9c5ff;
+
+  /* 文字颜色 (Typography - 午夜蓝 #080F35 替代全部黑色与灰色文字) */
+  --text-primary: #080f35;
+  --text-secondary: rgba(8, 15, 53, 0.78);
+  --text-muted: rgba(8, 15, 53, 0.62);
+  --text-tertiary: rgba(8, 15, 53, 0.45);
   --text-inverse: #ffffff;
 
-  /* 边框色 (Border) */
-  --border-subtle: #f1f5f9;
-  --border-default: #e2e8f0;
-  --border-hover: #cbd5e1;
-  --border-focus: #2b5aed;
+  /* 边框色 (Border - 3.5 表单规范：默认#C9C5FF / 浅底#E8EFFF / 聚焦#0131CD) */
+  --border-subtle: #e8efff;
+  --border-default: #c9c5ff;
+  --border-hover: #0131cd;
+  --border-focus: #0131cd;
 
   /* 投影系统 (Elevation & Shadows) */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 10px 24px rgba(15, 23, 42, 0.08), 0 3px 6px rgba(15, 23, 42, 0.04);
-  --shadow-xl: 0 20px 40px rgba(15, 23, 42, 0.12), 0 8px 16px rgba(15, 23, 42, 0.06);
+  --shadow-xs: 0 1px 2px rgba(8, 15, 53, 0.04);
+  --shadow-sm: 0 1px 3px rgba(8, 15, 53, 0.06), 0 1px 2px rgba(8, 15, 53, 0.04);
+  --shadow-md: 0 4px 12px rgba(8, 15, 53, 0.05), 0 1px 3px rgba(8, 15, 53, 0.04);
+  --shadow-lg: 0 10px 24px rgba(8, 15, 53, 0.08), 0 3px 6px rgba(8, 15, 53, 0.04);
+  --shadow-xl: 0 20px 40px rgba(8, 15, 53, 0.12), 0 8px 16px rgba(8, 15, 53, 0.06);
   --shadow-glow: 0 0 20px var(--brand-glow);
 
   /* 圆角系统 (Radii) */
@@ -115,8 +123,8 @@
   --glass-border: rgba(255, 255, 255, 0.85);
   --glass-border-subtle: rgba(255, 255, 255, 0.65);
   --glass-border-hover: rgba(255, 255, 255, 1);
-  --glass-shadow: 0 10px 30px -4px rgba(24, 39, 75, 0.05), 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
-  --glass-shadow-hover: 0 18px 40px -8px rgba(99, 102, 241, 0.12), 0 6px 16px rgba(0, 0, 0, 0.03), inset 0 1px 2px 0 rgba(255, 255, 255, 1);
+  --glass-shadow: 0 10px 30px -4px rgba(8, 15, 53, 0.05), 0 2px 6px rgba(8, 15, 53, 0.02), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
+  --glass-shadow-hover: 0 18px 40px -8px rgba(1, 49, 205, 0.12), 0 6px 16px rgba(8, 15, 53, 0.03), inset 0 1px 2px 0 rgba(255, 255, 255, 1);
   --glass-blur: blur(20px) saturate(180%);
 }
 
@@ -151,14 +159,14 @@
   backdrop-filter: blur(12px) saturate(160%);
   -webkit-backdrop-filter: blur(12px) saturate(160%);
   border: 1px solid var(--glass-border-subtle);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(8, 15, 53, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.9);
   transition: all 0.18s ease;
 }
 
 .glass-pill:hover {
   background: var(--glass-bg-hover);
   border-color: var(--glass-border);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08), inset 0 1px 1px #fff;
+  box-shadow: 0 4px 12px rgba(1, 49, 205, 0.08), inset 0 1px 1px #fff;
 }
 
 /* 全局基底 */
@@ -187,3 +195,152 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--neutral-400);
 }
+
+/* ============================================================================
+ * 太玄手记与太玄道藏通用一级 Tab 导航栏规范 (1:1 对齐万象归枢一级 Tab 质感与尺寸)
+ * ============================================================================ */
+.taixuan-primary-tab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 54px;
+  padding: 8px 16px;
+  border: 1px solid #c9c5ff;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 20px -4px rgba(8, 15, 53, 0.05);
+  box-sizing: border-box;
+}
+
+.taixuan-primary-tab-navigation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.taixuan-primary-tab-navigation::-webkit-scrollbar {
+  display: none;
+}
+
+.taixuan-primary-tabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.taixuan-primary-tab-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(8, 15, 53, 0.72);
+  background: transparent;
+  box-shadow: none;
+  transition: all 0.18s ease;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.taixuan-primary-tab-item:hover {
+  background: #e8efff;
+  border-color: #c9c5ff;
+  color: #0131cd;
+}
+
+.taixuan-primary-tab-item.is-active,
+.taixuan-primary-tab-item[aria-selected="true"] {
+  border-color: #0131cd;
+  background: #0131cd;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(1, 49, 205, 0.22);
+}
+
+.taixuan-primary-tab-item.is-active svg,
+.taixuan-primary-tab-item[aria-selected="true"] svg {
+  color: #b9fc01;
+}
+
+.taixuan-primary-tab-item .tab-name {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.taixuan-primary-tab-badge {
+  background: #e8efff;
+  color: #080f35;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 4px;
+  line-height: 1.3;
+  transition: all 0.18s ease;
+}
+
+.taixuan-primary-tab-item.is-active .taixuan-primary-tab-badge,
+.taixuan-primary-tab-item[aria-selected="true"] .taixuan-primary-tab-badge {
+  background: #b9fc01;
+  color: #080f35;
+  border-color: #b9fc01;
+  font-weight: 700;
+}
+
+.taixuan-primary-tab-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 13px;
+  border: 1px dashed #c9c5ff;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(8, 15, 53, 0.58);
+  background: transparent;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.taixuan-primary-tab-expand:hover {
+  color: #0131cd;
+  border-color: #0131cd;
+  background: #e8efff;
+}
+
+.taixuan-primary-tab-description {
+  font-size: 13px;
+  color: rgba(8, 15, 53, 0.65);
+  margin: 0;
+  border-left: 1px solid #e8efff;
+  padding-left: 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1280px) {
+  .taixuan-primary-tab-description {
+    display: none;
+  }
+}
+
